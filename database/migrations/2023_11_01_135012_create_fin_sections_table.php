@@ -11,19 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('fin_companies', function (Blueprint $table) {
+        Schema::create('fin_sections', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('created_by')->nullable();
-            $table->string('companyID')->nullable();
+            $table->unsignedBigInteger('company_id');
+            $table->string('sectionID')->nullable();
             $table->string('name')->nullable();
-            $table->string('email')->nullable();
-            $table->string('tax_number')->nullable();
-            $table->string('phone_number')->nullable();
-            $table->string('tag_line')->nullable();
-            $table->string('rc_number')->nullable();
-            $table->string('address')->nullable();
-            $table->mediumText('logo')->nullable();
+            $table->string('slug')->nullable();
+            $table->text('image')->nullable();
+            $table->text('description')->nullable();
             $table->string('status')->default("Active");
+            $table->string('is_default')->default("False");
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }
@@ -33,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fin_companies');
+        Schema::dropIfExists('fin_sections');
     }
 };

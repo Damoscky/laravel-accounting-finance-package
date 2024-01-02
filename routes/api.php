@@ -1,13 +1,14 @@
 <?php
 
-use SbscPackage\Finance\Http\Controllers\v1\General\GeneralController;
-use SbscPackage\Finance\Http\Controllers\v1\General\CategoryController;
-use SbscPackage\Finance\Http\Controllers\v1\General\SubCategoryController;
-use SbscPackage\Finance\Http\Controllers\v1\General\SectorController;
-
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
 
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CompanyController as FinanceOfficerCompanyController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\LocalisationController as FinanceOfficerLocalisationController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SectionController as FinanceOfficerSectionController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,11 +21,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::group(["prefix" => "v1/Finance"], function () {
+Route::group(["prefix" => "v1/finance"], function () {
     /** Cache */
     Route::get('/clear-cache', function () {
         Artisan::call('optimize:clear');
-        return "Invetory Cache is cleared";
+        return "Finance Cache is cleared";
     });
 
 
@@ -32,20 +33,6 @@ Route::group(["prefix" => "v1/Finance"], function () {
         
         Route::group(['prefix' => 'general'], function () {
             // Route::post('/all_Finance_paginated', [GeneralController::class, 'allFinanceProductPaginated']);
-            // Route::get('/all_Finance', [GeneralController::class, 'allFinanceProductNotPaginated']);
-            // Route::get('/all_categories', [GeneralController::class, 'allCategoriesNotPaginated']);
-            // Route::get('/all_subcategories', [GeneralController::class, 'allSubCategoriesNotPaginated']);
-            // Route::get('/subcategories_by_category_id/{id}', [GeneralController::class, 'allSubCategoriesByCategoryIDNotPaginated']);
-            // Route::get('/all_measurements', [GeneralController::class, 'allMeasurementNotPaginated']);
-            // Route::get('/all_customers', [GeneralController::class, 'getAllCustomers']);
-            // Route::get('/all_staff', [GeneralController::class, 'getAllStaff']);
-            // Route::get('/all_departments', [GeneralController::class, 'getAllDepartments']);
-            // Route::get('/all_sectors', [GeneralController::class, 'getAllSectors']);
-            // Route::get('/sector/{id}', [GeneralController::class, 'sectorById']);
-            // Route::get('/all_orders', [GeneralController::class, 'getAllOrders']);
-            // Route::get('/all_sectors', [GeneralController::class, 'allSectorsNotPaginated']);
-            // Route::get('/all_divisions', [GeneralController::class, 'allDivisionsNotPaginated']);
-            // Route::get('/all_vendors', [GeneralController::class, 'allVendorsNotPaginated']);
         });
 
         
@@ -53,24 +40,50 @@ Route::group(["prefix" => "v1/Finance"], function () {
 
     Route::group(['prefix' => 'financeofficer', "namespace" => "v1\FinanceOfficer", 'middleware' => ["auth:api", "financeofficer"]], function () {
 
-        Route::group(['prefix' => 'overview'], function () {
+        Route::group(['prefix' => 'dashboard'], function () {
             // Route::post('/dashboardstats', [QcOfficerOverviewController::class, 'dashboardStats']);
         });
 
-        Route::group(['prefix' => 'mir_requests'], function () {
-            // Route::post('/index', [QcOfficerMIRController::class, 'index']);
-            // Route::get('/{id}', [QcOfficerMIRController::class, 'show']);
-            // Route::post('/report/raise/{mir_id}', [QcOfficerMIRController::class, 'raiseMIRReport']);
-            // Route::post('/report/all', [QcOfficerMIRController::class, 'allReportLog']);
-            // Route::get('/report/show/{id}', [QcOfficerMIRController::class, 'showMIRReport']);
-            // Route::get('/report/download/{id}', [QcOfficerMIRController::class, 'downloadMIRReport']);
-            // Route::get('/report/reviewed/download/{id}', [QcOfficerMIRController::class, 'downloadMIRReportReviewed']);
-            // Route::get('/form/download/{id}', [QcOfficerMIRController::class, 'downloadMIRForm']);
-            // Route::get('/vendor/download/{id}', [QcOfficerMIRController::class, 'downloadVendorInvoice']);
+        Route::group(['prefix' => 'sales'], function () {
+            Route::group(['prefix' => 'customer'], function () {
+                Route::post('/all_customers', [FinanceOfficerCustomerController::class, 'allCustomers']);
+                Route::post('/single_customer', [FinanceOfficerCustomerController::class, 'singleCustomer']);
+            });
+
+            Route::group(['prefix' => 'salesorder'], function () {
+                Route::post('/stats', [FinanceOfficerSalesOrderController::class, 'stats']);
+                Route::post('/all_customers', [FinanceOfficerSalesOrderController::class, 'allOrders']);
+                Route::get('/single_customer', [FinanceOfficerSalesOrderController::class, 'singleOrder']);
+            });
+        });
+
+        Route::group(['prefix' => 'configuration'], function () {
+            Route::group(['prefix' => 'company'], function () {
+                Route::post('/all', [FinanceOfficerCompanyController::class, 'all']);
+                Route::get('/not_paginated', [FinanceOfficerCompanyController::class, 'allNotPaginated']);
+                Route::post('/create', [FinanceOfficerCompanyController::class, 'create']);
+                Route::put('/update/{id}', [FinanceOfficerCompanyController::class, 'update']);
+                Route::post('/show/{id}', [FinanceOfficerCompanyController::class, 'show']);
+                Route::delete('/delete/{id}', [FinanceOfficerCompanyController::class, 'delete']);
+                Route::put('/activate/{id}', [FinanceOfficerCompanyController::class, 'activate']);
+                Route::put('/deactivate/{id}', [FinanceOfficerCompanyController::class, 'deactivate']);
+            });
+
+            Route::group(['prefix' => 'sections'], function () {
+                Route::post('/all', [FinanceOfficerSectionController::class, 'all']);
+                Route::get('/not_paginated', [FinanceOfficerSectionController::class, 'allNotPaginated']);
+                Route::post('/create', [FinanceOfficerSectionController::class, 'create']);
+                Route::put('/update/{id}', [FinanceOfficerSectionController::class, 'update']);
+                Route::post('/show/{id}', [FinanceOfficerSectionController::class, 'show']);
+                Route::delete('/delete', [FinanceOfficerSectionController::class, 'delete']);
+                Route::put('/activate/{id}', [FinanceOfficerSectionController::class, 'activate']);
+                Route::put('/deactivate/{id}', [FinanceOfficerSectionController::class, 'deactivate']);
+            });
+
+            Route::group(['prefix' => 'localisation'], function () {
+                Route::get('/index', [FinanceOfficerLocalisationController::class, 'index']);
+                Route::post('/create', [FinanceOfficerLocalisationController::class, 'create']);
+            });
         });
     });
-
-
-   
-
 });

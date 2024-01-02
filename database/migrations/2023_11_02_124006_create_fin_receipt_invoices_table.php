@@ -12,7 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('fin_receipt_invoices', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('receipt_id');
+            $table->unsignedBigInteger('invoice_id');
+            $table->unsignedBigInteger('staff_id');
+            $table->foreign('receipt_id')->references('id')->on('fin_receipts')->onDelete('cascade');
+            $table->foreign('invoice_id')->references('id')->on('fin_sales_invoices')->onDelete('cascade');
             $table->timestamps();
         });
     }

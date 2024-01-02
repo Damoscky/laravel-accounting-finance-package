@@ -8,6 +8,8 @@ use SbscPackage\Finance\Models\FinanceSubCategory;
 use SbscPackage\Finance\Models\FinanceProduct;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
+use SbscPackage\Finance\Models\Configuration\FinCompany;
+use SbscPackage\Finance\Models\Configuration\FinSection;
 
 class FinanceSeeder extends Seeder
 {
@@ -18,6 +20,66 @@ class FinanceSeeder extends Seeder
      */
     public function run()
     {
+        $companies = [
+            [
+                'companyID' => 'COM0001',
+                'name' => 'Packaging',
+                'slug' => 'packaging',
+                'email' => 'packaging@fanerp.com',
+            ],
+            [
+                'companyID' => 'COM0002',
+                'name' => 'Renewable',
+                'slug' => 'renewable',
+                'email' => 'renewable@fanerp.com',
+            ],
+            [
+                'companyID' => 'COM0003',
+                'name' => 'Aluminium City',
+                'slug' => 'aluminium_city',
+                'email' => 'aluminium_city@fanerp.com',
+            ],
+        ];
+
+        $sections = [
+            [
+                'companyName' => 'Packaging',
+                'sectionID' => 'SEC0001',
+                'name' => 'Aluminium',
+                'slug' => 'aluminium',
+            ],
+            [
+                'companyName' => 'Packaging',
+                'sectionID' => 'SEC0002',
+                'name' => 'Seamless',
+                'slug' => 'seamless',
+            ],
+            [
+                'companyName' => 'Packaging',
+                'sectionID' => 'SEC0003',
+                'name' => 'Laminate',
+                'slug' => 'laminate',
+            ],
+            [
+                'companyName' => 'Renewable',
+                'sectionID' => 'SEC0004',
+                'name' => 'Plastic',
+                'slug' => 'plastic',
+            ],
+            [
+                'companyName' => 'Renewable',
+                'sectionID' => 'SEC0006',
+                'name' => 'Others',
+                'slug' => 'others',
+            ],
+            [
+                'companyName' => '',
+                'sectionID' => 'SEC0006',
+                'name' => 'All',
+                'slug' => 'all',
+            ],
+        ];
+
         $categories = [
             [
                 'name' => 'Buildings & Land',
@@ -77,37 +139,70 @@ class FinanceSeeder extends Seeder
             ],
         ];
 
+        
 
 
-
-
-        dump("Running Finance category table seeder");
-        foreach ($categories as $category) {
-            $newcategory = FinanceCategory::where('name', '=', $category['name'])->first();
-            if ($newcategory === null) {
-                $newcategory = FinanceCategory::create([
-                    'name'          => $category['name'],
-                    'created_by'    => $category['created_by']
+        dump("Running Finance company table seeder");
+        foreach ($companies as $company) {
+            $newcompany = FinCompany::where('name', '=', $company['name'])->first();
+            if ($newcompany === null) {
+                $newcompany = FinCompany::create([
+                    'companyID'          => $company['companyID'],
+                    'name'          => $company['name'],
+                    'slug'          => $company['slug'],
+                    'email'          => $company['email'],
                 ]);
             }
         }
-        dump("Finance category table seeder ran successfully");
+        dump("Finance company table seeder ran successfully");
 
 
-
-        dump("Running Finance subcategory table seeder");
-        foreach ($subcategories as $subcategory) {
-            $newsubcategory = FinanceSubCategory::where('name', '=', $subcategory['name'])->first();
-            if ($newsubcategory === null) {
-                $newsubcategory = FinanceSubCategory::create([
-                    'Finance_category_id'          => $subcategory['Finance_category_id'],
-                    'name'          => $subcategory['name'],
-                    'file_path'          => $subcategory['file_path'],
-                    'created_by'      => $subcategory['created_by']
+        dump("Running Finance section table seeder");
+        foreach ($sections as $section) {
+            $newsection = FinSection::where('name', '=', $section['name'])->first();
+            if ($newsection === null) {
+                $company = FinCompany::where("name", $section['companyName'])->first();
+                $newsection = FinSection::create([
+                    'company_id'          => $company->id,
+                    'sectionID'          => $section['sectionID'],
+                    'name'          => $section['name'],
+                    'slug'          => $section['slug'],
                 ]);
             }
         }
-        dump("Finance Subcategory table seeder ran successfully");
+        dump("Finance section table seeder ran successfully");
+
+
+
+
+
+        // dump("Running Finance category table seeder");
+        // foreach ($categories as $category) {
+        //     $newcategory = FinanceCategory::where('name', '=', $category['name'])->first();
+        //     if ($newcategory === null) {
+        //         $newcategory = FinanceCategory::create([
+        //             'name'          => $category['name'],
+        //             'created_by'    => $category['created_by']
+        //         ]);
+        //     }
+        // }
+        // dump("Finance category table seeder ran successfully");
+
+
+
+        // dump("Running Finance subcategory table seeder");
+        // foreach ($subcategories as $subcategory) {
+        //     $newsubcategory = FinanceSubCategory::where('name', '=', $subcategory['name'])->first();
+        //     if ($newsubcategory === null) {
+        //         $newsubcategory = FinanceSubCategory::create([
+        //             'Finance_category_id'          => $subcategory['Finance_category_id'],
+        //             'name'          => $subcategory['name'],
+        //             'file_path'          => $subcategory['file_path'],
+        //             'created_by'      => $subcategory['created_by']
+        //         ]);
+        //     }
+        // }
+        // dump("Finance Subcategory table seeder ran successfully");
 
 
         

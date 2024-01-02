@@ -12,7 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('fin_account_types', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->integer('level')->comment("Asset-1, Liability-2, Equity-3, Income-4, Expense-5");
+            $table->text('description')->nullable();
+            $table->text('slug')->nullable();
+            $table->sstring('is_default')->default("false")->nullable();
             $table->timestamps();
         });
     }
