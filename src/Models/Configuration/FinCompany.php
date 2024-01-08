@@ -9,6 +9,7 @@ use App\Models\User;
 class FinCompany extends Model
 {
     use HasFactory;
+    
     protected $guarded = ['id'];
     protected $with = ["staff"];
 
