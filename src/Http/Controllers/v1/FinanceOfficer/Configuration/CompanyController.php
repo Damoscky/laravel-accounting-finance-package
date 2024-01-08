@@ -93,9 +93,9 @@ class CompanyController extends BaseController
             }
     
             return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
-        } catch (\Throwable $th) {
-            logger($th);
-         return JsonResponser::send(true, $th->getMessage(), [], 500);
+        } catch (\Throwable $error) {
+            logger($error);
+         return JsonResponser::send(true, $error->getMessage(), [], 500);
         }
     }
 
