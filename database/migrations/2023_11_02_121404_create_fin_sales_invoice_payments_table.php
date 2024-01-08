@@ -15,6 +15,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('invoice_id')->nullable();
             $table->unsignedBigInteger('profit_center_id')->nullable();
+            $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('staff_id');
             // $table->unsignedBigInteger('vendor_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
@@ -39,6 +40,7 @@ return new class extends Migration
             $table->foreign('profit_center_id')->references('id')->on('fin_profit_centers')->onDelete('cascade');
             // $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('bank_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->foreign('account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             // $table->foreign('vendor_id')->references('id')->on('vendors')->onDelete('cascade');
             // $table->foreign('customer_id')->references('id')->on('users')->onDelete('cascade');

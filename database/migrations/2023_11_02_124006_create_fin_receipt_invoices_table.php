@@ -15,9 +15,11 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('receipt_id');
             $table->unsignedBigInteger('invoice_id');
+            $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('staff_id');
             $table->foreign('receipt_id')->references('id')->on('fin_receipts')->onDelete('cascade');
             $table->foreign('invoice_id')->references('id')->on('fin_sales_invoices')->onDelete('cascade');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }

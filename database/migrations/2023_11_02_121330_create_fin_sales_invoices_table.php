@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('staff_id');
             $table->unsignedBigInteger('profit_center_id');
+            $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('account_id')->nullable();
             $table->string('invoiceID')->nullable();
             $table->date('issued_date')->nullable();
@@ -47,6 +48,7 @@ return new class extends Migration
             $table->string('link')->nullable();
             $table->foreign('profit_center_id')->references('id')->on('fin_profit_centers')->onDelete('cascade');
             $table->foreign('account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }

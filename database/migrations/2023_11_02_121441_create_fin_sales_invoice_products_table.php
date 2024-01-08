@@ -15,6 +15,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('inventory_id');
             $table->unsignedBigInteger('invoice_id');
+            $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('staff_id');         
             $table->decimal('unit_price', 15, 2)->default(0.00);
             $table->bigInteger('quantity')->default(0);
@@ -23,6 +24,7 @@ return new class extends Migration
             $table->decimal('vat', 5, 2)->default(0.00);
             $table->longText('email')->nullable();
             $table->foreign('invoice_id')->references('id')->on('fin_sales_invoices')->onDelete('cascade');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }
