@@ -12,7 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('fin_profit_centers', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('created_by');
+            $table->unsignedBigInteger('store_id')->nullable();
+            $table->string('name')->nullable();
+            $table->text('description')->nullable();
+            $table->string('profitcenterID')->nullable();
+            $table->text('address')->nullable();
+            $table->foreign('section_id')->references('id')->on('fin_sections')->onDelete('cascade');
             $table->timestamps();
         });
     }

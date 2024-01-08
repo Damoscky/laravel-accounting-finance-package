@@ -3,6 +3,8 @@
 namespace SbscPackage\Finance\Helpers;
 
 use SbscPackage\Finance\Models\Configuration\FinCompany;
+use SbscPackage\Finance\Models\Configuration\FinSalesInvoiceSettings;
+use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
 
 class UniqueIDHelper
 {
@@ -15,34 +17,48 @@ class UniqueIDHelper
     public static function generateCompanyID()
 	{
 	    $latestRecord = FinCompany::latest()->first();
-        $latestId = $latestRecord ? intval(substr($latestRecord->productID, 3)) : 0;
+        $latestId = $latestRecord ? intval(substr($latestRecord->companyID, 3)) : 0;
         
         do {
             $latestId++;
-            $newId = 'P-' . str_pad($latestId, 7, '0', STR_PAD_LEFT);
+            $newId = 'C-' . str_pad($latestId, 7, '0', STR_PAD_LEFT);
             $existingRecord = FinCompany::where('companyID', $newId)->first();
         } while ($existingRecord);
         
         return $newId;
 	}
 
-    // public static function generateConfiguredInvoiceID()
-	// {
-    //     $settings = FinanceInvoiceSettings::first();
-    //     $prefix = $settings->number_prefix ?? "INV-";
-    //     $no_of_digits = $settings->number_of_digits ?? 7;
+    public static function generateSectionID()
+	{
+	    $latestRecord = FinCompany::latest()->first();
+        $latestId = $latestRecord ? intval(substr($latestRecord->sectionID, 3)) : 0;
+        
+        do {
+            $latestId++;
+            $newId = 'S-' . str_pad($latestId, 7, '0', STR_PAD_LEFT);
+            $existingRecord = FinCompany::where('sectionID', $newId)->first();
+        } while ($existingRecord);
+        
+        return $newId;
+	}
 
-    //     $latestRecord = Invoice::latest()->first();
-    //     $latestId = $latestRecord ? intval(substr($latestRecord->invoiceID, strlen($prefix))) : 0;
+    public static function generateConfiguredInvoiceID()
+	{
+        $settings = FinSalesInvoiceSettings::first();
+        $prefix = $settings->number_prefix ?? "INV-";
+        $no_of_digits = $settings->number_of_digits ?? 7;
 
-    //     do {
-    //         $latestId = self::generatePaddedId($latestId, $no_of_digits);
-    //         $newId = $prefix . $latestId;
-    //         $existingRecord = Invoice::where('invoiceID', $newId)->first();
-    //     } while ($existingRecord);
+        $latestRecord = FinSalesInvoice::latest()->first();
+        $latestId = $latestRecord ? intval(substr($latestRecord->invoiceID, strlen($prefix))) : 0;
 
-    //     return $newId;
-	// }
+        do {
+            $latestId = self::generatePaddedId($latestId, $no_of_digits);
+            $newId = $prefix . $latestId;
+            $existingRecord = FinSalesInvoice::where('invoiceID', $newId)->first();
+        } while ($existingRecord);
+
+        return $newId;
+	}
 
    
 

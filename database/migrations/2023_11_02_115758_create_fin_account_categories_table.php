@@ -12,7 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('fin_account_categories', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('account_type_id');
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->text('slug')->nullable();
+            $table->string('is_default')->default("false")->nullable();
+            $table->foreign('account_type_id')->references('id')->on('fin_account_types')->onDelete('cascade');   
             $table->timestamps();
         });
     }
