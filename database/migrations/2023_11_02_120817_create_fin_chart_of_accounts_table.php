@@ -31,7 +31,9 @@ return new class extends Migration
             $table->string('is_default')->default("false")->nullable();
             $table->foreign('account_type_id')->references('id')->on('fin_account_types')->onDelete('cascade');   
             $table->foreign('account_category_id')->references('id')->on('fin_account_categories')->onDelete('cascade');   
-            $table->foreign('account_sub_category_id')->references('id')->on('fin_account_sub_categories')->onDelete('cascade');   
+            $table->foreign('account_sub_category_id')->references('id')->on('fin_account_sub_categories')->onDelete('cascade');
+            $table->unsignedBigInteger('company_id');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }
