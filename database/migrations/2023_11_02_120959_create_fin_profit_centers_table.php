@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('fin_profit_centers', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('created_by');
+            $table->unsignedBigInteger('section_id');
             $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('store_id')->nullable();
             $table->string('name')->nullable();
