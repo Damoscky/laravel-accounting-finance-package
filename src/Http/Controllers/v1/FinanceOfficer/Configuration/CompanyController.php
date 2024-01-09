@@ -21,7 +21,7 @@ class CompanyController extends BaseController
 {
     public function all(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
