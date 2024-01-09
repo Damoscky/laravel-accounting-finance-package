@@ -73,7 +73,7 @@ class FinanceSeeder extends Seeder
                 'slug' => 'others',
             ],
             [
-                'companyName' => '',
+                'companyName' => 'Aluminium City',
                 'sectionID' => 'SEC0006',
                 'name' => 'All',
                 'slug' => 'all',

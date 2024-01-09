@@ -21,7 +21,7 @@ class CompanyController extends BaseController
 {
     public function all(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -48,7 +48,7 @@ class CompanyController extends BaseController
         $dateSearchParams = (!is_null($request->start_date) && !is_null($request->end_date)) ? true : false;
 
         try {
-            $record =  FinCompany::withCount(['sections'])
+            $records =  FinCompany::withCount(['sections'])
                 ->when($searchParam, function ($query) use ($searchParam) {
                     return $query->where('companyID', 'LIKE', '%' . $searchParam . '%')
                         ->orWhere('name', 'LIKE', '%' . $searchParam . '%');
@@ -81,18 +81,18 @@ class CompanyController extends BaseController
                 })
                 ->orderBy("id", "DESC");
 
-            if($record->isEmpty()){
+            if($records->get()->isEmpty()){
                 return JsonResponser::send(true, "Record(s) not found.", null, 200);
             }
             
             if($export){
-                $record->get();
-                return Excel::download(new CompanyReportExport($record), 'companyreportdata.xlsx');
+                $records = $records->get();
+                return Excel::download(new CompanyReportExport($records), 'companyreportdata.xlsx');
             }else{
-                $record->paginate(10);
+                $records = $records->paginate(10);
             }
     
-            return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+            return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
         } catch (\Throwable $error) {
             logger($error);
          return JsonResponser::send(true, $error->getMessage(), [], 500);
