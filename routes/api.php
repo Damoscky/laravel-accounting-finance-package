@@ -58,6 +58,7 @@ Route::group(["prefix" => "v1/finance"], function () {
         });
 
         Route::group(['prefix' => 'configuration'], function () {
+            
             Route::group(['prefix' => 'company'], function () {
                 Route::post('/all', [FinanceOfficerCompanyController::class, 'all']);
                 Route::get('/not_paginated', [FinanceOfficerCompanyController::class, 'allNotPaginated']);
