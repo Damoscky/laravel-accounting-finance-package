@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CompanyController as FinanceOfficerCompanyController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\LocalisationController as FinanceOfficerLocalisationController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CurrencyController as FinanceOfficerCurrencyController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SectionController as FinanceOfficerSectionController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
@@ -75,7 +76,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/not_paginated', [FinanceOfficerSectionController::class, 'allNotPaginated']);
                 Route::post('/create', [FinanceOfficerSectionController::class, 'create']);
                 Route::put('/update/{id}', [FinanceOfficerSectionController::class, 'update']);
-                Route::post('/show/{id}', [FinanceOfficerSectionController::class, 'show']);
+                Route::get('/show/{id}', [FinanceOfficerSectionController::class, 'show']);
                 Route::delete('/delete/{id}', [FinanceOfficerSectionController::class, 'delete']);
                 Route::put('/activate/{id}', [FinanceOfficerSectionController::class, 'activate']);
                 Route::put('/deactivate/{id}', [FinanceOfficerSectionController::class, 'deactivate']);
@@ -84,6 +85,17 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'localisation'], function () {
                 Route::get('/index', [FinanceOfficerLocalisationController::class, 'index']);
                 Route::post('/create', [FinanceOfficerLocalisationController::class, 'create']);
+            });
+
+            Route::group(['prefix' => 'currency'], function () {
+                Route::post('/all', [FinanceOfficerCurrencyController::class, 'all']);
+                Route::post('/create', [FinanceOfficerCurrencyController::class, 'create']);
+                Route::put('/update/{id}', [FinanceOfficerCurrencyController::class, 'update']);
+                Route::get('/not_paginated', [FinanceOfficerCurrencyController::class, 'allNotPaginated']);
+                Route::get('/show/{id}', [FinanceOfficerCurrencyController::class, 'show']);
+                Route::delete('/delete/{id}', [FinanceOfficerCurrencyController::class, 'delete']);
+                Route::put('/activate/{id}', [FinanceOfficerCurrencyController::class, 'activate']);
+                Route::put('/deactivate/{id}', [FinanceOfficerCurrencyController::class, 'deactivate']);
             });
         });
     });
