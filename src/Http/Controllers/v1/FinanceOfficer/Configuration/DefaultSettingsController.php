@@ -8,6 +8,7 @@ use SbscPackage\Finance\Responser\JsonResponser;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
 use SbscPackage\Finance\Http\Requests\Configuration\Localisation\LocalisationRequest;
 use SbscPackage\Finance\Models\Configuration\FinDefaultSetting;
 use SbscPackage\Finance\Models\Configuration\FinLocalisationSettings;
@@ -18,7 +19,7 @@ class DefaultSettingsController extends BaseController
 
     public function index()
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.defaultsetting.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.defaultsettings.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 

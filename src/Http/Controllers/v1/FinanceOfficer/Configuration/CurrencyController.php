@@ -186,12 +186,6 @@ class CurrencyController extends BaseController
 
             $staff = UserMgtHelper::userInstance();
 
-            if ($request->logo != null) {
-                $logoUrl = FileUploadHelper::singleStringFileUpload($request->logo, "Logo");
-            }else{
-                $logoUrl = $record->logo;
-            }
-
             $record->update([
                 'name' => $request->name,
                 'code' => $request->code,
