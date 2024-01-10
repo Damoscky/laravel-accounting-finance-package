@@ -8,6 +8,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\Company
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\LocalisationController as FinanceOfficerLocalisationController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CurrencyController as FinanceOfficerCurrencyController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SectionController as FinanceOfficerSectionController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DefaultSettingsController as FinanceOfficerDefaultSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -85,6 +86,11 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'localisation'], function () {
                 Route::get('/index', [FinanceOfficerLocalisationController::class, 'index']);
                 Route::post('/create', [FinanceOfficerLocalisationController::class, 'create']);
+            });
+
+            Route::group(['prefix' => 'defaultsetting'], function () {
+                Route::get('/index', [FinanceOfficerDefaultSettingsController::class, 'index']);
+                Route::post('/create', [FinanceOfficerDefaultSettingsController::class, 'create']);
             });
 
             Route::group(['prefix' => 'currency'], function () {

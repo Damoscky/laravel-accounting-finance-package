@@ -145,6 +145,27 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Manager Currency Configuration',
+                'slug'        => 'view.financemanager.currency.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Default Settings Configuration',
+                'slug'        => 'view.financemanager.defaultsettings.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Default Settings Configuration',
+                'slug'        => 'manage.financemanager.defaultsettings.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -267,6 +288,27 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Currency Configuration',
                 'slug'        => 'manage.financeofficer.currency.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Currency Configuration',
+                'slug'        => 'view.financeofficer.currency.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Default Settings Configuration',
+                'slug'        => 'view.financeofficer.defaultsettings.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Default Settings Configuration',
+                'slug'        => 'manage.financeofficer.defaultsettings.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

@@ -122,7 +122,6 @@ class CurrencyController extends BaseController
             return JsonResponser::send(true, $validate->errors()->first(), $validate->errors(), 400);
         }
 
-
         try {
             DB::beginTransaction();
        
@@ -133,6 +132,8 @@ class CurrencyController extends BaseController
                 'name' => $request->name,
                 'code' => $request->code,
                 "rate_name" => $request->rate_name,
+                "automated_configuration" => true,
+                "manual_rate" => true,
                 'precision' => $request->precision,
                 'symbol' => $request->symbol,
                 'symbol_position' => $request->symbol_position,
@@ -300,7 +301,7 @@ class CurrencyController extends BaseController
             $staff = UserMgtHelper::userInstance();
 
             $record->update([
-                'status' => "Active",
+                'is_active' => "True",
             ]);
 
             $dataToLog = [
@@ -339,7 +340,7 @@ class CurrencyController extends BaseController
             $staff = UserMgtHelper::userInstance();
 
             $record->update([
-                'status' => "Inactive",
+                'is_active' => "False",
             ]);
 
             $dataToLog = [
