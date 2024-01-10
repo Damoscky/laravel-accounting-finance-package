@@ -117,6 +117,34 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can Create Finance Manager Currency Configuration',
+                'slug'        => 'create.financemanager.currency.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Currency Configuration',
+                'slug'        => 'edit.financemanager.currency.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Currency Configuration',
+                'slug'        => 'delete.financemanager.currency.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Currency Configuration',
+                'slug'        => 'manage.financemanager.currency.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -211,6 +239,34 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Localisation Configuration',
                 'slug'        => 'manage.financeofficer.localisation.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Create Finance Officer Currency Configuration',
+                'slug'        => 'create.financeofficer.currency.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Currency Configuration',
+                'slug'        => 'edit.financeofficer.currency.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Currency Configuration',
+                'slug'        => 'delete.financeofficer.currency.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Currency Configuration',
+                'slug'        => 'manage.financeofficer.currency.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
