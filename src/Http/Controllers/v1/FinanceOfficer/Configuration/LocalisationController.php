@@ -16,7 +16,7 @@ class LocalisationController extends BaseController
 
     public function index()
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.localization.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.localisation.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -36,7 +36,7 @@ class LocalisationController extends BaseController
 
     public function create(LocalisationRequest $request)
     {       
-        if(!auth()->user()->hasPermission('manage.financeofficer.localization.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.localisation.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
