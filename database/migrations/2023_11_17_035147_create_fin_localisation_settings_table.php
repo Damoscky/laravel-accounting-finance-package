@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('percent_position')->nullable()->comment("Before Number, After Number");
             $table->string('discount_location')->nullable()->comment("Line, Total, Line and Total, Disabled");
             $table->string('is_active')->default("True");
+            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->timestamps();
         });
     }

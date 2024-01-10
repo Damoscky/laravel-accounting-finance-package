@@ -16,7 +16,7 @@ class LocalisationController extends BaseController
 
     public function index()
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.localization.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -36,7 +36,7 @@ class LocalisationController extends BaseController
 
     public function create(LocalisationRequest $request)
     {       
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.localization.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -57,7 +57,7 @@ class LocalisationController extends BaseController
                     'date_separator' => $request->date_separator,
                     'percent_position' => $request->percent_position,
                     'discount_location' => $request->discount_location,
-                    'edited_by' => $staff->id
+                    'staff_id' => $staff->id
                 ]);
 
                 $dataToLog = [
@@ -79,7 +79,7 @@ class LocalisationController extends BaseController
                     'date_separator' => $request->date_separator,
                     'percent_position' => $request->percent_position,
                     'discount_location' => $request->discount_location,
-                    'edited_by' => $staff->id
+                    'staff_id' => $staff->id
                 ]);
 
                 $dataToLog = [
@@ -110,4 +110,6 @@ class LocalisationController extends BaseController
             return JsonResponser::send(true, 'Internal server error.', $th->getMessage(), 500);
         }
     }
+
+
 }
