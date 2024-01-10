@@ -21,7 +21,7 @@ class SectionController extends BaseController
 {
     public function all(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -116,11 +116,18 @@ class SectionController extends BaseController
 
     public function create(CreateSectionRequest $request)
     {       
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
         try {
+
+            if ($request->logo != null) {
+                $logoUrl = FileUploadHelper::singleStringFileUpload($request->logo, "Logo");
+            }else{
+                $logoUrl = null;
+            }
+
             DB::beginTransaction();
        
             $staff = UserMgtHelper::userInstance();
@@ -129,6 +136,7 @@ class SectionController extends BaseController
             $record = FinSection::create([
                 'sectionID' => $request->sectionID ?? $uniqueID,
                 'name' => $request->name,
+                'image' => $logoUrl,
                 'company_id' => $request->company_id,
                 'description' => $request->description,
                 'created_by' => $staff->id,
@@ -155,7 +163,7 @@ class SectionController extends BaseController
 
     public function update(UpdateSectionRequest $request, $id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -205,7 +213,7 @@ class SectionController extends BaseController
 
     public function show($id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -224,7 +232,7 @@ class SectionController extends BaseController
 
     public function delete($id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -265,7 +273,7 @@ class SectionController extends BaseController
 
     public function activate($id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -304,7 +312,7 @@ class SectionController extends BaseController
 
     public function deactivate($id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.section.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 

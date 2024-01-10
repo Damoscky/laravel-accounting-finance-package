@@ -62,6 +62,13 @@ class FinancePermissionSeeder extends Seeder
             ],
 
             [
+                'name'        => 'Can Manage Finance Manager Company Configuration',
+                'slug'        => 'manage.financemanager.company.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
                 'name'        => 'Can View Finance Manager Section Configuration',
                 'slug'        => 'view.financemanager.section.configuration',
                 'description' => 'Finance Manager',
@@ -85,6 +92,27 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Delete Finance Manager Section Configuration',
                 'slug'        => 'delete.financemanager.section.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Section Configuration',
+                'slug'        => 'manage.financemanager.section.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Localisation Configuration',
+                'slug'        => 'view.financemanager.localisation.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Localisation Configuration',
+                'slug'        => 'manage.financemanager.localisation.configuration',
                 'description' => 'Finance Manager',
                 'model'       => 'Permission',
             ],
@@ -132,6 +160,13 @@ class FinancePermissionSeeder extends Seeder
             ],
 
             [
+                'name'        => 'Can Manage Finance Officer Company Configuration',
+                'slug'        => 'manage.financeofficer.company.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
                 'name'        => 'Can View Finance Officer Section Configuration',
                 'slug'        => 'view.financeofficer.section.configuration',
                 'description' => 'Finance Officer',
@@ -155,6 +190,27 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Delete Finance Officer Section Configuration',
                 'slug'        => 'delete.financeofficer.section.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Section Configuration',
+                'slug'        => 'manage.financeofficer.section.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Localisation Configuration',
+                'slug'        => 'view.financeofficer.localisation.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Localisation Configuration',
+                'slug'        => 'manage.financeofficer.localisation.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

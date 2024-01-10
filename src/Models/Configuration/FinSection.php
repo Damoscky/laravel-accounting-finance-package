@@ -10,7 +10,7 @@ class FinSection extends Model
 {
     use HasFactory;
     protected $guarded = ['id'];
-    protected $with = ["staff"];
+    protected $with = ["staff", "company"];
 
     public function staff()
     {

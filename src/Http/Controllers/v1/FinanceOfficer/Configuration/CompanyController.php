@@ -13,6 +13,7 @@ use SbscPackage\Finance\Exports\Configuration\CompanyReportExport;
 use SbscPackage\Finance\Helpers\FileUploadHelper;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UniqueIDHelper;
+use Illuminate\Support\Str;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
 use SbscPackage\Finance\Http\Requests\Configuration\Company\CreateCompanyRequest;
 use SbscPackage\Finance\Http\Requests\Configuration\Company\UpdateCompanyRequest;
@@ -116,8 +117,9 @@ class CompanyController extends BaseController
     }
 
     public function create(CreateCompanyRequest $request)
-    {       
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+    {    
+         
+        if(!auth()->user()->hasPermission('create.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -137,6 +139,7 @@ class CompanyController extends BaseController
                 'companyID' => $request->companyID ?? $uniqueID,
                 'name' => $request->name,
                 'email' => $request->email,
+                'slug' => Str::slug($request->name),
                 "tax_number" => $request->tax_number,
                 'phone_number' => $request->phone_number,
                 'tag_line' => $request->tag_line,
@@ -169,7 +172,7 @@ class CompanyController extends BaseController
 
     public function update(UpdateCompanyRequest $request, $id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('edit.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -225,7 +228,7 @@ class CompanyController extends BaseController
 
     public function show($id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('view.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -244,7 +247,7 @@ class CompanyController extends BaseController
 
     public function delete($id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -285,7 +288,7 @@ class CompanyController extends BaseController
 
     public function activate($id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -324,7 +327,7 @@ class CompanyController extends BaseController
 
     public function deactivate($id)
     {
-        if(!auth()->user()->hasPermission('manage.financeofficer.configuration')){
+        if(!auth()->user()->hasPermission('manage.financeofficer.company.configuration')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 

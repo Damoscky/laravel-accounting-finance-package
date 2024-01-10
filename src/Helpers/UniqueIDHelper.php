@@ -4,6 +4,7 @@ namespace SbscPackage\Finance\Helpers;
 
 use SbscPackage\Finance\Models\Configuration\FinCompany;
 use SbscPackage\Finance\Models\Configuration\FinSalesInvoiceSettings;
+use SbscPackage\Finance\Models\Configuration\FinSection;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
 
 class UniqueIDHelper
@@ -30,13 +31,13 @@ class UniqueIDHelper
 
     public static function generateSectionID()
 	{
-	    $latestRecord = FinCompany::latest()->first();
+	    $latestRecord = FinSection::latest()->first();
         $latestId = $latestRecord ? intval(substr($latestRecord->sectionID, 3)) : 0;
         
         do {
             $latestId++;
-            $newId = 'S-' . str_pad($latestId, 7, '0', STR_PAD_LEFT);
-            $existingRecord = FinCompany::where('sectionID', $newId)->first();
+            $newId = 'SEC' . str_pad($latestId, 4, '0', STR_PAD_LEFT);
+            $existingRecord = FinSection::where('sectionID', $newId)->first();
         } while ($existingRecord);
         
         return $newId;

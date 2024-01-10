@@ -58,13 +58,13 @@ Route::group(["prefix" => "v1/finance"], function () {
         });
 
         Route::group(['prefix' => 'configuration'], function () {
-            
+
             Route::group(['prefix' => 'company'], function () {
                 Route::post('/all', [FinanceOfficerCompanyController::class, 'all']);
                 Route::get('/not_paginated', [FinanceOfficerCompanyController::class, 'allNotPaginated']);
                 Route::post('/create', [FinanceOfficerCompanyController::class, 'create']);
                 Route::put('/update/{id}', [FinanceOfficerCompanyController::class, 'update']);
-                Route::post('/show/{id}', [FinanceOfficerCompanyController::class, 'show']);
+                Route::get('/show/{id}', [FinanceOfficerCompanyController::class, 'show']);
                 Route::delete('/delete/{id}', [FinanceOfficerCompanyController::class, 'delete']);
                 Route::put('/activate/{id}', [FinanceOfficerCompanyController::class, 'activate']);
                 Route::put('/deactivate/{id}', [FinanceOfficerCompanyController::class, 'deactivate']);
@@ -76,7 +76,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/create', [FinanceOfficerSectionController::class, 'create']);
                 Route::put('/update/{id}', [FinanceOfficerSectionController::class, 'update']);
                 Route::post('/show/{id}', [FinanceOfficerSectionController::class, 'show']);
-                Route::delete('/delete', [FinanceOfficerSectionController::class, 'delete']);
+                Route::delete('/delete/{id}', [FinanceOfficerSectionController::class, 'delete']);
                 Route::put('/activate/{id}', [FinanceOfficerSectionController::class, 'activate']);
                 Route::put('/deactivate/{id}', [FinanceOfficerSectionController::class, 'deactivate']);
             });
