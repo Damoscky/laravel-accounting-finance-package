@@ -9,6 +9,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\Localis
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CurrencyController as FinanceOfficerCurrencyController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SectionController as FinanceOfficerSectionController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DefaultSettingsController as FinanceOfficerDefaultSettingsController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\TaxesController as FinanceOfficerTaxesController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -102,6 +103,17 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::delete('/delete/{id}', [FinanceOfficerCurrencyController::class, 'delete']);
                 Route::put('/activate/{id}', [FinanceOfficerCurrencyController::class, 'activate']);
                 Route::put('/deactivate/{id}', [FinanceOfficerCurrencyController::class, 'deactivate']);
+            });
+
+            Route::group(['prefix' => 'taxes'], function () {
+                Route::post('/all', [FinanceOfficerTaxesController::class, 'all']);
+                Route::post('/create', [FinanceOfficerTaxesController::class, 'create']);
+                Route::put('/update/{id}', [FinanceOfficerTaxesController::class, 'update']);
+                Route::get('/not_paginated', [FinanceOfficerTaxesController::class, 'allNotPaginated']);
+                Route::get('/show/{id}', [FinanceOfficerTaxesController::class, 'show']);
+                Route::delete('/delete/{id}', [FinanceOfficerTaxesController::class, 'delete']);
+                Route::put('/activate/{id}', [FinanceOfficerTaxesController::class, 'activate']);
+                Route::put('/deactivate/{id}', [FinanceOfficerTaxesController::class, 'deactivate']);
             });
         });
     });

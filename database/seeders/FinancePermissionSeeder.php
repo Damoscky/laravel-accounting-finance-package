@@ -166,6 +166,41 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can Create Finance Manager Taxes Configuration',
+                'slug'        => 'create.financemanager.taxes.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Taxes Configuration',
+                'slug'        => 'edit.financemanager.taxes.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Taxes Configuration',
+                'slug'        => 'delete.financemanager.taxes.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Taxes Configuration',
+                'slug'        => 'manage.financemanager.taxes.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Taxes Configuration',
+                'slug'        => 'view.financemanager.taxes.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -309,6 +344,41 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Default Settings Configuration',
                 'slug'        => 'manage.financeofficer.defaultsettings.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Create Finance Officer Taxes Configuration',
+                'slug'        => 'create.financeofficer.taxes.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Taxes Configuration',
+                'slug'        => 'edit.financeofficer.taxes.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Taxes Configuration',
+                'slug'        => 'delete.financeofficer.taxes.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Taxes Configuration',
+                'slug'        => 'manage.financeofficer.taxes.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Taxes Configuration',
+                'slug'        => 'view.financeofficer.taxes.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

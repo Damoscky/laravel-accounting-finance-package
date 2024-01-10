@@ -1,0 +1,365 @@
+<?php
+
+namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration;
+
+use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use SbscPackage\Finance\Models\Configuration\FinCompany;
+use SbscPackage\Finance\Responser\JsonResponser;
+use Maatwebsite\Excel\Facades\Excel;
+use SbscPackage\Finance\Exports\Configuration\TaxesReportExport;
+use SbscPackage\Finance\Helpers\FileUploadHelper;
+use SbscPackage\Finance\Helpers\ProcessAuditLog;
+use SbscPackage\Finance\Helpers\UniqueIDHelper;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use SbscPackage\Finance\Helpers\UserMgtHelper;
+use SbscPackage\Finance\Http\Requests\Configuration\Company\CreateCompanyRequest;
+use SbscPackage\Finance\Http\Requests\Configuration\Company\UpdateCompanyRequest;
+use SbscPackage\Finance\Models\Configuration\FinCurrency;
+use SbscPackage\Finance\Models\Configuration\FinTax;
+
+class TaxesController extends BaseController
+{
+    public function all(Request $request)
+    {
+        if(!auth()->user()->hasPermission('view.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        $searchParam = $request->search_param;
+        $dateFilter = $request->date_filter;
+        $export = $request->export;
+        $sortBy = $request->sort_by;
+        $filterBy = $request->filter_by;
+
+        if ($dateFilter === "1day") {
+            $carbonDateFilter = Carbon::now()->subdays(1);
+        } elseif ($dateFilter == "7days") {
+            $carbonDateFilter = Carbon::now()->subdays(7);
+        } elseif ($dateFilter == "30days") {
+            $carbonDateFilter = Carbon::now()->subdays(30);
+        } elseif ($dateFilter == "3months") {
+            $carbonDateFilter = Carbon::now()->subMonth(3);
+        } elseif ($dateFilter == "12months") {
+            $carbonDateFilter = Carbon::now()->subMonth(12);
+        } else {
+            $carbonDateFilter = false;
+        }
+
+        $dateSearchParams = (!is_null($request->start_date) && !is_null($request->end_date)) ? true : false;
+
+        try {
+            $records =  FinTax::when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where('name', 'LIKE', '%' . $searchParam . '%');
+                })
+                ->when($sortBy, function ($query) use ($sortBy){
+                    if($sortBy === "alphabetically") {
+                        return $query->orderBy('name', 'ASC');
+                    }elseif ($sortBy === "old_to_new") {
+                        return $query->orderBy('id', 'ASC');
+                    }elseif ($sortBy === "new_to_old") {
+                        return $query->orderBy('id', 'DESC');
+                    }else{
+                        return $query->orderBy('id', 'DESC');
+                    }
+                })
+                ->when($dateSearchParams, function($query) use($request){
+                    $startDate =  Carbon::parse($request->start_date);
+                    $endDate =  Carbon::parse($request->end_date);
+                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                });
+
+            if($records->get()->isEmpty()){
+                return JsonResponser::send(true, "Record(s) not found.", null, 200);
+            }
+            
+            if($export){
+                $records = $records->get();
+                return Excel::download(new TaxesReportExport($records), 'taxesreportdata.xlsx');
+            }else{
+                $records = $records->paginate(10);
+            }
+    
+            return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+         return JsonResponser::send(true, $error->getMessage(), [], 500);
+        }
+    }
+
+    public function allNotPaginated()
+    {
+        try {
+            $record =  FinTax::get();
+
+            if($record->isEmpty()){
+                return JsonResponser::send(true, "Record(s) not found.", null, 200);
+            }
+    
+            return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    public function create(Request $request)
+    {    
+         
+        if(!auth()->user()->hasPermission('create.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        $validate = $this->validateTaxesRequest($request);
+
+        if ($validate->fails()) {
+            return JsonResponser::send(true, $validate->errors()->first(), $validate->errors(), 400);
+        }
+
+        try {
+            DB::beginTransaction();
+       
+            $staff = UserMgtHelper::userInstance();
+            
+            $record = FinTax::create([
+                'name' => $request->name,
+                'rate' => $request->rate,
+                "type" => $request->type,
+                "is_active" => $request->status,
+                'staff_id' => $staff->id,
+            ]);
+            
+            $dataToLog = [
+                'causer_id' => $staff->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinTax",
+                'action' => "Create",
+                'log_name' => "Tax created successfully",
+                'description' => "Tax created successfully by {$staff->lastname} {$staff->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Record(s) created successfully.', $record, 201);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            logger($th);
+            return JsonResponser::send(true, 'Internal server error.', $th->getMessage(), 500);
+        }
+    }
+
+    public function update(Request $request, $id)
+    {
+        if(!auth()->user()->hasPermission('edit.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        $validate = $this->validateTaxesRequest($request);
+
+        if ($validate->fails()) {
+            return JsonResponser::send(true, $validate->errors()->first(), $validate->errors(), 400);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $record = FinTax::find($id);
+            if (!$record) {
+                return JsonResponser::send(true, 'Record(s) not found.', null, 200);
+            }
+            $staff = UserMgtHelper::userInstance();
+
+            $record->update([
+                'name' => $request->name,
+                'rate' => $request->rate,
+                "type" => $request->type,
+                "is_active" => $request->status,
+            ]);
+    
+            $dataToLog = [
+                'causer_id' => $staff->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinTax",
+                'action' => "Update",
+                'log_name' => "Taxes updated Successfully",
+                'description' => "Taxes updated successfully by {$staff->lastname} {$staff->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Record(s) updated successfully.', $record, 201);
+        } catch (\Throwable $th) {
+            logger($th);
+            DB::rollBack();
+            return JsonResponser::send(true, 'Internal server error.', $th->getMessage(), 500);
+        }
+    }
+
+    public function show($id)
+    {
+        if(!auth()->user()->hasPermission('view.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        try{
+            $record = FinTax::with(['staff'])->where('id', $id)->first();
+            if (!$record) {
+                return JsonResponser::send(true, "Record(s) not found.", null, 200);
+            }
+
+            return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error.', $error->getMessage(), 500);
+        }
+    }
+
+    public function delete($id)
+    {
+        if(!auth()->user()->hasPermission('manage.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        try {
+            DB::beginTransaction();
+            $staff = UserMgtHelper::userInstance();
+            
+            $record = FinTax::find($id);
+
+            if (!$record) {
+                return JsonResponser::send(false, "Record not found.", null, 200);
+            }
+
+            $dataToLog = [
+                'causer_id' => $staff->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinTax",
+                'action' => "Delete",
+                'log_name' => "Tax deleted successfully",
+                'description' => "Tax deleted successfully by {$staff->lastname} {$staff->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+
+            $deleteRecord = optional($record)->delete();
+
+            DB::commit();
+            
+            return JsonResponser::send(false, 'Record(s) deleted successfully.', null, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error.', $error->getMessage(), 500);
+        }
+    }
+
+    public function activate($id)
+    {
+        if(!auth()->user()->hasPermission('manage.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $record = FinTax::find($id);
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', null, 400);
+            }
+
+            $staff = UserMgtHelper::userInstance();
+
+            $record->update([
+                'is_active' => "True",
+            ]);
+
+            $dataToLog = [
+                'causer_id' => $staff->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinTax",
+                'action' => "Activate",
+                'log_name' => "Tax activated Successfully",
+                'description' => "Tax activated successfully by {$staff->lastname} {$staff->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Record(s) activated successfully!', $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function deactivate($id)
+    {
+        if(!auth()->user()->hasPermission('manage.financeofficer.taxes.configuration')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $record = FinTax::find($id);
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', null, 400);
+            }
+
+            $staff = UserMgtHelper::userInstance();
+
+            $record->update([
+                'is_active' => "False",
+            ]);
+
+            $dataToLog = [
+                'causer_id' => $staff->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinTax",
+                'action' => "Deactivate",
+                'log_name' => "Tax deactivated successfully",
+                'description' => "Tax deactivated successfully by {$staff->lastname} {$staff->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Record(s) deactivated successfully!', $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    /**
+     * Validate Category Request
+     */
+    public function validateTaxesRequest($request)
+    {
+        if ($request->isMethod('put')) {
+            $rules = [
+                'name' => 'required|unique:fin_taxes,name,' . $request->id . ",id",
+                'rate' => 'required',
+                'type' => 'required',
+                'status' => 'required'
+            ];
+        } else {
+            $rules = [
+
+                'name' => 'required|unique:fin_taxes,name,',
+                'rate' => 'required',
+                'type' => 'required',
+                'status' => 'required'
+            ];
+        }
+
+        $validateCategory = Validator::make($request->all(), $rules);
+        return $validateCategory;
+    }
+}
