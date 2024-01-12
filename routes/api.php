@@ -10,6 +10,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\Currenc
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SectionController as FinanceOfficerSectionController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DefaultSettingsController as FinanceOfficerDefaultSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\TaxesController as FinanceOfficerTaxesController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\InvoiceSettingsController as FinanceOfficerInvoiceSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -114,6 +115,11 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::delete('/delete/{id}', [FinanceOfficerTaxesController::class, 'delete']);
                 Route::put('/activate/{id}', [FinanceOfficerTaxesController::class, 'activate']);
                 Route::put('/deactivate/{id}', [FinanceOfficerTaxesController::class, 'deactivate']);
+            });
+
+            Route::group(['prefix' => 'invoice'], function () {
+                Route::get('/index', [FinanceOfficerInvoiceSettingsController::class, 'index']);
+                Route::post('/create', [FinanceOfficerInvoiceSettingsController::class, 'create']);
             });
         });
     });
