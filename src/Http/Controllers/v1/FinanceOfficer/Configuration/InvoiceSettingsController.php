@@ -118,7 +118,7 @@ class InvoiceSettingsController extends BaseController
     }
 
     /**
-     * Validate Category Request
+     * Validate Invoice Setting Request
      */
     public function validateInvoiceSettingRequest(Request $request)
     {

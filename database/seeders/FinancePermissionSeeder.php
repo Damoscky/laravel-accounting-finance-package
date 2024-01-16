@@ -215,6 +215,20 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Manager Purchase Return Configuration',
+                'slug'        => 'view.financemanager.purchasereturn.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Purchase Return Configuration',
+                'slug'        => 'manage.financemanager.purchasereturn.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -407,6 +421,20 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Invoice Configuration',
                 'slug'        => 'manage.financeofficer.invoice.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Purchase Return Configuration',
+                'slug'        => 'view.financeofficer.purchasereturn.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Purchase Return Configuration',
+                'slug'        => 'manage.financeofficer.purchasereturn.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

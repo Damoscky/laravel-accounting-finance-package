@@ -11,6 +11,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\Section
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DefaultSettingsController as FinanceOfficerDefaultSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\TaxesController as FinanceOfficerTaxesController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\InvoiceSettingsController as FinanceOfficerInvoiceSettingsController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\PurchaseReturnSettingsController as FinanceOfficerPurchaseReturnSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -32,13 +33,12 @@ Route::group(["prefix" => "v1/finance"], function () {
         return "Finance Cache is cleared";
     });
 
-
     Route::group(['prefix' => 'guest', "namespace" => "v1\General", 'middleware' => ["auth:api"]], function () {
         
         Route::group(['prefix' => 'general'], function () {
             // Route::post('/all_Finance_paginated', [GeneralController::class, 'allFinanceProductPaginated']);
         });
-
+//test
         
     });
 
@@ -120,6 +120,11 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'invoice'], function () {
                 Route::get('/index', [FinanceOfficerInvoiceSettingsController::class, 'index']);
                 Route::post('/create', [FinanceOfficerInvoiceSettingsController::class, 'create']);
+            });
+
+            Route::group(['prefix' => 'purchasereturn'], function () {
+                Route::get('/index', [FinanceOfficerPurchaseReturnSettingsController::class, 'index']);
+                Route::post('/create', [FinanceOfficerPurchaseReturnSettingsController::class, 'create']);
             });
         });
     });
