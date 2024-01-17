@@ -357,7 +357,7 @@ class CurrencyController extends BaseController
     }
 
     /**
-     * Validate Category Request
+     * Validate Currency Request
      */
     public function validateCurrency(Request $request)
     {
