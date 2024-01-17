@@ -229,6 +229,21 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Manager Debit Note Configuration',
+                'slug'        => 'view.financemanager.debitnote.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Debit Note Configuration',
+                'slug'        => 'manage.financemanager.debitnote.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+
 
              /***
              * Finance Officer
@@ -435,6 +450,20 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Purchase Return Configuration',
                 'slug'        => 'manage.financeofficer.purchasereturn.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Debit Note Configuration',
+                'slug'        => 'view.financeofficer.debitnote.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Debit Note Configuration',
+                'slug'        => 'manage.financeofficer.debitnote.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
