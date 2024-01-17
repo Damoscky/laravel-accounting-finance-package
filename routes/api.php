@@ -12,6 +12,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\Default
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\TaxesController as FinanceOfficerTaxesController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\InvoiceSettingsController as FinanceOfficerInvoiceSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\PurchaseReturnSettingsController as FinanceOfficerPurchaseReturnSettingsController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DebitNoteSettingsController as FinanceOfficerDebitNoteSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -125,6 +126,11 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'purchasereturn'], function () {
                 Route::get('/index', [FinanceOfficerPurchaseReturnSettingsController::class, 'index']);
                 Route::post('/create', [FinanceOfficerPurchaseReturnSettingsController::class, 'create']);
+            });
+
+            Route::group(['prefix' => 'debitnote'], function () {
+                Route::get('/index', [FinanceOfficerDebitNoteSettingsController::class, 'index']);
+                Route::post('/create', [FinanceOfficerDebitNoteSettingsController::class, 'create']);
             });
         });
     });

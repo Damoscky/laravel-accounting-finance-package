@@ -13,7 +13,7 @@ use SbscPackage\Finance\Http\Requests\Configuration\Localisation\LocalisationReq
 use SbscPackage\Finance\Models\Configuration\FinDefaultSetting;
 use SbscPackage\Finance\Models\Configuration\FinInvoiceSetting;
 use SbscPackage\Finance\Models\Configuration\FinLocalisationSettings;
-use SbscPackage\Finance\Models\Purchase\FinPurchaseReturn;
+use SbscPackage\Finance\Models\Configuration\FinPurchaseReturnSetting;
 
 class PurchaseReturnSettingsController extends BaseController
 {
@@ -24,7 +24,7 @@ class PurchaseReturnSettingsController extends BaseController
         }
 
         try {
-            $record = FinPurchaseReturn::first();
+            $record = FinPurchaseReturnSetting::first();
 
             if(is_null($record)){
                 return JsonResponser::send(false, "Record not found", null, 200);
@@ -54,10 +54,10 @@ class PurchaseReturnSettingsController extends BaseController
                 return JsonResponser::send(true, $validate->errors()->first(), $validate->errors(), 400);
             }
 
-            $record = FinPurchaseReturn::first();
+            $record = FinPurchaseReturnSetting::first();
 
             if(!$record){
-                $record = FinPurchaseReturn::create([
+                $record = FinPurchaseReturnSetting::create([
                     'number_prefix' => $request->number_prefix,
                     'number_digit' => $request->number_digit,
                     'next_number' => $request->next_number,
@@ -75,7 +75,7 @@ class PurchaseReturnSettingsController extends BaseController
                 $dataToLog = [
                     'causer_id' => $staff->id,
                     'action_id' => $record->id,
-                    'action_type' => "Models\FinPurchaseReturn",
+                    'action_type' => "Models\FinPurchaseReturnSetting",
                     'action' => "Create",
                     'log_name' => "Purchase Return Configuration created successfully",
                     'description' => "Purchase Return Configuration created successfully by {$staff->lastname} {$staff->firstname}",
@@ -99,10 +99,10 @@ class PurchaseReturnSettingsController extends BaseController
                 $dataToLog = [
                     'causer_id' => $staff->id,
                     'action_id' => $record->id,
-                    'action_type' => "Models\FinInvoiceSetting",
+                    'action_type' => "Models\FinPurchaseReturnSetting",
                     'action' => "Update",
-                    'log_name' => "Invoice Configuration updated successfully",
-                    'description' => "Invoice Configuration updated successfully by {$staff->lastname} {$staff->firstname}",
+                    'log_name' => "Purchase Return Configuration updated successfully",
+                    'description' => "Purchase Return Configuration updated successfully by {$staff->lastname} {$staff->firstname}",
                 ];
             }
 
