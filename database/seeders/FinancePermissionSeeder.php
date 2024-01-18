@@ -230,6 +230,20 @@ class FinancePermissionSeeder extends Seeder
             ],
 
             [
+                'name'        => 'Can View Finance Manager Sales Return Configuration',
+                'slug'        => 'view.financemanager.salesreturn.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Sales Return Configuration',
+                'slug'        => 'manage.financemanager.salesreturn.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
                 'name'        => 'Can View Finance Manager Debit Note Configuration',
                 'slug'        => 'view.financemanager.debitnote.configuration',
                 'description' => 'Finance Manager',
@@ -492,6 +506,20 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Credit Note Configuration',
                 'slug'        => 'manage.financeofficer.creditnote.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Sales Return Configuration',
+                'slug'        => 'view.financeofficer.salesreturn.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Sales Return Configuration',
+                'slug'        => 'manage.financeofficer.salesreturn.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
