@@ -271,6 +271,20 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Manager Receipt Configuration',
+                'slug'        => 'view.financemanager.receipt.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Receipt Configuration',
+                'slug'        => 'manage.financemanager.receipt.configuration',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
 
              /***
@@ -520,6 +534,21 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Sales Return Configuration',
                 'slug'        => 'manage.financeofficer.salesreturn.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+
+            [
+                'name'        => 'Can View Finance Officer Receipt Configuration',
+                'slug'        => 'view.financeofficer.receipt.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Receipt Configuration',
+                'slug'        => 'manage.financeofficer.receipt.configuration',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
