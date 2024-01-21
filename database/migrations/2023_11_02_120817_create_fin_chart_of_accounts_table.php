@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('reference_code')->unique();
             $table->text('description')->nullable();
             $table->date('balance_date')->nullable();
-            $table->text('slug')->unique();
+            $table->string('slug')->unique();
             $table->string('currency')->nullable();
             $table->double('opening_balance', 20, 2);
             $table->double('balance', 20, 2)->default(0.00)->nullable();
