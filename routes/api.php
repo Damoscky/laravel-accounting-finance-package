@@ -69,7 +69,10 @@ Route::group(["prefix" => "v1/finance"], function () {
         Route::group(['prefix' => 'accounting'], function () {
 
             Route::group(['prefix' => 'chartofaccount'], function () {
-                Route::get('/sub-categories', [FinanceOfficerChartOfAccountController::class, 'FinAccountSubCategory']);
+                Route::get('/sub-categories', [FinanceOfficerChartOfAccountController::class, 'allSubCategoriesNotPaginated']);
+                Route::get('/categories', [FinanceOfficerChartOfAccountController::class, 'allCategoriesNotPaginated']);
+                Route::get('/types', [FinanceOfficerChartOfAccountController::class, 'allTypesNotPaginated']);
+                Route::post('/create', [FinanceOfficerChartOfAccountController::class, 'store']);
             });
         });
 
