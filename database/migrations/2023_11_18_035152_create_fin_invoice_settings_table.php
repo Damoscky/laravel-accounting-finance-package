@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('email_address')->nullable();
             $table->text('terms_condition')->nullable();
             $table->text('footer')->nullable();
-            $table->text('template')->default("Default")->comment("Default, Classic, Modern");
+            $table->text('template')->nullable()->comment("Default, Classic, Modern");
             $table->string('is_active')->default("True");
             $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->timestamps();

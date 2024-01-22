@@ -16,6 +16,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\Purchas
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SalesReturnSettingsController as FinanceOfficerSalesReturnSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DebitNoteSettingsController as FinanceOfficerDebitNoteSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CreditNoteSettingsController as FinanceOfficerCreditNoteSettingsController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\ChartOfAccountController as FinanceOfficerChartOfAccountController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -62,6 +63,13 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/stats', [FinanceOfficerSalesOrderController::class, 'stats']);
                 Route::post('/all_customers', [FinanceOfficerSalesOrderController::class, 'allOrders']);
                 Route::get('/single_customer', [FinanceOfficerSalesOrderController::class, 'singleOrder']);
+            });
+        });
+
+        Route::group(['prefix' => 'accounting'], function () {
+
+            Route::group(['prefix' => 'chartofaccount'], function () {
+                Route::get('/sub-categories', [FinanceOfficerChartOfAccountController::class, 'FinAccountSubCategory']);
             });
         });
 

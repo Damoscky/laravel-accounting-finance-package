@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('debit_notes', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('customer_id');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }
