@@ -22,8 +22,8 @@ return new class extends Migration
             $table->string('reference')->nullable();
             $table->text('description')->nullable();
             $table->string('type')->nullable();
-            $table->double('credit_amount', 15, 2)->nullable();
-            $table->double('debit_amount', 15, 2)->nullable();
+            $table->double('credit_amount', 20, 2)->nullable();
+            $table->double('debit_amount', 20, 2)->nullable();
             $table->foreign('journal_entry_id')->references('id')->on('finance_journal_entries')->onDelete('cascade');
             $table->foreign('profit_center_id')->references('id')->on('profit_centers')->onDelete('cascade');
             $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');

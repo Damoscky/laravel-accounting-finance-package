@@ -13,6 +13,7 @@ use SbscPackage\Finance\Exports\Finance\ChartOfAccountExport;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
 use SbscPackage\Finance\Models\Accounting\FinAccountCategory;
+use SbscPackage\Finance\Models\Accounting\FinAccountEntry;
 use SbscPackage\Finance\Models\Accounting\FinAccountSubCategory;
 use SbscPackage\Finance\Models\Accounting\FinAccountType;
 use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
@@ -106,6 +107,19 @@ class ChartOfAccountController extends BaseController
             logger($th);
             return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
+    }
+
+    private function calculateYearlyBalance($accountId, $year)
+    {
+        $debitSum = FinAccountEntry::where('account_id', $accountId)
+            ->whereYear('date', $year)
+            ->sum('debit_amount');
+
+        $creditSum = FinAccountEntry::where('account_id', $accountId)
+            ->whereYear('date', $year)
+            ->sum('credit_amount');
+
+        return $debitSum - $creditSum;
     }
 
     public function store(Request $request)
