@@ -12,7 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('fin_journal_entries', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('company_id');
+            $table->date('date')->nullable();
+            $table->string('info')->nullable();
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }

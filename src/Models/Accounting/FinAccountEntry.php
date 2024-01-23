@@ -4,9 +4,32 @@ namespace SbscPackage\Finance\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
+use App\Models\User;
 
 class FinAccountEntry extends Model
 {
     use HasFactory;
     protected $guarded = ['id'];
+
+    public function profitCenter()
+    {
+        return $this->belongsTo(FinProfitCenter::class, 'profit_center_id');
+    }
+
+    public function staff()
+    {
+        return $this->belongsTo(User::class, 'staff_id');
+    }
+
+    public function account()
+    {
+        return $this->belongsTo(FinChartOfAccount::class, 'account_id');
+    }
+
+    public function journalEntry()
+    {
+        return $this->belongsTo(FinJournalEntry::class, 'journal_entry_id');
+    }
+
 }

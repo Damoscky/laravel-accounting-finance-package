@@ -25,4 +25,9 @@ class FinChartOfAccount extends Model
     {
         return $this->belongsTo(FinAccountType::class, 'account_type_id');
     }
+
+    public function accountEntries()
+    {
+        return $this->hasMany(FinAccountEntry::class, 'account_id');
+    }
 }
