@@ -56,7 +56,7 @@ class ChartOfAccountController extends BaseController
                     })
                     ->orWhereDoesntHave('accountEntries');
                 })
-                ->when($searchParams, function ($query, $searchParams) use ($request) {
+                ->when($searchParams, function ($query) use ($searchParams) {
                     return $query->where('name', 'LIKE', '%' . $searchParams . '%')
                         ->orWhere('account_number', $searchParams);
                 })
@@ -194,7 +194,7 @@ class ChartOfAccountController extends BaseController
         $validate = $this->validateCOARequest($request);
 
         if ($validate->fails()) {
-            return JsonResponser::send(true, $validate()->errors()->first(), $validate->errors()->all(), 400);
+            return JsonResponser::send(true, $validate->errors()->first(), $validate->errors()->all(), 400);
         }
 
         $userInstance = UserMgtHelper::userInstance();
@@ -210,6 +210,17 @@ class ChartOfAccountController extends BaseController
             $getSubCategoryInfo = FinAccountSubCategory::where("id", $request->account_sub_category_id)->first();
             if (is_null($getSubCategoryInfo)){
                 return JsonResponser::send(true, "Record(s) not found", null, 200);
+            }
+
+            //check db if account_number or reference_code
+            $dbCheck = FinChartOfAccount::
+                where("account_number", $request->account_number)
+                ->where("reference_code", $request->reference_code)
+                ->where('id', '!=' ,$id)
+                ->first();
+
+            if($dbCheck){
+                return JsonResponser::send(true, "Account number or Reference code already exists for an account", null, 200);
             }
 
             DB::beginTransaction();
@@ -232,6 +243,7 @@ class ChartOfAccountController extends BaseController
                 'action_id' => $record->id,
                 'action_type' => "Models\FinChartOfAccount",
                 'log_name' => "Account updated successfully",
+                'action' => 'Update',
                 'description' => "{$userInstance->firstname} {$userInstance->lastname} updated  Account successfully",
             ];
 
@@ -250,11 +262,11 @@ class ChartOfAccountController extends BaseController
         if ($request->isMethod('put')) {
             $rules = [
                 'account_sub_category_id' => 'required|exists:fin_account_sub_categories,id',
-                'name' => 'required|unique:finance_chart_of_accounts,name,' . $request->id . ",id",
+                'name' => 'required|unique:fin_chart_of_accounts,name,' . $request->id . ",id",
                 'description' => 'nullable',
                 'opening_balance' => 'required',
                 'balance_date' => 'required',
-                'reference_code' => 'required|exists:finance_chart_of_accounts,reference_code,'. $request->id .",id",
+                'reference_code' => 'required',
             ];
         } else {
             $rules = [
@@ -270,6 +282,176 @@ class ChartOfAccountController extends BaseController
 
         $validate = Validator::make($request->all(), $rules);
         return $validate;
+    }
+
+    public function updateAccount(Request $request, $id)
+    {
+        $validate = $this->validateStoreCOA($request);
+
+        if ($validate->fails()) {
+            return JsonResponser::send(true, "Internal server error", $validate->errors()->all());
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        try {
+            $record = FinanceChartOfAccount::where('id', $id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', [], 400);
+            }
+
+            //check db if account_number or reference_code
+            $dbCheck = FinanceChartOfAccount::
+                where("account_number", $request->account_number)
+                ->where("reference_code", $request->reference_code)
+                ->where('id', '!=' ,$id)
+                ->first();
+
+            if($dbCheck){
+                return JsonResponser::send(true, "Account number or Reference code already exists for an account", null, 200);
+            }
+
+            DB::beginTransaction();
+
+            $record->update([
+                'name' => $request->name,
+                'account_number' => $request->account_number,
+                'description' => $request->description,
+                // 'reference_code' => $request->reference_code,
+                'opening_balance' => $request->opening_balance,
+                // 'edited_by' => $userInstance->id
+            ]);
+
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinanceChartOfAccount",
+                'log_name' => "Account updated successfully",
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} updated  Account successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Account updated successfully", $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function delete($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $record = FinChartOfAccount::where('id', $id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', [], 400);
+            }
+
+            if($record->is_default == 1){
+                return JsonResponser::send(true, 'You cannot delete a default account', [], 400);
+            }
+
+            $userInstance = UserMgtHelper::userInstance();
+            $userId = $userInstance->id;
+
+            $record->delete();
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinChartOfAccount",
+                'log_name' => "Account deleted successfully",
+                'action' => 'Delete',
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} deleted Chart Of Account successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Record deleted successfully", [], 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function activate($id)
+    {
+        $record = FinChartOfAccount::where('id', $id)->first();
+
+        if(!$record){
+            return JsonResponser::send(true, 'Record Not Found', null, 404);
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        try {
+            DB::beginTransaction();
+
+            $record->update([
+                'is_active' => 1,
+            ]);
+
+            $dataToLog = [
+                'causer_id' => $userInstance->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinChartOfAccount",
+                'log_name' => "Account activated Successfully",
+                'action' => 'Update',
+                'description' => "Account activated Successfully by {$userInstance->lastname} {$userInstance->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Account Activated Successfully!', $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function deactivate($id)
+    {
+        $record = FinChartOfAccount::where('id', $id)->first();
+
+        if(!$record){
+            return JsonResponser::send(true, 'Record Not Found', null, 404);
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        try {
+            DB::beginTransaction();
+
+            $record->update([
+                'is_active' => 0,
+            ]);
+
+            $dataToLog = [
+                'causer_id' => $userInstance->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinChartOfAccount",
+                'log_name' => "Account deactivated successfully",
+                'action' => 'Update',
+                'description' => "Account deactivated successfully by {$userInstance->lastname} {$userInstance->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Account Deactivated Successfully!', $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
     }
 
     public function allSubCategoriesNotPaginated()
@@ -305,7 +487,7 @@ class ChartOfAccountController extends BaseController
     public function allTypesNotPaginated()
     {
         try {
-            $record = FinAccountType::get();
+            $record = FinAccountType::with('accountCategories', 'accountSubCategories')->get();
 
             if ($record->isEmpty()) {
                 return JsonResponser::send(true, 'Record not found', null, 200);
@@ -314,6 +496,93 @@ class ChartOfAccountController extends BaseController
         } catch (\Throwable $th) {
             logger($th);
          return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    public function accountAsset()
+    {
+        try {
+            $record = FinChartOfAccount::whereHas('accountType', function ($query) {
+                $query->where('slug', "asset");
+            })->get();
+            
+            if(is_null($record)){
+                return JsonResponser::send(true, "Record not found", null, 200);
+            }
+
+            return JsonResponser::send(false, "Record(s) found successfully", $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+
+    public function accountLiability()
+    {
+        try {
+            $record = FinChartOfAccount::whereHas('accountType', function ($query) {
+                $query->where('slug', "liability");
+            })->get();
+            if(is_null($record)){
+                return JsonResponser::send(true, "Record not found", null, 400);
+            }
+
+            return JsonResponser::send(false, "Record(s) found successfully", $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function accountEquity()
+    {
+        try {
+            $record = FinChartOfAccount::whereHas('accountType', function ($query) {
+                $query->where('slug', "equity");
+            })->get();
+            if(is_null($record)){
+                return JsonResponser::send(true, "Record not found", null, 400);
+            }
+
+            return JsonResponser::send(false, "Record(s) found successfully", $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function accountIncome()
+    {
+        try {
+            $record = FinChartOfAccount::whereHas('accountType', function ($query) {
+                $query->where('slug', "income");
+            })->get();
+            if(is_null($record)){
+                return JsonResponser::send(true, "Record not found", null, 400);
+            }
+
+            return JsonResponser::send(false, "Record(s) found successfully", $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function accountExpense()
+    {
+        try {
+            $record = FinChartOfAccount::whereHas('accountType', function ($query) {
+                $query->where('slug', "expense");
+            })->get();
+            if(is_null($record)){
+                return JsonResponser::send(true, "Record not found", null, 400);
+            }
+
+            return JsonResponser::send(false, "Record(s) found successfully", $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
     }
 
