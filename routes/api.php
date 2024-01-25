@@ -75,6 +75,14 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/types', [FinanceOfficerChartOfAccountController::class, 'allTypesNotPaginated']);
                 Route::post('/create', [FinanceOfficerChartOfAccountController::class, 'store']);
                 Route::put('/update/{id}', [FinanceOfficerChartOfAccountController::class, 'update']);
+                Route::put('/activate/{id}', [FinanceOfficerChartOfAccountController::class, 'activate']);
+                Route::put('/deactivate/{id}', [FinanceOfficerChartOfAccountController::class, 'deactivate']);
+                Route::delete('/delete/{id}', [FinanceOfficerChartOfAccountController::class, 'delete']);
+                Route::get('/all-account-asset', [FinanceOfficerChartOfAccountController::class, 'accountAsset']);
+                Route::get('/all-account-liability', [FinanceOfficerChartOfAccountController::class, 'accountLiability']);
+                Route::get('/all-account-equity', [FinanceOfficerChartOfAccountController::class, 'accountEquity']);
+                Route::get('/all-account-income', [FinanceOfficerChartOfAccountController::class, 'accountIncome']);
+                Route::get('/all-account-expense', [FinanceOfficerChartOfAccountController::class, 'accountExpense']);
             });
         });
 
