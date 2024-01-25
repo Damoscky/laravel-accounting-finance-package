@@ -9,7 +9,7 @@ use Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Finance\ChartOfAccountExport;
+use SbscPackage\Finance\Exports\Accounting\ChartOfAccountExport;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
 use SbscPackage\Finance\Models\Accounting\FinAccountCategory;
@@ -36,7 +36,7 @@ class ChartOfAccountController extends BaseController
         $previousYear = $currentYear - 1;
 
         try {
-            $record = FinChartOfAccount::with('accountType', 'accountCategory', 'subCategory')
+            $records = FinChartOfAccount::with('accountType', 'accountCategory', 'subCategory')
                 ->withCount([
                     'accountEntries as debit_amount' => function ($query) use ($previousYear, $currentYear) {
                         $query->select(DB::raw('SUM(debit_amount)'))
@@ -76,18 +76,15 @@ class ChartOfAccountController extends BaseController
                     $startDate = Carbon::parse($request->start_date);
                     $endDate = Carbon::parse($request->end_date);
                     return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                })
-                ->orderBy("account_type_id", "ASC")
-                ->orderBy("account_number", "ASC");
+                });
 
-                $record = $export ? $record->get() : $record->paginate(10);
-
-                if ($record->isEmpty()) {
-                    return JsonResponser::send(true, 'Record not found', null, 200);
+                $records = isset($export) ? $records->get() : $records->paginate(10);
+                if ($records->isEmpty()) {
+                    return JsonResponser::send(true, 'Record(s) not found', null, 200);
                 }
     
                 // Calculate the balances for both years
-                $record->transform(function ($account) use ($previousYear, $currentYear) {
+                $records->transform(function ($account) use ($previousYear, $currentYear) {
                     $previousYearBalance = $this->calculateYearlyBalance($account->id, $previousYear);
                     $currentYearBalance = $this->calculateYearlyBalance($account->id, $currentYear);
     
@@ -98,11 +95,10 @@ class ChartOfAccountController extends BaseController
                 });
 
                 if($export){
-                    return Excel::download(new ChartOfAccountExport($record), 'chartofaccountreportdata.xlsx');
+                    return Excel::download(new ChartOfAccountExport($records), 'chartofaccountreportdata.xlsx');
                 }
-            
 
-            return JsonResponser::send(false, 'Record(s) found successfully', $record, 200);
+            return JsonResponser::send(false, 'Record(s) found successfully', $records, 200);
         } catch (\Throwable $th) {
             logger($th);
             return JsonResponser::send(true, $th->getMessage(), [], 500);
@@ -193,15 +189,72 @@ class ChartOfAccountController extends BaseController
         }
     }
 
+    public function update(Request $request, $id)
+    {
+        $validate = $this->validateCOARequest($request);
+
+        if ($validate->fails()) {
+            return JsonResponser::send(true, $validate()->errors()->first(), $validate->errors()->all(), 400);
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        try {
+            $record = FinChartOfAccount::find($id);
+
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', [], 400);
+            }
+
+            $getSubCategoryInfo = FinAccountSubCategory::where("id", $request->account_sub_category_id)->first();
+            if (is_null($getSubCategoryInfo)){
+                return JsonResponser::send(true, "Record(s) not found", null, 200);
+            }
+
+            DB::beginTransaction();
+
+            $record->update([
+                'account_type_id' =>  $getSubCategoryInfo->account_type_id,
+                'account_category_id' =>  $getSubCategoryInfo->account_category_id,
+                'account_sub_category_id' =>  $request->account_sub_category_id,
+                'name' => $request->name,
+                'slug' => Str::slug($request->name),
+                'description' => $request->description,
+                'reference_code' => $request->reference_code,
+                'opening_balance' => $request->opening_balance,
+                'edited_by' => $userId
+            ]);
+
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinChartOfAccount",
+                'log_name' => "Account updated successfully",
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} updated  Account successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Account updated successfully", $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
     private function validateCOARequest(Request $request)
     {
         if ($request->isMethod('put')) {
             $rules = [
+                'account_sub_category_id' => 'required|exists:fin_account_sub_categories,id',
                 'name' => 'required|unique:finance_chart_of_accounts,name,' . $request->id . ",id",
                 'description' => 'nullable',
                 'opening_balance' => 'required',
                 'balance_date' => 'required',
-                'reference_code' => 'required',
+                'reference_code' => 'required|exists:finance_chart_of_accounts,reference_code,'. $request->id .",id",
             ];
         } else {
             $rules = [

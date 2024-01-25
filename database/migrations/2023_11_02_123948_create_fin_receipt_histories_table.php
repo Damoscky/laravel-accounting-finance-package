@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('store_id')->nullable();
             $table->unsignedBigInteger('invoice_id')->nullable();
             $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('section_id');
             $table->unsignedBigInteger('bank_id')->nullable();
             $table->unsignedBigInteger('account_id')->nullable();
             $table->string('receiptID')->nullable();
