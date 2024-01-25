@@ -74,6 +74,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/categories', [FinanceOfficerChartOfAccountController::class, 'allCategoriesNotPaginated']);
                 Route::get('/types', [FinanceOfficerChartOfAccountController::class, 'allTypesNotPaginated']);
                 Route::post('/create', [FinanceOfficerChartOfAccountController::class, 'store']);
+                Route::put('/update/{id}', [FinanceOfficerChartOfAccountController::class, 'update']);
             });
         });
 
