@@ -15,4 +15,12 @@ class UserMgtHelper
         return $currentUserInstance;
     }
 
+    public static function userCompanyInstance()
+    {
+        // $currentUserInstance = Auth::user();
+        $currentUserInstance = auth()->user();
+        $companyId = $currentUserInstance->finCompany->company_id;
+        return $companyId;
+    }
+
 }

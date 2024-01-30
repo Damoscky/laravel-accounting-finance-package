@@ -128,6 +128,8 @@ class ChartOfAccountController extends BaseController
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
 
+        return $userCompanyId = UserMgtHelper::userCompanyInstance();
+
         DB::beginTransaction();
         try {
 
@@ -487,7 +489,7 @@ class ChartOfAccountController extends BaseController
     public function allTypesNotPaginated()
     {
         try {
-            $record = FinAccountType::with('accountCategories', 'accountSubCategories')->get();
+            $record = FinAccountType::with('accountCategories', 'accountCategories.accountSubCategories')->get();
 
             if ($record->isEmpty()) {
                 return JsonResponser::send(true, 'Record not found', null, 200);
