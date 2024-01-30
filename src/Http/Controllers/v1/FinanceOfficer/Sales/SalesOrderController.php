@@ -61,7 +61,7 @@ class SalesOrderController extends BaseController
             }
 
             if (class_exists(Order::class)) {
-                $salesOrderIssued = Order::where
+                $salesOrderIssued = Order::
                 when($dateSearchParams, function($query) use($startDate, $endDate) {
                     return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 })
