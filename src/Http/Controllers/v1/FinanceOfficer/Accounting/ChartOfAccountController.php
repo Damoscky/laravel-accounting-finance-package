@@ -128,11 +128,10 @@ class ChartOfAccountController extends BaseController
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
 
-        return $userCompanyId = UserMgtHelper::userCompanyInstance();
+        $userCompanyId = UserMgtHelper::userCompanyInstance();
 
         DB::beginTransaction();
         try {
-
             
             $getSubCategoryInfo = FinAccountSubCategory::where("id", $request->account_sub_category_id)->first();
             if (is_null($getSubCategoryInfo)){
@@ -162,7 +161,7 @@ class ChartOfAccountController extends BaseController
                 'account_type_id' =>  $getSubCategoryInfo->account_type_id,
                 'account_category_id' =>  $getSubCategoryInfo->account_category_id,
                 'account_sub_category_id' =>  $getSubCategoryInfo->id,
-                'company_id' => $request->company_id,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                 'name' => $request->name,
                 'slug' => Str::slug($request->name),
                 'account_number' => $accountNumber,
@@ -278,7 +277,6 @@ class ChartOfAccountController extends BaseController
                 'opening_balance' => 'required',
                 'balance_date' => 'required',
                 'reference_code' => 'required',
-                'company_id' => 'required'
             ];
         }
 
