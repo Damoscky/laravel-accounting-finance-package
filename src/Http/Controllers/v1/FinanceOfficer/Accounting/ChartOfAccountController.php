@@ -91,7 +91,6 @@ class ChartOfAccountController extends BaseController
                     $account->previous_year_balance = $previousYearBalance;
                     $account->current_year_balance = $currentYearBalance;
     
-                    return $account;
                 });
 
                 if($export){
@@ -496,6 +495,21 @@ class ChartOfAccountController extends BaseController
         } catch (\Throwable $th) {
             logger($th);
          return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    public function show($id)
+    {
+        try {
+            $record = FinChartOfAccount::where('id', $id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, "Record not found", null, 400);
+            }
+
+            return JsonResponser::send(false, "Record(s) found successfully", $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
     }
 
