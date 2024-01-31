@@ -78,6 +78,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::put('/activate/{id}', [FinanceOfficerChartOfAccountController::class, 'activate']);
                 Route::put('/deactivate/{id}', [FinanceOfficerChartOfAccountController::class, 'deactivate']);
                 Route::delete('/delete/{id}', [FinanceOfficerChartOfAccountController::class, 'delete']);
+                Route::get('/view/{id}', [FinanceOfficerChartOfAccountController::class, 'show']);
                 Route::get('/all-account-asset', [FinanceOfficerChartOfAccountController::class, 'accountAsset']);
                 Route::get('/all-account-liability', [FinanceOfficerChartOfAccountController::class, 'accountLiability']);
                 Route::get('/all-account-equity', [FinanceOfficerChartOfAccountController::class, 'accountEquity']);
