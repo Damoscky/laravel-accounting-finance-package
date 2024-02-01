@@ -17,6 +17,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\SalesRe
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DebitNoteSettingsController as FinanceOfficerDebitNoteSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CreditNoteSettingsController as FinanceOfficerCreditNoteSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\ChartOfAccountController as FinanceOfficerChartOfAccountController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\JournalEntryController as FinanceOfficerJournalEntryController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -85,7 +86,22 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/all-account-income', [FinanceOfficerChartOfAccountController::class, 'accountIncome']);
                 Route::get('/all-account-expense', [FinanceOfficerChartOfAccountController::class, 'accountExpense']);
             });
+
+            Route::group(['prefix' => 'journalentry'], function () {
+                Route::post('/all', [FinanceOfficerJournalEntryController::class, 'allJournalEntries']);
+                Route::get('/view/{id}', [FinanceOfficerJournalEntryController::class, 'show']);
+                Route::post('/create', [FinanceOfficerJournalEntryController::class, 'createJournalEntry']);
+                Route::put('/update/{id}', [FinanceOfficerJournalEntryController::class, 'updateJournalEntry']);
+                Route::delete('/delete/{id}', [FinanceOfficerJournalEntryController::class, 'deleteJournalEntry']);
+                Route::delete('/accountentry/delete/{id}', [FinanceOfficerJournalEntryController::class, 'deleteAccountEntry']);
+                Route::put('/publish/{id}', [FinanceOfficerJournalEntryController::class, 'publishJournal']);
+                Route::put('/savedraft/{id}', [FinanceOfficerJournalEntryController::class, 'saveDraft']);
+            });
         });
+
+        
+
+            
 
         Route::group(['prefix' => 'configuration'], function () {
 

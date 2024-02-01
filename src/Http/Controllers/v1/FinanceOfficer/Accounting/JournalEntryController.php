@@ -91,9 +91,9 @@ class JournalEntryController extends BaseController
         }
     }
 
-    public function createJournalFormat(Request $request)
+    public function createJournalEntry(Request $request)
     {
-        $validate = $this->validateCreateJournal($request);
+        $validate = $this->validateCreateJournalRequest($request);
      
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
@@ -190,6 +190,7 @@ class JournalEntryController extends BaseController
                 'causer_id' => $userId,
                 'action_id' => $journalEntry->id,
                 'action_type' => "Models\FinAccountEntry",
+                'action' => 'Create',
                 'log_name' => "Journal Entry created successfully",
                 'description' => "Journal Entry created successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];
@@ -197,6 +198,134 @@ class JournalEntryController extends BaseController
             ProcessAuditLog::storeAuditLog($dataToLog);
             DB::commit();
             return JsonResponser::send(false, 'Journal Entry created successfully!', $journalEntry, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
+        }
+    }
+
+    public function updateJournalEntry(Request $request, $journal_entry_id)
+    {
+        $validate = $this->validateCreateJournalRequest($request);
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        DB::beginTransaction();
+        try {
+            $journalEntry = FinJournalEntry::where("id", $journal_entry_id)->first();
+            if(is_null($journalEntry)){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+
+            //delete all account entries for that journal
+            $accountEntries = FinAccountEntry::where("journal_entry_id", $journal_entry_id)->get();
+            if($accountEntries->isEmpty()){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+            if($accountEntries->isNotEmpty()){
+                // If records are found, delete them
+                $accountEntries->delete();
+            }
+
+            $totalCreditAmount = 0;
+            $totalDebitAmount = 0;
+
+            foreach ($request->accountEntries as $key => $accountEntry) {
+                $profitCenter = $accountEntry['profit_center_id']; 
+                $debit_amount = $accountEntry['debit_amount']; 
+                $credit_amount = $accountEntry['credit_amount']; 
+
+                $accountEntry = FinAccountEntry::create([
+                    'journal_entry_id' => $journalEntry->id,
+                    'date' => $request->journal_date,
+                    'account_id' => $accountEntry['account_id'],
+                    'reference' => $accountEntry['reference'],
+                    'description' => $accountEntry['description'],
+                    'debit_amount' => $accountEntry['debit_amount'],
+                    'credit_amount' => $accountEntry['credit_amount'],
+                    'profit_center_id' => $accountEntry['profit_center_id'],
+                    'staff_id' => $userId,
+                ]);
+
+                if($debit_amount){
+                    $amount = $debit_amount;
+                    $totalDebitAmount += $debit_amount;
+                }else{
+                    $amount = $credit_amount;
+                    $totalCreditAmount += $credit_amount;
+                }
+    
+                if($request->is_published == 1 && $profitCenter != null){
+                    //Expense, Cost, Sales, Revenue
+                    $profitCenterTransactionType = isset($credit_amount) ? "revenue" : "expense";
+                    $profitCenterRequest = [
+                        'profitCenter' => $profitCenter,
+                        'amount' => $amount, 
+                        'journalEntryId' => $journalEntry->id, 
+                        'journalEntryDate' => $request->journal_date,
+                        'userId' => $userId, 
+                        'profitCenterTransactionType' => $profitCenterTransactionType
+                    ];
+                    $updateProfitCenterTransaction = $this->createFinanceProfitCenterTransaction($profitCenterRequest);
+
+                    if($updateProfitCenterTransaction['erorr'] === true){
+                        return JsonResponser::send(true, "Error recording Profit Center Transaction.", null, 400);
+                    }
+                }
+            }
+
+            // Check if the credit amount is equal to the debit amount
+            if ($totalCreditAmount !== $totalDebitAmount) {
+                return JsonResponser::send(true, 'Credit amount is not equal to debit amount', null, 200);
+            }
+
+            // Check if the credit amount is equal to the debit amount
+            if ($totalCreditAmount !== $totalDebitAmount) {
+                return JsonResponser::send(true, 'Credit amount is not equal to debit amount', null, 200);
+            }
+
+            $journalSettings = FinJournalEntrySetting::where("journal_entry_id", $journal_entry_id)->first();
+            if ($journalSettings) {
+                $journalSettings->each(function ($journalSetting) {
+                    $journalSetting->delete();
+                });
+            }
+            
+           
+            $recurringOption = (int)$request->is_recurring == 1 ? $request->reoccurring_option : "none";
+            if ((int)$request->is_recurring == 1 && $request->reoccurring_option === "custom") {
+                $recurringOption = $request->reoccurring_figure . $request->reoccurring_period;
+            }
+            
+           
+            $createJournalEntrySettings = FinJournalEntrySetting::create([
+                'journal_entry_id' => $journalEntry->id,
+                'is_recurring' =>(int)$request->is_recurring == 1 ? 1 : 0,
+                'reoccurring_option' => $recurringOption,
+                'reoccurring_figure' => (int)$request->is_recurring == 1 && $request->reoccurring_option == 'custom' ? $request->reoccurring_figure : null, //1 to any integer number
+                'reoccurring_period' => (int)$request->is_recurring == 1 && $request->reoccurring_option == 'custom' ? $request->reoccurring_period : null, //days, months or years
+                'reoccurring_start_date' => (int)$request->is_recurring == 1 ? $request->reoccurring_start_date : null,
+                'reoccurring_schedule_date' => (int)$request->is_recurring == 1 ? $request->reoccurring_start_date : null,
+                'reoccurring_due_date' => (int)$request->is_recurring == 1 ? $request->reoccurring_due_date : null,
+                'is_draft' => $request->is_published == 1 ? 0 : 1,
+                'is_published' => $request->is_published,
+                'issued_by' => $userId,
+            ]);
+            
+           
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $journalEntry->id,
+                'action_type' => "Models\FinJournalEntry",
+                'action' => 'Update',
+                'log_name' => "Financial Journal Entry updated successfully",
+                'description' => "Financial Journal Entry updated successfully by {$userInstance->lastname} {$userInstance->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Journal Entry updated successfully!', $journalEntry, 200);
         } catch (\Throwable $th) {
             logger($th);
          return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
@@ -224,6 +353,7 @@ class JournalEntryController extends BaseController
                 'causer_id' => $userId,
                 'action_id' => $profitCenterTransaction->id,
                 'action_type' => "Models\FinProfitCenterTransaction",
+                'action' => 'Create',
                 'log_name' => "Finance Profit Center transaction created successfully",
                 'description' => "Finance Profit Center transaction created successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];
@@ -237,7 +367,7 @@ class JournalEntryController extends BaseController
         }
     }
 
-    private function validateCreateJournal(Request $request)
+    private function validateCreateJournalRequest(Request $request)
     {
         if ($request->isMethod('put')) {
             $rules = [
@@ -302,6 +432,116 @@ class JournalEntryController extends BaseController
         
         if ($validate->fails()) {
             return JsonResponser::send(true, $validate->errors()->first(), $validate->errors()->all(), 400);
+        }
+    }
+
+
+    public function deleteAccountEntry($account_entry_id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $record = FinAccountEntry::where('id', $account_entry_id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+
+            $userInstance = UserMgtHelper::userInstance();
+            $userId = $userInstance->id;
+
+            $record->delete();
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinAccountEntry",
+                'action' => 'Delete',
+                'log_name' => "Account Entry deleted successfully",
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} deleted Account Entry successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Account entry deleted successfully", [], 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function publishJournalEntry($journal_entry_id)
+    {
+        $record = FinJournalEntrySetting::where('journal_entry_id', $journal_entry_id)->first();
+
+        if(is_null($record)){
+            return JsonResponser::send(true, 'Record Not Found', null, 200);
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        try {
+            DB::beginTransaction();
+
+            $record->update([
+                'is_published' => 1,
+                'is_draft' => 0,
+            ]);
+
+            $dataToLog = [
+                'causer_id' => $userInstance->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinJournalEntry",
+                'log_name' => "Journal Entry published successfully",
+                'description' => "Journal Entry published successfully by {$userInstance->lastname} {$userInstance->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Journal Entry published successfully!', $record, 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+
+    public function saveDraft($journal_entry_id)
+    {
+        $record = FinJournalEntrySetting::where('journal_entry_id', $journal_entry_id)->first();
+
+        if(!$record){
+            return JsonResponser::send(true, 'Record Not Found', null, 200);
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        try {
+            DB::beginTransaction();
+
+            $record->update([
+                'is_published' => 0,
+                'is_draft' => 1,
+            ]);
+
+            $dataToLog = [
+                'causer_id' => $userInstance->id,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinJournalEntry",
+                'log_name' => "Journal Entry saved as draft successfully",
+                'description' => "Journal Entry saved as draft successfully by {$userInstance->lastname} {$userInstance->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Journal Entry saved as draft successfully!', $record, 201);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
     }
 
