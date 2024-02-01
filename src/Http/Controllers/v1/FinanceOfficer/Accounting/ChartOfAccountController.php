@@ -455,6 +455,21 @@ class ChartOfAccountController extends BaseController
         }
     }
 
+    public function allChatOfAccountNotPaginated()
+    {
+        try {
+            $record = FinChartOfAccount::all();
+
+            if ($record->isEmpty()) {
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+            return JsonResponser::send(false, 'Record(s) found successfully', $record, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
     public function allSubCategoriesNotPaginated()
     {
         try {

@@ -72,6 +72,7 @@ Route::group(["prefix" => "v1/finance"], function () {
 
             Route::group(['prefix' => 'chartofaccount'], function () {
                 Route::post('/all', [FinanceOfficerChartOfAccountController::class, 'allChartOfAccount']);
+                Route::get('/not-paginated', [FinanceOfficerChartOfAccountController::class, 'allChatOfAccountNotPaginated']);
                 Route::get('/sub-categories', [FinanceOfficerChartOfAccountController::class, 'allSubCategoriesNotPaginated']);
                 Route::get('/categories', [FinanceOfficerChartOfAccountController::class, 'allCategoriesNotPaginated']);
                 Route::get('/types', [FinanceOfficerChartOfAccountController::class, 'allTypesNotPaginated']);
