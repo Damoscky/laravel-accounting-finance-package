@@ -501,7 +501,7 @@ class ChartOfAccountController extends BaseController
     public function show($id)
     {
         try {
-            $record = FinChartOfAccount::where('id', $id)->first();
+            $record = FinChartOfAccount::with('subCategory', 'accountCategory', 'accountType')->where('id', $id)->first();
             if(is_null($record)){
                 return JsonResponser::send(true, "Record not found", null, 400);
             }
