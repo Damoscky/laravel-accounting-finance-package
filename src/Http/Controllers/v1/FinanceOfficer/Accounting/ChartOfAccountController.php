@@ -90,6 +90,8 @@ class ChartOfAccountController extends BaseController
     
                     $account->previous_year_balance = $previousYearBalance;
                     $account->current_year_balance = $currentYearBalance;
+
+                    return $account;
     
                 });
 
