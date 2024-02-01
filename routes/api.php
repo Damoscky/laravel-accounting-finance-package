@@ -18,6 +18,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\DebitNo
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CreditNoteSettingsController as FinanceOfficerCreditNoteSettingsController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\ChartOfAccountController as FinanceOfficerChartOfAccountController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\JournalEntryController as FinanceOfficerJournalEntryController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\BankController as FinanceOfficerBankController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -94,8 +95,21 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::put('/update/{id}', [FinanceOfficerJournalEntryController::class, 'updateJournalEntry']);
                 Route::delete('/delete/{id}', [FinanceOfficerJournalEntryController::class, 'deleteJournalEntry']);
                 Route::delete('/accountentry/delete/{id}', [FinanceOfficerJournalEntryController::class, 'deleteAccountEntry']);
-                Route::put('/publish/{id}', [FinanceOfficerJournalEntryController::class, 'publishJournal']);
+                Route::put('/publish/{id}', [FinanceOfficerJournalEntryController::class, 'publishJournalEntry']);
                 Route::put('/savedraft/{id}', [FinanceOfficerJournalEntryController::class, 'saveDraft']);
+            });
+        });
+
+        Route::group(['prefix' => 'banking'], function () {
+
+            Route::group(['prefix' => 'bank'], function () {
+                Route::post('/', [FinanceOfficerBankController::class, 'index']);
+                Route::get('/all', [FinanceOfficerBankController::class, 'allBanksNotPaginated']);
+                Route::post('/create', [FinanceOfficerBankController::class, 'store']);
+                Route::put('/update/{id}', [FinanceOfficerBankController::class, 'update']);
+                Route::put('/activate/{id}', [FinanceOfficerBankController::class, 'activate']);
+                Route::put('/deactivate/{id}', [FinanceOfficerBankController::class, 'deactivate']);
+                Route::delete('/delete/{id}', [FinanceOfficerBankController::class, 'delete']);
             });
         });
 
