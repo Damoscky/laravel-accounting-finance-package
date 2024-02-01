@@ -9,4 +9,9 @@ class FinTransactionGroup extends Model
 {
     use HasFactory;
     protected $guarded = ['id'];
+
+    public function financeAccountTransactions()
+    {
+        return $this->hasMany(FinAccountTransaction::class, 'transaction_group_id');
+    }
 }

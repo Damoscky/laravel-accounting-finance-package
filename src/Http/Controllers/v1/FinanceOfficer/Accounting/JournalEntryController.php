@@ -93,12 +93,16 @@ class JournalEntryController extends BaseController
 
     public function createJournalEntry(Request $request)
     {
-        $validate = $this->validateCreateJournalRequest($request);
-     
+        $validationResult = $this->validateCreateJournalRequest($request);
+
+        if ($validationResult instanceof \Illuminate\Http\JsonResponse) {
+            return $validationResult;
+        }
+
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
 
-        $userCompanyId = UserMgtHelper::userCompanyInstance();
+        return $userCompanyId = UserMgtHelper::userCompanyInstance();
 
         DB::beginTransaction();
         try {
@@ -200,13 +204,17 @@ class JournalEntryController extends BaseController
             return JsonResponser::send(false, 'Journal Entry created successfully!', $journalEntry, 200);
         } catch (\Throwable $th) {
             logger($th);
-         return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
+            return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
         }
     }
 
     public function updateJournalEntry(Request $request, $journal_entry_id)
     {
-        $validate = $this->validateCreateJournalRequest($request);
+        $validationResult = $this->validateCreateJournalRequest($request);
+
+        if ($validationResult instanceof \Illuminate\Http\JsonResponse) {
+            return $validationResult;
+        }
 
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
@@ -369,14 +377,17 @@ class JournalEntryController extends BaseController
 
     private function validateCreateJournalRequest(Request $request)
     {
+        if (!$request->has('accountEntries') || empty($request->accountEntries)) {
+            return JsonResponser::send(true, 'The request is missing accountEntries data.', null, 400);
+        }
+    
         if ($request->isMethod('put')) {
             $rules = [
                 'accountEntries' => 'required|array',
-                'accountEntries.*.effect_account_id' => 'required|exists:finance_chart_of_accounts,id',
-                'accountEntries.*.affect_account_id' => 'required|exists:finance_chart_of_accounts,id',
-                'accountEntries.*.date' => 'required|date',
+                'accountEntries.*.account_id' => 'required|exists:fin_chart_of_accounts,id',
                 'accountEntries.*.vat' => 'nullable',
-                'accountEntries.*.amount' => 'required|numeric',
+                'accountEntries.*.debit_amount' => 'required|numeric',
+                'accountEntries.*.credit_amount' => 'required|numeric',
                 'accountEntries.*.description' => 'nullable',
 
                 'reoccurring_option' => Rule::requiredIf(function () use ($request) {
@@ -395,12 +406,12 @@ class JournalEntryController extends BaseController
         } else {
             $rules = [
                 'accountEntries' => 'required|array',
-                'accountEntries.*.effect_account_id' => 'required|exists:finance_chart_of_accounts,id',
-                'accountEntries.*.affect_account_id' => 'required|exists:finance_chart_of_accounts,id',
-                'accountEntries.*.date' => 'required|date',
+                'accountEntries.*.account_id' => 'required|exists:fin_chart_of_accounts,id',
                 'accountEntries.*.vat' => 'nullable',
-                'accountEntries.*.amount' => 'required|numeric',
                 'accountEntries.*.description' => 'nullable',
+                'accountEntries.*.debit_amount' => 'required|numeric',
+                'accountEntries.*.credit_amount' => 'required|numeric',
+                
                 'reoccurring_option' => Rule::requiredIf(function () use ($request) {
                     return $request->is_recurring === 1;
                 }),
@@ -420,9 +431,9 @@ class JournalEntryController extends BaseController
         
         $validate->after(function ($validator) use ($request) {
             foreach ($request->accountEntries as $key => $accountEntry) {
-                if (!is_null($accountEntry['credit_amount']) && !is_null($accountEntry['debit_amount'])) {
-                    $validator->errors()->add("accountEntries.{$key}.credit_amount", "Both credit_amount and debit_amount cannot be filled at the same time.");
-                    $validator->errors()->add("accountEntries.{$key}.debit_amount", "Both credit_amount and debit_amount cannot be filled at the same time.");
+                if (($accountEntry['credit_amount'] == 0) && ($accountEntry['debit_amount'] == 0)) {
+                    $validator->errors()->add("accountEntries.{$key}.credit_amount", "Both credit_amount and debit_amount cannot be 0 at the same time.");
+                    $validator->errors()->add("accountEntries.{$key}.debit_amount", "Both credit_amount and debit_amount cannot be 0 at the same time.");
                 } elseif (is_null($accountEntry['credit_amount']) && is_null($accountEntry['debit_amount'])) {
                     $validator->errors()->add("accountEntries.{$key}.credit_amount", "Either credit_amount or debit_amount must be filled.");
                     $validator->errors()->add("accountEntries.{$key}.debit_amount", "Either credit_amount or debit_amount must be filled.");
@@ -432,6 +443,62 @@ class JournalEntryController extends BaseController
         
         if ($validate->fails()) {
             return JsonResponser::send(true, $validate->errors()->first(), $validate->errors()->all(), 400);
+        }else{
+            return JsonResponser::send(false, "Request validated successfully", [], 200);
+        }
+    }
+
+    public function deleteJournalEntry($journal_entry_id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $record = FinJournalEntry::where('id', $journal_entry_id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+
+            //delete all account entries for that journal
+            $accountEntries = FinAccountEntry::where("journal_entry_id", $record->id)->get();
+            if($accountEntries->isEmpty()){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+
+            $accountEntries->each(function ($accountEntry) {
+                $accountEntry->delete();
+            });
+
+            //delete any settings
+            $journalSettings = FinJournalEntrySetting::where("journal_entry_id", $record->id)->first();
+            if (!is_null($journalSettings)) {
+                $journalSettings->delete();
+            }
+
+            //delete profit center record
+            $deleteProfit = $record->profitCenterTransaction()->delete(); //delete profit center transactions
+
+
+            $userInstance = UserMgtHelper::userInstance();
+            $userId = $userInstance->id;
+
+            $record->delete();
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinJournalEntry",
+                'action' => 'Delete',
+                'log_name' => "Journal Entry deleted successfully",
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} deleted Journal Entry successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Record deleted successfully", [], 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
     }
 

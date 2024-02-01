@@ -390,7 +390,7 @@ class CurrencyController extends BaseController
             ];
         }
 
-        $validateCategory = Validator::make($request->all(), $rules);
-        return $validateCategory;
+        $validateCurrency = Validator::make($request->all(), $rules);
+        return $validateCurrency;
     }
 }
