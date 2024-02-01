@@ -102,7 +102,7 @@ Route::group(["prefix" => "v1/finance"], function () {
 
         Route::group(['prefix' => 'banking'], function () {
 
-            Route::group(['prefix' => 'banks'], function () {
+            Route::group(['prefix' => 'bank'], function () {
                 Route::post('/', [FinanceOfficerBankController::class, 'index']);
                 Route::get('/all', [FinanceOfficerBankController::class, 'allBanksNotPaginated']);
                 Route::post('/create', [FinanceOfficerBankController::class, 'store']);

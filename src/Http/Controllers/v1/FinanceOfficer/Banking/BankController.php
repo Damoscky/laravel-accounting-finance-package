@@ -307,7 +307,11 @@ class BankController extends BaseController
     }
 
 
-    public function show($id){
+    public function show($id)
+    {
+        if(!auth()->user()->hasPermission('view.financeofficer.bank.banking')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
 
         try {
             $record = FinBank::find($id);

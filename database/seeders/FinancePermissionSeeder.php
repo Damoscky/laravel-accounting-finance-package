@@ -285,6 +285,41 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can Create Finance Manager Banks Configuration',
+                'slug'        => 'create.financemanager.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Bank Configuration',
+                'slug'        => 'edit.financemanager.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Bank Configuration',
+                'slug'        => 'delete.financemanager.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Bank Configuration',
+                'slug'        => 'manage.financemanager.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Bank Configuration',
+                'slug'        => 'view.financemanager.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
 
 
              /***
@@ -549,6 +584,41 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can Manage Finance Officer Receipt Configuration',
                 'slug'        => 'manage.financeofficer.receipt.configuration',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Create Finance Officer Banks Configuration',
+                'slug'        => 'create.financeofficer.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Bank Configuration',
+                'slug'        => 'edit.financeofficer.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Bank Configuration',
+                'slug'        => 'delete.financeofficer.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Bank Configuration',
+                'slug'        => 'manage.financeofficer.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Bank Configuration',
+                'slug'        => 'view.financeofficer.bank.banking',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
