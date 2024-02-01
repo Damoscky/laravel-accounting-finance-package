@@ -34,7 +34,7 @@ class BankController extends BaseController
 
         try {
             $records = FinBank::when($searchParam, function ($query) use($searchParam) {
-                return $query->where('account_name', '%'. $searchParam . '%');
+                return $query->where('account_name', 'LIKE', '%'. $searchParam . '%');
             })->when($alphabetically, function ($query) {
                 return $query->orderBy('account_name', 'asc');
             })->when($dateOldToNew, function ($query) {
@@ -46,7 +46,7 @@ class BankController extends BaseController
             });
 
             if(isset($export)){
-                return Excel::download(new BankExport($records), 'bankreportdata.xlsx');
+                return Excel::download(new BankExport($records->all()), 'bankreportdata.xlsx');
             }
 
             $records = $records->paginate(10);

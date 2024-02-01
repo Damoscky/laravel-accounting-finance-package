@@ -105,6 +105,7 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'bank'], function () {
                 Route::post('/', [FinanceOfficerBankController::class, 'index']);
                 Route::get('/all', [FinanceOfficerBankController::class, 'allBanksNotPaginated']);
+                Route::get('/view/{id}', [FinanceOfficerBankController::class, 'show']);
                 Route::post('/create', [FinanceOfficerBankController::class, 'store']);
                 Route::put('/update/{id}', [FinanceOfficerBankController::class, 'update']);
                 Route::put('/activate/{id}', [FinanceOfficerBankController::class, 'activate']);
