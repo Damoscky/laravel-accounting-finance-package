@@ -67,6 +67,48 @@ class JournalEntryController extends BaseController
          return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
+    
+    // All Journal Entries
+    public function allAccountEntries(Request $request)
+    {
+        $searchParams = $request->search_param;
+        $oldToNewSearchParams = $request->date_old_to_new;
+        $newToOldSearchParams = $request->date_new_to_old;
+        $export = $request->export;
+
+        try {
+            $record = FinAccountEntry::with("account", "profitCenter")
+                ->when($searchParams, function ($query, $searchParams) use ($request) {
+                    return $query->whereHas('account', function($query) use ($searchParams) {
+                        return $query->where('reference_code', $searchParams);
+                    })
+                    ->orwhereHas('accountSubcategory', function($query) use ($searchParams) {
+                        return $query->where('name', 'LIKE', '%' . $searchParams . '%')
+                            ->orWhere('ref_code', 'LIKE', '%' . $searchParams . '%');  
+                    });
+                })->when($oldToNewSearchParams, function ($query) {
+                    return $query->orderBy('id', 'ASC');
+                })->when($newToOldSearchParams, function ($query) {
+                    return $query->orderBy('id', 'DESC');
+                })->orderBy('created_at', 'DESC')->paginate(10);
+
+            if ($record->isEmpty()) {
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+            
+            $record->each(function ($entry) {
+                $entry->credit_amount = $entry->sum('credit_amount');
+                $entry->debit_amount = $entry->sum('debit_amount');
+                $entry->total_amount = $entry->credit_amount + $entry->debit_amount;
+            });
+
+
+            return JsonResponser::send(false, 'Record(s) found successfully', $record, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
 
     public function show($id)
     {
@@ -102,7 +144,7 @@ class JournalEntryController extends BaseController
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
 
-        return $userCompanyId = UserMgtHelper::userCompanyInstance();
+        $userCompanyId = UserMgtHelper::userCompanyInstance();
 
         DB::beginTransaction();
         try {
@@ -125,6 +167,7 @@ class JournalEntryController extends BaseController
                     'journal_entry_id' => $journalEntry->id,
                     'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                     'date' => $request->journal_date,
+                    'type' => $credit_amount > 0 ? "revenue" : "expense",
                     'account_id' => $accountEntry['account_id'],
                     'reference' => $accountEntry['reference'],
                     'description' => $accountEntry['description'],
@@ -144,19 +187,21 @@ class JournalEntryController extends BaseController
     
                 if($request->is_published == 1 && $profitCenter != null){
                     //Expense, Cost, Sales, Revenue (Income)
-                    $profitCenterTransactionType = isset($credit_amount) ? "revenue" : "expense";
+                    $profitCenterTransactionType = $credit_amount > 0 ? "revenue" : "expense";
 
                     $profitCenterRequest = [
-                        'profitCenter' => $profitCenter,
+                        'profitCenterId' => $profitCenter,
                         'amount' => $amount, 
                         'journalEntryId' => $journalEntry->id, 
+                        'accountId' => $accountEntry->account_id,
+                        'companyId' => isset($userCompanyId) ? $userCompanyId : 1,
                         'journalEntryDate' => $request->journal_date,
                         'userId' => $userId, 
                         'profitCenterTransactionType' => $profitCenterTransactionType
                     ];
 
                     $createProfitCenterTransaction = $this->createFinanceProfitCenterTransaction($profitCenterRequest);
-                    if($createProfitCenterTransaction['erorr'] == true){
+                    if(!$createProfitCenterTransaction){
                         return JsonResponser::send(true, "Error recording Profit Center Transaction.", null, 400);
                     }
                 }
@@ -177,6 +222,7 @@ class JournalEntryController extends BaseController
             $createJournalEntrySettings = FinJournalEntrySetting::create([
                 'journal_entry_id' => $journalEntry->id,
                 'is_recurring' =>(int)$request->is_recurring == 1 ? 1 : 0,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                 'reoccurring_option' => $recurringOption,
                 'reoccurring_figure' => (int)$request->is_recurring == 1 && $request->reoccurring_option == 'custom' ? $request->reoccurring_figure : null, //1 to any integer number
                 'reoccurring_period' => (int)$request->is_recurring == 1 && $request->reoccurring_option == 'custom' ? $request->reoccurring_period : null, //days, months or years
@@ -249,6 +295,7 @@ class JournalEntryController extends BaseController
                     'date' => $request->journal_date,
                     'account_id' => $accountEntry['account_id'],
                     'reference' => $accountEntry['reference'],
+                    'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                     'description' => $accountEntry['description'],
                     'debit_amount' => $accountEntry['debit_amount'],
                     'credit_amount' => $accountEntry['credit_amount'],
@@ -266,9 +313,11 @@ class JournalEntryController extends BaseController
     
                 if($request->is_published == 1 && $profitCenter != null){
                     //Expense, Cost, Sales, Revenue
-                    $profitCenterTransactionType = isset($credit_amount) ? "revenue" : "expense";
+                    $profitCenterTransactionType = $credit_amount > 0 ? "revenue" : "expense";
                     $profitCenterRequest = [
-                        'profitCenter' => $profitCenter,
+                        'profitCenterId' => $profitCenter,
+                        'accountId' => $accountEntry->account_id,
+                        'companyId' => isset($userCompanyId) ? $userCompanyId : 1,
                         'amount' => $amount, 
                         'journalEntryId' => $journalEntry->id, 
                         'journalEntryDate' => $request->journal_date,
@@ -277,7 +326,7 @@ class JournalEntryController extends BaseController
                     ];
                     $updateProfitCenterTransaction = $this->createFinanceProfitCenterTransaction($profitCenterRequest);
 
-                    if($updateProfitCenterTransaction['erorr'] === true){
+                    if(!$updateProfitCenterTransaction){
                         return JsonResponser::send(true, "Error recording Profit Center Transaction.", null, 400);
                     }
                 }
@@ -309,6 +358,7 @@ class JournalEntryController extends BaseController
            
             $createJournalEntrySettings = FinJournalEntrySetting::create([
                 'journal_entry_id' => $journalEntry->id,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                 'is_recurring' =>(int)$request->is_recurring == 1 ? 1 : 0,
                 'reoccurring_option' => $recurringOption,
                 'reoccurring_figure' => (int)$request->is_recurring == 1 && $request->reoccurring_option == 'custom' ? $request->reoccurring_figure : null, //1 to any integer number
@@ -349,12 +399,14 @@ class JournalEntryController extends BaseController
         DB::beginTransaction();
         try {
             $profitCenterTransaction = FinProfitCenterTransaction::create([
-                    'profit_center_id' => $data['profit_center_id'],
-                    'journal_entry_id' => $data['journal_entry_id'],
-                    'type' => $data['type'], 
-                    'amount' => $data['amount'],
-                    'date' => $data['date'],
-                    'created_by' => $data['userId']
+                'profit_center_id' => $data['profitCenterId'],
+                'journal_entry_id' => $data['journalEntryId'],
+                'type' => $data['profitCenterTransactionType'], 
+                'amount' => $data['amount'],
+                'date' => $data['journalEntryDate'],
+                'account_id' => $data['accountId'],
+                'company_id' => $data['companyId'],
+                'created_by' => $data['userId']
             ]);
            
             $dataToLog = [
@@ -368,10 +420,10 @@ class JournalEntryController extends BaseController
 
             ProcessAuditLog::storeAuditLog($dataToLog);
             DB::commit();
-            return JsonResponser::send(false, 'Profit Center transaction created successfully!', $profitCenterTransaction, 200);
+            return true;
         } catch (\Throwable $th) {
             logger($th);
-         return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
+         return false;
         }
     }
 
@@ -444,7 +496,7 @@ class JournalEntryController extends BaseController
         if ($validate->fails()) {
             return JsonResponser::send(true, $validate->errors()->first(), $validate->errors()->all(), 400);
         }else{
-            return JsonResponser::send(false, "Request validated successfully", [], 200);
+            return false;
         }
     }
 
