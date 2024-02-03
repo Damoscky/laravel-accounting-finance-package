@@ -84,17 +84,16 @@ class ChartOfAccountController extends BaseController
                 }
     
                 // Calculate the balances for both years
-                $records->transform(function ($account) use ($previousYear, $currentYear) {
+                $records = $records->map(function ($account) use ($previousYear, $currentYear) {
                     $previousYearBalance = $this->calculateYearlyBalance($account->id, $previousYear);
                     $currentYearBalance = $this->calculateYearlyBalance($account->id, $currentYear);
-    
+                
                     $account->previous_year_balance = $previousYearBalance;
                     $account->current_year_balance = $currentYearBalance;
-
+                
                     return $account;
-    
                 });
-
+                
                 if($export){
                     return Excel::download(new ChartOfAccountExport($records), 'chartofaccountreportdata.xlsx');
                 }

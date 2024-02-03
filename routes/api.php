@@ -91,6 +91,7 @@ Route::group(["prefix" => "v1/finance"], function () {
 
             Route::group(['prefix' => 'journalentry'], function () {
                 Route::post('/all', [FinanceOfficerJournalEntryController::class, 'allJournalEntries']);
+                Route::post('/accountentries/all', [FinanceOfficerJournalEntryController::class, 'allAccountEntries']);
                 Route::get('/view/{id}', [FinanceOfficerJournalEntryController::class, 'show']);
                 Route::post('/create', [FinanceOfficerJournalEntryController::class, 'createJournalEntry']);
                 Route::put('/update/{id}', [FinanceOfficerJournalEntryController::class, 'updateJournalEntry']);
