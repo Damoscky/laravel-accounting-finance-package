@@ -37,7 +37,7 @@ return new class extends Migration
             $table->mediumText('proof_of_payment')->nullable();
             $table->mediumText('reason')->nullable();
             $table->foreign('invoice_id')->references('id')->on('fin_sales_invoices')->onDelete('cascade');
-            $table->foreign('profit_center_id')->references('id')->on('fin_profit_centers')->onDelete('cascade');
+            $table->foreign('profit_center_id')->references('id')->on('fin_sections')->onDelete('cascade');
             // $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('bank_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');

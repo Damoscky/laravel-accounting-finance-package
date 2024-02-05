@@ -27,7 +27,7 @@ return new class extends Migration
             $table->foreign('from_account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             $table->foreign('to_account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             $table->foreign('journal_entry_id')->references('id')->on('fin_journal_entries')->onDelete('cascade');
-            $table->foreign('profit_center_id')->references('id')->on('fin_profit_centers')->onDelete('cascade');
+            $table->foreign('profit_center_id')->references('id')->on('fin_sections')->onDelete('cascade');
             $table->timestamps();
         });
     }
