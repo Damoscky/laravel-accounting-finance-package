@@ -46,7 +46,7 @@ return new class extends Migration
             $table->mediumText('signature')->nullable();
             $table->longText('email')->nullable();
             $table->string('link')->nullable();
-            $table->foreign('profit_center_id')->references('id')->on('fin_profit_centers')->onDelete('cascade');
+            $table->foreign('profit_center_id')->references('id')->on('fin_sections')->onDelete('cascade');
             $table->foreign('account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();

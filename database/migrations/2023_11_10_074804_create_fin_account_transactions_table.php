@@ -28,7 +28,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->text('mode_of_payment')->nullable()->comment('cash', 'bank transfer', 'credit/debit card', 'cheque');
             $table->foreign('account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade'); 
-            $table->foreign('profit_center_id')->references('id')->on('fin_profit_centers')->onDelete('cascade'); 
+            $table->foreign('profit_center_id')->references('id')->on('fin_sections')->onDelete('cascade'); 
             $table->foreign('transaction_group_id')->references('id')->on('fin_transaction_groups')->onDelete('cascade'); 
             $table->foreign('journal_entry_id')->references('id')->on('fin_journal_entries')->onDelete('cascade'); 
             $table->timestamps();
