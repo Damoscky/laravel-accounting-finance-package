@@ -612,6 +612,7 @@ class JournalEntryController extends BaseController
                 'causer_id' => $userInstance->id,
                 'action_id' => $record->id,
                 'action_type' => "Models\FinJournalEntry",
+                'action' => 'Update',
                 'log_name' => "Journal Entry published successfully",
                 'description' => "Journal Entry published successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];
@@ -650,6 +651,7 @@ class JournalEntryController extends BaseController
                 'causer_id' => $userInstance->id,
                 'action_id' => $record->id,
                 'action_type' => "Models\FinJournalEntry",
+                'action' => 'Update',
                 'log_name' => "Journal Entry saved as draft successfully",
                 'description' => "Journal Entry saved as draft successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];
