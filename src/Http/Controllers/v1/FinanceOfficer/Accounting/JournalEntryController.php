@@ -31,7 +31,7 @@ class JournalEntryController extends BaseController
         $export = $request->export;
 
         try {
-            $record = FinJournalEntry::with("accountEntries", "accountEntries.account", "accountEntries.profitCenter")
+            $record = FinJournalEntry::with("journalEntrySettings", "accountEntries", "accountEntries.account", "accountEntries.profitCenter")
                 ->when($searchParams, function ($query, $searchParams) use ($request) {
                     return $query->whereHas('accountEntries', function($query) use ($searchParams) {
                         return $query->where('credit_amount', $searchParams)
