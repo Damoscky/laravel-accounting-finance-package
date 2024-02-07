@@ -5,6 +5,7 @@ namespace SbscPackage\Finance\Models\Accounting;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use SbscPackage\Finance\Models\Banking\FinAccountTransaction;
+use SbscPackage\Finance\Models\Configuration\FinCompany;
 use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenterTransaction;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoiceAccountEntry;
 
@@ -17,6 +18,10 @@ class FinJournalEntry extends Model
     public function journalEntrySettings()
     {
         return $this->hasOne(FinJournalEntrySetting::class, 'journal_entry_id');
+    }
+    public function company()
+    {
+        return $this->belongsTo(FinCompany::class, 'company_id');
     }
 
     public function accountEntries()
