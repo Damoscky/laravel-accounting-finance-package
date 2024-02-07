@@ -116,7 +116,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::delete('/delete/{id}', [FinanceOfficerBankController::class, 'delete']);
             });
 
-            Route::group(['prefix' => 'banking_transactions'], function () {
+            Route::group(['prefix' => 'transactions'], function () {
                 Route::get('/stats', [FinanceOfficerTransactionController::class, 'dashboardStats']);
                 Route::get('/groups_not_paginated', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroupsNotPaginated']);
                 Route::post('/all_groups', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroups']);
