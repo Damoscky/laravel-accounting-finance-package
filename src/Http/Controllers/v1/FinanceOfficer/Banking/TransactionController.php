@@ -496,8 +496,8 @@ class TransactionController extends BaseController
                 $amount = $financeTransaction['amount'];
                 $date = $financeTransaction['transaction_date'];
                 $profitCenterId = $financeTransaction['profit_center_id'];
-                $type1 = $financeTransaction['type'] == "Debit" ? "Expense" : "Income";
-                $type2 = $financeTransaction['type'] == "Credit" ? "Income" : "Expense";
+                $type1 = $financeTransaction['type'] == "Deposit" ? "Expense" : "Income";
+                $type2 = $financeTransaction['type'] == "Payment" ? "Income" : "Expense";
 
                 $fromAccount = $financeTransaction['type'] == "Debit" ? $financeTransaction['account_id'] : $mainBank;
                 $toAccount = $financeTransaction['type'] == "Credit" ? $financeTransaction['account_id'] : $mainBank;
