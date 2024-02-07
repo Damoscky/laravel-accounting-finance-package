@@ -354,6 +354,92 @@ class TransactionController extends BaseController
 
     }
 
+    public function deleteFinanceTransactionGroup($transaction_group_id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $record = FinTransactionGroup::where('id', $transaction_group_id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+
+            $getAccountTransactions = FinAccountTransaction::where("transaction_group_id", $record->id)->get();
+            if($getAccountTransactions->isEmpty()){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+            $journalEntryID = $getAccountTransactions['0']->journal_entry_id;
+
+
+            $getJournalEntryInfo = FinJournalEntry::find($journalEntryID);
+            $getJournalEntryInfo->journalEntrySettings()->delete(); // Delete associated Entry Settings
+            $getJournalEntryInfo->accountEntries()->delete(); // Delete associated accountEntries
+            $getJournalEntryInfo->profitCenterTransaction()->delete(); // Delete associated profit center records
+            $getJournalEntryInfo->delete(); // delete the JournalEntry itself
+
+
+            $record->financeAccountTransactions()->delete(); //Delete Transaction Group Record and  Transaction Record
+            $record->delete();
+
+
+            $userInstance = UserMgtHelper::userInstance(); 
+            $userId = $userInstance->id;
+
+            
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinanceTransactionGroup",
+                'action' => 'Delete',
+                'log_name' => "Finance Transaction Group deleted successfully",
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} deleted Finance Transaction Group successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Record deleted successfully", [], 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function deleteSingleFinanceTransaction($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $userInstance = UserMgtHelper::userInstance();
+            $userId = $userInstance->id;
+     
+            $record = FinAccountTransaction::where("id", $id)->first();
+            if(is_null($record)){
+                return JsonResponser::send(true, 'Record not found', null, 200);
+            }
+
+            $record->delete();
+
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $record->id,
+                'action_type' => "Models\FinAccountTransaction",
+                'action' => 'Delete',
+                'log_name' => "Finance Transaction deleted successfully",
+                'description' => "{$userInstance->firstname} {$userInstance->lastname} deleted Finance Transaction successfully",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, "Record deleted successfully", [], 200);
+        } catch (\Throwable $error) {
+            DB::rollBack();
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
     public function viewFinanceTransactionGroup($id)
     {
         try {
