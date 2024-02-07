@@ -5,12 +5,13 @@ namespace SbscPackage\Finance\Helpers;
 use SbscPackage\Finance\Models\ProfitCenterTransaction;
 use SbscPackage\Finance\Responser\JsonResponser;
 use Illuminate\Support\Facades\DB;
+use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenterTransaction;
 
 class ProfitCenterHelper
 {
 
     //all transactions
-    public static function createProfitCenterTransaction($profit_center_id, $amount, $journal_entry_id, $date, $staff_id, $type)
+    public static function createProfitCenterTransaction($data)
     { 
        //type => expense, cost, sales and revenue
         $userInstance = UserMgtHelper::userInstance();
@@ -18,19 +19,19 @@ class ProfitCenterHelper
 
         DB::beginTransaction();
         try {
-            $profitCenterTransaction = ProfitCenterTransaction::create([
-                    'profit_center_id' => $profit_center_id,
-                    'journal_entry_id' => $journal_entry_id,
-                    'type' => $type, 
-                    'amount' => $amount,
-                    'date' => $date,
-                    'created_by' => $staff_id
+            $profitCenterTransaction = FinProfitCenterTransaction::create([
+                    'profit_center_id' => $data['profit_center_id'],
+                    'journal_entry_id' => $data['journal_entry_id'],
+                    'type' => $data['type'], 
+                    'amount' => $data['amount'],
+                    'date' => $data['date'],
+                    'created_by' => $userId
             ]);
            
             $dataToLog = [
                 'causer_id' => $userId,
                 'action_id' => $profitCenterTransaction->id,
-                'action_type' => "Models\ProfitCenterTransaction",
+                'action_type' => "Models\FinProfitCenterTransaction",
                 'log_name' => "Profit Center transaction created successfully",
                 'description' => "Profit Center transaction created successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];

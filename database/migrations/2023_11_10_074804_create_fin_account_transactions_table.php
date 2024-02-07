@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('fin_account_transactions', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('staff_id')->nullable();
+            $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('account_id');
             $table->unsignedBigInteger('profit_center_id')->nullable();
             $table->unsignedBigInteger('transaction_group_id')->nullable();
@@ -31,6 +32,7 @@ return new class extends Migration
             $table->foreign('profit_center_id')->references('id')->on('fin_sections')->onDelete('cascade'); 
             $table->foreign('transaction_group_id')->references('id')->on('fin_transaction_groups')->onDelete('cascade'); 
             $table->foreign('journal_entry_id')->references('id')->on('fin_journal_entries')->onDelete('cascade'); 
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }

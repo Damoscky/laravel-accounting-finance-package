@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
 use App\Models\User;
+use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
+use SbscPackage\Finance\Models\Configuration\FinSection;
 use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
 
 class FinAccountTransaction extends Model
@@ -30,6 +32,11 @@ class FinAccountTransaction extends Model
 
     public function profitCenter()
     {
-        return $this->belongsTo(FinProfitCenter::class, 'profit_center_id');
+        return $this->belongsTo(FinSection::class, 'profit_center_id');
+    }
+
+    public function journalEntry()
+    {
+        return $this->belongsTo(FinJournalEntry::class, 'journal_entry_id');
     }
 }

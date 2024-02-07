@@ -114,7 +114,7 @@ class JournalEntryController extends BaseController
     {
         try {
           
-          $record = FinJournalEntry::with('journalEntrySettings', 'accountEntries', 'accountEntries.account', 'accountEntries.profitCenter')
+          $record = FinJournalEntry::with('journalEntrySettings', 'accountEntries.account', 'accountEntries.profitCenter')
             ->where('id', $id)
             ->first();
 

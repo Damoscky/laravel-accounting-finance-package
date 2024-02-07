@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
 use App\Models\User;
+use SbscPackage\Finance\Models\Configuration\FinSection;
 
 class FinAccountEntry extends Model
 {
@@ -14,7 +15,7 @@ class FinAccountEntry extends Model
 
     public function profitCenter()
     {
-        return $this->belongsTo(FinProfitCenter::class, 'profit_center_id');
+        return $this->belongsTo(FinSection::class, 'profit_center_id');
     }
 
     public function staff()

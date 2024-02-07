@@ -32,13 +32,16 @@ class JournalEntryExport implements FromCollection, WithHeadings, WithMapping
 
         return [
             $counter,
-            $record->account_number,
-            $record->name,
-            $record->accountCategory->name,
-            $record->subCategory->name,
-            $record->description ?? "N/A",
-            $record->previous_year_balance ?? 0.00,
-            $record->current_year_balance ?? 0.00,
+            $record->company->name,
+            $record->journalEntrySettings->is_reoccuring == 1 ? "Yes" : "No",
+            $record->journalEntrySettings->reoccurring_option,
+            $record->journalEntrySettings->reoccurring_figure,
+            $record->journalEntrySettings->reoccurring_period,
+            Carbon::parse($record->journalEntrySettings->reoccurring_start_date),
+            Carbon::parse($record->journalEntrySettings->reoccurring_schedule_date),
+            Carbon::parse($record->journalEntrySettings->reoccurring_due_date),
+            $record->journalEntrySettings->is_draft == 1 ? "Yes" : "No",
+            $record->journalEntrySettings->is_published == 1 ? "Yes" : "No",
             Carbon::parse($record->created_at),
         ];
     }
@@ -47,13 +50,16 @@ class JournalEntryExport implements FromCollection, WithHeadings, WithMapping
     {
         return array(
             'ID', 
-            'Account Number', 
-            'Account Name', 
-            'Account Category', 
-            'Sub Category', 
-            'Description', 
-            'PY', 
-            'CY', 
+            'Company', 
+            'Reoccurring',
+            'Reoccurring Option',
+            'Reoccurring Figure',
+            'Reoccurring Period',
+            'Reoccurring Start Date',
+            'Reoccurring Schedule Date',
+            'Reoccurring Due Date',
+            'Draft',
+            'Published',
             'Created At'
         );
     }

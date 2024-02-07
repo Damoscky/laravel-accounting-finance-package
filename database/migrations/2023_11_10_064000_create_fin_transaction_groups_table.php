@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('fin_transaction_groups', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('staff_id')->nullable();
+            $table->unsignedBigInteger('company_id');
             $table->string('name')->nullable();
             $table->string('is_draft')->default("true")->nullable();
             $table->string('is_published')->default("false")->nullable();
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }

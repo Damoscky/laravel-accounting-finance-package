@@ -10,11 +10,18 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Finance\Exports\Accounting\ChartOfAccountExport;
+use SbscPackage\Finance\Exports\Banking\FinTransactionGroupReportExport;
+use SbscPackage\Finance\Exports\Template\FinanceTransactionTemplate;
+use SbscPackage\Finance\Helpers\AccountEntriesTransactionHelper;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
+use SbscPackage\Finance\Helpers\ProfitCenterHelper;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
 use SbscPackage\Finance\Interfaces\FinAccountSubCategoryInterface;
 use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
+use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
+use SbscPackage\Finance\Models\Accounting\FinJournalEntrySetting;
 use SbscPackage\Finance\Models\Banking\FinAccountTransaction;
+use SbscPackage\Finance\Models\Banking\FinTransactionGroup;
 use SbscPackage\Finance\Responser\JsonResponser;
 
 class TransactionController extends BaseController
@@ -268,7 +275,320 @@ class TransactionController extends BaseController
         }
     }
 
+    public function allFinanceTransactionGroups(Request $request)
+    {
+        $searchParam = $request->search_param;
+        $alphabetically = $request->alphabetically;
+        $dateOldToNew = $request->date_old_to_new;
+        $dateNewToOld = $request->date_new_to_old;
+        $dateFilter = $request->date_filter;
+
+        if ($dateFilter === "1day") {
+            $carbonDateFilter = Carbon::now()->subdays(1);
+        } elseif ($dateFilter == "7days") {
+            $carbonDateFilter = Carbon::now()->subdays(7);
+        } elseif ($dateFilter == "30days") {
+            $carbonDateFilter = Carbon::now()->subdays(30);
+        } elseif ($dateFilter == "3months") {
+            $carbonDateFilter = Carbon::now()->subMonth(3);
+        } elseif ($dateFilter == "12months") {
+            $carbonDateFilter = Carbon::now()->subMonth(12);
+        } else {
+            $carbonDateFilter = false;
+        }
+
+        try{
+            $allFinanceTransactionsGroup = FinTransactionGroup::with('financeAccountTransactions', 'financeAccountTransactions.staff')
+                ->whereHas('financeAccountTransactions', function($query) use ($searchParam) {
+                    return $query->where('transactionID', 'LIKE', '%' . $searchParam . '%')
+                        ->orWhere('referenceID', 'LIKE', '%' . $searchParam . '%')
+                        ->orWhere('name', 'LIKE', '%' . $searchParam . '%');
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })
+                ->when($alphabetically, function ($query) {
+                    return $query->orderBy('name', 'desc');
+                })
+                ->when($dateOldToNew, function ($query) {
+                    return $query->orderBy('id', 'asc');
+                })
+                ->when($dateNewToOld, function ($query) {
+                    return $query->orderBy('id', 'desc');
+                });
+
+                if ($allFinanceTransactionsGroup->isEmpty()) {
+                    return JsonResponser::send(true, "Record not found.", null, 200);
+                }
+            
+            $allFinanceTransactionsGroup->load(['financeAccountTransactions' => function ($query) {
+                $query->select('transaction_group_id')
+                    ->selectRaw('SUM(CASE WHEN type = "income" THEN amount ELSE 0 END) as revenue_total')
+                    ->selectRaw('SUM(CASE WHEN type = "income" THEN 1 ELSE 0 END) as revenue_count')
+                    ->selectRaw('SUM(CASE WHEN type = "expense" THEN amount ELSE 0 END) as expense_total')
+                    ->selectRaw('SUM(CASE WHEN type = "expense" THEN 1 ELSE 0 END) as expense_count')
+                    ->groupBy('transaction_group_id');
+            }]);
+        
+            $allFinanceTransactionsGroup->each(function ($financeTransaction) {
+                $income = $financeTransaction->financeAccountTransactions->sum('revenue_total');
+                $expense = $financeTransaction->financeAccountTransactions->sum('expense_total');
+            
+                $totalTransaction = $income + $expense;
+                
+                $financeTransaction->totalTransaction = $totalTransaction;
+            });
+
+
+            if($request->export){
+                $allFinanceTransactionsGroup = $allFinanceTransactionsGroup->get();
+                return Excel::download(new FinTransactionGroupReportExport($allFinanceTransactionsGroup), 'financetransactionreportdata.xlsx');
+            }
+
+            $allFinanceTransactionsGroup = $allFinanceTransactionsGroup->paginate(10);
+            return JsonResponser::send(false, $allFinanceTransactionsGroup->count() . ' Record(s) Available', $allFinanceTransactionsGroup);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+
+    }
+
+    public function viewFinanceTransactionGroup($id)
+    {
+        try {
+            $financeTransactionGroup = FinTransactionGroup::with('financeAccountTransactions', 'financeAccountTransactions.staff')->find($id);
+            if (is_null($financeTransactionGroup)) {
+                return JsonResponser::send(true, 'Record Not Found', null, 200);
+            }
+
+            return JsonResponser::send(false, 'Record(s) found successully!', $financeTransactionGroup, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+    public function createFinanceTransaction(Request $request)
+    {
+        $validate = $this->validateCreateFinanceTransaction($request);
+
+        if ($validate->fails()) {
+            return JsonResponser::send(true, $validate->errors()->first(), $validate->errors()->all(), 400);
+        }
+
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
+        $userCompanyId = UserMgtHelper::userCompanyInstance();
+
+        DB::beginTransaction();
+        try {
+            $journal_date = date('Y-m-d');
+            
+            //create journal entry
+            $journalEntry = FinJournalEntry::create([
+                'date' => $journal_date,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
+                'info' => 'FinanceAccountTransaction'
+            ]);
+
+            $name = $this->generateSecondId();
+            
+            //create transaction group
+            $transactionGroup = FinTransactionGroup::create([
+                'name' => $name,
+                'is_draft' => $request->is_published == 1 ? 0 : 1,
+                'is_published' => $request->is_published,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
+                'staff_id' => $userId,
+            ]);
+
+            $mainBank = $request->bank_account_id;
+
+            foreach ($request->financeTransactions as $key => $financeTransaction) {
+                $amount = $financeTransaction['amount'];
+                $date = $financeTransaction['transaction_date'];
+                $profitCenterId = $financeTransaction['profit_center_id'];
+                $type1 = $financeTransaction['type'] == "Debit" ? "Expense" : "Income";
+                $type2 = $financeTransaction['type'] == "Credit" ? "Income" : "Expense";
+
+                $fromAccount = $financeTransaction['type'] == "Debit" ? $financeTransaction['account_id'] : $mainBank;
+                $toAccount = $financeTransaction['type'] == "Credit" ? $financeTransaction['account_id'] : $mainBank;
+
+                $createTransactions = FinAccountTransaction::create([
+                    'transaction_group_id' => $transactionGroup->id,
+                    'journal_entry_id' => $journalEntry->id,
+                    'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
+                    'transaction_date' => $financeTransaction['transaction_date'],
+                    'account_id' => $financeTransaction['account_id'], 
+                    'profit_center_id' => $financeTransaction['profit_center_id'],
+                    'transactionID' => $financeTransaction['transactionID'],
+                    'referenceID' => $financeTransaction['referenceID'],
+                    'description' => $financeTransaction['description'],
+                    'type' => $financeTransaction['type'] == "Debit" ? "Expense" : "Income", //expense, income
+                    'category' => $financeTransaction['type'] == "Debit" ? "Other" : "Deposit", 
+                    'amount' => $financeTransaction['amount'],
+                    'mode_of_payment' => $financeTransaction['mode_of_payment'],
+                    'staff_id' => $userId,
+                ]);
+
+                $createTransactions2 = FinAccountTransaction::create([
+                    'transaction_group_id' => $transactionGroup->id,
+                    'journal_entry_id' => $journalEntry->id,
+                    'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
+                    'transaction_date' => $financeTransaction['transaction_date'],
+                    'account_id' => $mainBank, 
+                    'profit_center_id' => $financeTransaction['profit_center_id'],
+                    'transactionID' => $financeTransaction['transactionID'],
+                    'referenceID' => $financeTransaction['referenceID'],
+                    'description' => $financeTransaction['description'],
+                    'type' => $financeTransaction['type'] == "Debit"  ? "Income" : "Expense", //expense, income
+                    'category' => $financeTransaction['type'] == "Debit" ? "Other" : "Deposit", 
+                    'amount' => $financeTransaction['amount'],
+                    'mode_of_payment' => $financeTransaction['mode_of_payment'],
+                    'staff_id' => $userId,
+                ]);
+
+                // doubleEntry($journalEntryID, $date, $debitAccountID, $creditAccountID, $amount, $description, $reference, $profitCenterId)
+                $accountEntryHelperData = [
+                    'journalEntry' => $journalEntry->id, 
+                    'date' => $date,
+                    'fromAccount' => $fromAccount,
+                    'toAccount' => $toAccount,
+                    'amount' => $amount,
+                    'financeTransactionDescription' => $financeTransaction['description'],
+                    'financeTransactionreferenceID' => $financeTransaction['referenceID'], 
+                    'profitCenterId' => $profitCenterId
+                ];
+
+                $accountEntries = AccountEntriesTransactionHelper::doubleEntry($accountEntryHelperData);
+                if(!$accountEntries){
+                    return JsonResponser::send(true, "Error recording Financial Profit Center Transaction.", null, 200);
+                }
+
+                $ProfitCenterHelperData = [
+                    'profitCenterId' => $profitCenterId,
+                    'amount' => $amount,
+                    'journalEntryId' => $journalEntry->id,
+                    'date' => $date,
+                    'type1' => $type1,
+                    'type2' => $type2
+                ];
+
+                if($request->is_published == 1 && $profitCenterId != null){
+                    $profitCenterTransaction1 = ProfitCenterHelper::createProfitCenterTransaction($ProfitCenterHelperData);
+                    if(!$profitCenterTransaction1){
+                        return JsonResponser::send(true, "Error recording Profit Center Transaction.", null, 200);
+                    }
+
+                    $profitCenterTransaction2 = ProfitCenterHelper::createProfitCenterTransaction($ProfitCenterHelperData);
+                    if(!$profitCenterTransaction2){
+                        return JsonResponser::send(true, "Error recording Profit Center Transaction.", null, 200);
+                    }
+                }
+
+            }
+
+             $createJournalEntrySettings = FinJournalEntrySetting::create([
+                 'journal_entry_id' => $journalEntry->id,
+                 'is_recurring' => 0,
+                 'reoccurring_option' => "none",
+                 'reoccurring_figure' => null, //1 to any integer number (From Persians)
+                 'reoccurring_period' => null, //days, months or years (From Persians)
+                 'reoccurring_start_date' =>  null,
+                 'reoccurring_schedule_date' => null,
+                 'reoccurring_due_date' =>  null,
+                 'is_draft' => $request->is_published == 1 ? 0 : 1,
+                 'is_published' => $request->is_published,
+                 'issued_by' => $userId,
+             ]);
+
+
+           
+            $dataToLog = [
+                'causer_id' => $userId,
+                'action_id' => $transactionGroup->id,
+                'action_type' => "Models\FinTransactionGroup",
+                'action' => 'Create',
+                'log_name' => "Transaction Group created successfully",
+                'description' => "Transaction Group created successfully by {$userInstance->lastname} {$userInstance->firstname}",
+            ];
+
+            ProcessAuditLog::storeAuditLog($dataToLog);
+            DB::commit();
+            return JsonResponser::send(false, 'Transaction Group created successfully!', $transactionGroup, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
+        }
+    }
+
+    public function downloadTemplate()
+    {
+        return Excel::download(new FinanceTransactionTemplate(), 'finance-transaction-template.xlsx');
+    }
+
+    public function allFinanceTransactionGroupsNotPaginated(Request $request)
+    {
+        try{
+            $allFinanceTransactionGroup = FinTransactionGroup::with('financeAccountTransactions')->get();
+            if ($allFinanceTransactionGroup->isEmpty()) {
+                return JsonResponser::send(true, "Record not found.", null, 200);
+            }
+
+            return JsonResponser::send(false, $allFinanceTransactionGroup->count() . ' Records(s) Available', $allFinanceTransactionGroup);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+
+    }
     
-    
+    private function generateSecondId()
+    {
+        $latestRecord = FinTransactionGroup::latest()->first(); 
+        $latestId = $latestRecord ? $latestRecord->id : 0;
+        $newId = 'FTG-' . str_pad($latestId + 1, 7, '0', STR_PAD_LEFT);
+        return $newId;
+    }
+
+    private function validateCreateFinanceTransaction(Request $request)
+    {
+        if ($request->isMethod('put')) {
+            $rules = [
+                'financeTransactions' => 'required|array',
+                'financeTransactions.*.account_id' => 'required|exists:fin_chart_of_accounts,id',
+                'financeTransactions.*.profit_center_id' => 'required|exists:fin_sections,id',
+                'financeTransactions.*.transactionID' => 'nullable',
+                'financeTransactions.*.referenceID' => 'nullable',
+                'financeTransactions.*.transactionID' => 'nullable',
+                'financeTransactions.*.description' => 'nullable',
+                'financeTransactions.*.type' => 'nullable',
+                'financeTransactions.*.mode_of_payment' => 'nullable',
+                'financeTransactions.*.amount' => 'required|numeric',
+
+                'is_published' => 'required',
+            ];
+        } else {
+            $rules = [
+                'financeTransactions' => 'required|array',
+                'financeTransactions.*.account_id' => 'required|exists:fin_chart_of_accounts,id',
+                'financeTransactions.*.profit_center_id' => 'required|exists:fin_sections,id',
+                'financeTransactions.*.transactionID' => 'nullable',
+                'financeTransactions.*.referenceID' => 'nullable',
+                'financeTransactions.*.transactionID' => 'nullable',
+                'financeTransactions.*.description' => 'nullable',
+                'financeTransactions.*.type' => 'nullable',
+                'financeTransactions.*.mode_of_payment' => 'nullable',
+                'financeTransactions.*.amount' => 'required|numeric',
+
+                'is_published' => 'required',
+            ];
+        }
+
+        $validate = Validator::make($request->all(), $rules);
+        return $validate;
+    }
 
 }
