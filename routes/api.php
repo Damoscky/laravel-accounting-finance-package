@@ -19,6 +19,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration\CreditN
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\ChartOfAccountController as FinanceOfficerChartOfAccountController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\JournalEntryController as FinanceOfficerJournalEntryController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\BankController as FinanceOfficerBankController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\TransactionController as FinanceOfficerTransactionController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -114,11 +115,21 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::put('/deactivate/{id}', [FinanceOfficerBankController::class, 'deactivate']);
                 Route::delete('/delete/{id}', [FinanceOfficerBankController::class, 'delete']);
             });
+
+            Route::group(['prefix' => 'banking_transactions'], function () {
+                Route::get('/stats', [FinanceOfficerTransactionController::class, 'dashboardStats']);
+                Route::get('/groups_not_paginated', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroupsNotPaginated']);
+                Route::post('/all_groups', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroups']);
+                Route::post('/create', [FinanceOfficerTransactionController::class, 'createFinanceTransaction']);
+                Route::get('/show/{id}', [FinanceOfficerTransactionController::class, 'viewFinanceTransactionGroup']);
+                // Route::put('/update/{id}', [FinanceOfficerTransactionController::class, 'updateFinanceTransactionGroup']);
+                Route::delete('/delete/{id}', [FinanceOfficerTransactionController::class, 'deleteFinanceTransactionGroup']);
+                Route::delete('/single/delete/{id}', [FinanceOfficerTransactionController::class, 'deleteSingleFinanceTransaction']);
+                Route::get('/export-transaction-template', [FinanceOfficerTransactionController::class, 'downloadTemplate']);
+                // Route::post('/upload-transaction', [FinanceOfficerTransactionController::class, 'importTransaction']);
+            });
         });
 
-        
-
-            
 
         Route::group(['prefix' => 'configuration'], function () {
 
