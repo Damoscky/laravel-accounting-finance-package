@@ -286,40 +286,146 @@ class FinancePermissionSeeder extends Seeder
             ],
 
             [
-                'name'        => 'Can Create Finance Manager Banks Configuration',
+                'name'        => 'Can Create Finance Manager Bank Banking',
                 'slug'        => 'create.financemanager.bank.banking',
-                'description' => 'Finance Officer',
+                'description' => 'Finance Manager',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can Edit Finance Manager Bank Configuration',
+                'name'        => 'Can Edit Finance Manager Bank Banking',
                 'slug'        => 'edit.financemanager.bank.banking',
-                'description' => 'Finance Officer',
+                'description' => 'Finance Manager',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can Delete Finance Manager Bank Configuration',
+                'name'        => 'Can Delete Finance Manager Bank Banking',
                 'slug'        => 'delete.financemanager.bank.banking',
-                'description' => 'Finance Officer',
+                'description' => 'Finance Manager',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can Manage Finance Manager Bank Configuration',
+                'name'        => 'Can Manage Finance Manager Bank Banking',
                 'slug'        => 'manage.financemanager.bank.banking',
-                'description' => 'Finance Officer',
+                'description' => 'Finance Manager',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can View Finance Manager Bank Configuration',
+                'name'        => 'Can View Finance Manager Bank Banking',
                 'slug'        => 'view.financemanager.bank.banking',
-                'description' => 'Finance Officer',
+                'description' => 'Finance Manager',
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can Create Finance Manager Banking Transaction',
+                'slug'        => 'create.financemanager.bank.transactions',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Bank Transaction',
+                'slug'        => 'edit.financemanager.bank.transactions',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Bank Transaction',
+                'slug'        => 'delete.financemanager.bank.transactions',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Bank Transaction',
+                'slug'        => 'manage.financemanager.bank.transactions',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Bank Transaction',
+                'slug'        => 'view.financemanager.bank.transactions',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+
+            [
+                'name'        => 'Can Create Finance Manager Banking Transfer',
+                'slug'        => 'create.financemanager.bank.transfer',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Bank Transfer',
+                'slug'        => 'edit.financemanager.bank.transfer',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Bank Transfer',
+                'slug'        => 'delete.financemanager.bank.transfer',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Bank Transfer',
+                'slug'        => 'manage.financemanager.bank.transfer',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Bank Transfer',
+                'slug'        => 'view.financemanager.bank.transfer',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+
+            [
+                'name'        => 'Can Create Finance Manager Banking Account Reconciliation',
+                'slug'        => 'create.financemanager.bank.accountreconciliation',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Bank Account Reconciliation',
+                'slug'        => 'edit.financemanager.bank.accountreconciliation',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Bank Account Reconciliation',
+                'slug'        => 'delete.financemanager.bank.accountreconciliation',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Bank Account Reconciliation',
+                'slug'        => 'manage.financemanager.bank.accountreconciliation',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Bank Account Reconciliation',
+                'slug'        => 'view.financemanager.bank.accountreconciliation',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
 
 
              /***
@@ -589,36 +695,143 @@ class FinancePermissionSeeder extends Seeder
             ],
 
             [
-                'name'        => 'Can Create Finance Officer Banks Configuration',
+                'name'        => 'Can Create Finance Officer Banks Banking',
                 'slug'        => 'create.financeofficer.bank.banking',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can Edit Finance Officer Bank Configuration',
+                'name'        => 'Can Edit Finance Officer Bank Banking',
                 'slug'        => 'edit.financeofficer.bank.banking',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can Delete Finance Officer Bank Configuration',
+                'name'        => 'Can Delete Finance Officer Bank Banking',
                 'slug'        => 'delete.financeofficer.bank.banking',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can Manage Finance Officer Bank Configuration',
+                'name'        => 'Can Manage Finance Officer Bank Banking',
                 'slug'        => 'manage.financeofficer.bank.banking',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],
 
             [
-                'name'        => 'Can View Finance Officer Bank Configuration',
+                'name'        => 'Can View Finance Officer Bank Banking',
                 'slug'        => 'view.financeofficer.bank.banking',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+
+            [
+                'name'        => 'Can Create Finance Officer Banks Transactions',
+                'slug'        => 'create.financeofficer.bank.transactions',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Bank Transactions',
+                'slug'        => 'edit.financeofficer.bank.transactions',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Bank Transactions',
+                'slug'        => 'delete.financeofficer.bank.transactions',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Bank Transactions',
+                'slug'        => 'manage.financeofficer.bank.transactions',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Bank Transactions',
+                'slug'        => 'view.financeofficer.bank.transactions',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+
+            [
+                'name'        => 'Can Create Finance Officer Banks Transfer',
+                'slug'        => 'create.financeofficer.bank.transfer',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Bank Transfer',
+                'slug'        => 'edit.financeofficer.bank.transfer',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Bank Transfer',
+                'slug'        => 'delete.financeofficer.bank.transfer',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Bank Transfer',
+                'slug'        => 'manage.financeofficer.bank.transfer',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Bank Transfer',
+                'slug'        => 'view.financeofficer.bank.transfer',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Create Finance Officer Banks Account Reconciliation',
+                'slug'        => 'create.financeofficer.bank.accountreconciliation',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Bank Account Reconciliation',
+                'slug'        => 'edit.financeofficer.bank.accountreconciliation',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Bank Account Reconciliation',
+                'slug'        => 'delete.financeofficer.bank.accountreconciliation',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Bank Account Reconciliation',
+                'slug'        => 'manage.financeofficer.bank.accountreconciliation',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Bank Account Reconciliation',
+                'slug'        => 'view.financeofficer.bank.accountreconciliation',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

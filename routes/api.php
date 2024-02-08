@@ -120,12 +120,15 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/stats', [FinanceOfficerTransactionController::class, 'dashboardStats']);
                 Route::get('/groups_not_paginated', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroupsNotPaginated']);
                 Route::post('/all_groups', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroups']);
+                Route::post('/all_groups/not_grouped', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroupsV2']);
                 Route::post('/create', [FinanceOfficerTransactionController::class, 'createFinanceTransaction']);
                 Route::get('/show/{id}', [FinanceOfficerTransactionController::class, 'viewFinanceTransactionGroup']);
-                // Route::put('/update/{id}', [FinanceOfficerTransactionController::class, 'updateFinanceTransactionGroup']);
+                Route::put('/update/{id}', [FinanceOfficerTransactionController::class, 'updateFinanceTransactionGroup']);
                 Route::delete('/delete/{id}', [FinanceOfficerTransactionController::class, 'deleteFinanceTransactionGroup']);
                 Route::delete('/single/delete/{id}', [FinanceOfficerTransactionController::class, 'deleteSingleFinanceTransaction']);
                 Route::get('/export-transaction-template', [FinanceOfficerTransactionController::class, 'downloadTemplate']);
+                Route::put('/publish/{id}', [FinanceOfficerTransactionController::class, 'publishTransaction']);
+                Route::put('/savedraft/{id}', [FinanceOfficerTransactionController::class, 'saveDraft']);
                 // Route::post('/upload-transaction', [FinanceOfficerTransactionController::class, 'importTransaction']);
             });
         });
