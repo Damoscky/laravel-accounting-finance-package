@@ -1078,7 +1078,7 @@ class TransactionController extends BaseController
         return $validate;
     }
 
-    public function publishTransaction($journal_entry_id)
+    public function publishTransaction($id)
     {
 
         if(!auth()->user()->hasPermission('manage.financeofficer.bank.transactions')){
@@ -1122,7 +1122,7 @@ class TransactionController extends BaseController
     }
 
 
-    public function saveDraft($journal_entry_id)
+    public function saveDraft($id)
     {
         if(!auth()->user()->hasPermission('manage.financeofficer.bank.transactions')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);

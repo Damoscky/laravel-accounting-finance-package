@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('fin_account_transfers', function (Blueprint $table) {
             $table->bigIncrements('id');
+            $table->unsignedBigInteger('company_id');
             $table->unsignedBigInteger('journal_entry_id');
             $table->unsignedBigInteger('from_account_id'); //single account in chart of account
             $table->unsignedBigInteger('to_account_id'); //single account in chart of account
@@ -28,6 +29,7 @@ return new class extends Migration
             $table->foreign('to_account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             $table->foreign('journal_entry_id')->references('id')->on('fin_journal_entries')->onDelete('cascade');
             $table->foreign('profit_center_id')->references('id')->on('fin_sections')->onDelete('cascade');
+            $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
     }

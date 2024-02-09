@@ -20,6 +20,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\ChartOfAcc
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\JournalEntryController as FinanceOfficerJournalEntryController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\BankController as FinanceOfficerBankController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\TransactionController as FinanceOfficerTransactionController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\TransferController as FinanceOfficerTransferController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -130,6 +131,14 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::put('/publish/{id}', [FinanceOfficerTransactionController::class, 'publishTransaction']);
                 Route::put('/savedraft/{id}', [FinanceOfficerTransactionController::class, 'saveDraft']);
                 // Route::post('/upload-transaction', [FinanceOfficerTransactionController::class, 'importTransaction']);
+            });
+
+            Route::group(['prefix' => 'transfers'], function () {
+                Route::post('/all_transfers', [FinanceOfficerTransferController::class, 'allAccountTransfers']);
+                Route::post('/create', [FinanceOfficerTransferController::class, 'createTransfer']);
+                Route::get('/show/{id}', [FinanceOfficerTransferController::class, 'singleTransfer']);
+                Route::put('/update/{id}', [FinanceOfficerTransferController::class, 'updateTransfer']);
+                Route::delete('/delete/{id}', [FinanceOfficerTransferController::class, 'deleteTransfer']);
             });
         });
 
