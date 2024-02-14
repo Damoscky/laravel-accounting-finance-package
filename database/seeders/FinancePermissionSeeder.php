@@ -427,6 +427,48 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Manager Inventory Transfer Goods',
+                'slug'        => 'view.financemanager.inventory.transfergoods',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Inventory Stock Transfer',
+                'slug'        => 'view.financemanager.inventory.stocktransfer',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Inventory Adjustment',
+                'slug'        => 'view.financemanager.inventory.adjustment',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Inventory Valuation',
+                'slug'        => 'view.financemanager.inventory.valuation',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Inventory Purchase Returns',
+                'slug'        => 'view.financemanager.inventory.purchasereturns',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Inventory Sales Returns',
+                'slug'        => 'view.financemanager.inventory.salesreturns',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -832,6 +874,48 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can View Finance Officer Bank Account Reconciliation',
                 'slug'        => 'view.financeofficer.bank.accountreconciliation',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Inventory Transfer Goods',
+                'slug'        => 'view.financeofficer.inventory.transfergoods',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Inventory Stock Transfer',
+                'slug'        => 'view.financeofficer.inventory.stocktransfer',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Inventory Adjustment',
+                'slug'        => 'view.financeofficer.inventory.adjustment',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Inventory Valuation',
+                'slug'        => 'view.financeofficer.inventory.valuation',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Inventory Purchase Returns',
+                'slug'        => 'view.financeofficer.inventory.purchasereturns',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Inventory Sales Returns',
+                'slug'        => 'view.financeofficer.inventory.salesreturns',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

@@ -21,6 +21,11 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting\JournalEnt
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\BankController as FinanceOfficerBankController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\TransactionController as FinanceOfficerTransactionController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking\TransferController as FinanceOfficerTransferController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\TransferGoodsController as FinanceOfficerTransferGoodsController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\PurchaseReturnController as FinanceOfficerPurchaseReturnController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\SalesReturnController as FinanceOfficerSalesReturnController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\InventoryAdjustmentController as FinanceOfficerInventoryAdjustmentController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\StockTransferController as FinanceOfficerStockTransferController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -136,10 +141,39 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'transfers'], function () {
                 Route::post('/all_transfers', [FinanceOfficerTransferController::class, 'allAccountTransfers']);
                 Route::post('/create', [FinanceOfficerTransferController::class, 'createTransfer']);
-                Route::get('/show/{id}', [FinanceOfficerTransferController::class, 'singleTransfer']);
+                Route::get('/show/{id}', [FinanceOfficerTransferController::class, 'show']);
                 Route::put('/update/{id}', [FinanceOfficerTransferController::class, 'updateTransfer']);
                 Route::delete('/delete/{id}', [FinanceOfficerTransferController::class, 'deleteTransfer']);
             });
+        });
+
+        Route::group(['prefix' => 'inventory'], function () {
+
+            Route::group(['prefix' => 'transfergoods'], function () {
+                Route::post('/index', [FinanceOfficerTransferGoodsController::class, 'index']);
+                Route::get('/view/{id}', [FinanceOfficerTransferGoodsController::class, 'show']);
+            });
+
+            Route::group(['prefix' => 'stocktransfer'], function () {
+                Route::post('/index', [FinanceOfficerStockTransferController::class, 'index']);
+                Route::get('/view/{id}', [FinanceOfficerStockTransferController::class, 'show']);
+            });
+
+            Route::group(['prefix' => 'salesreturn'], function () {
+                Route::post('/index', [FinanceOfficerSalesReturnController::class, 'index']);
+                Route::get('/view/{id}', [FinanceOfficerSalesReturnController::class, 'show']);
+            });
+
+            Route::group(['prefix' => 'purchasereturn'], function () {
+                Route::post('/index', [FinanceOfficerPurchaseReturnController::class, 'index']);
+                Route::get('/view/{id}', [FinanceOfficerPurchaseReturnController::class, 'show']);
+            });
+
+            Route::group(['prefix' => 'adjestment'], function () {
+                Route::post('/index', [FinanceOfficerInventoryAdjustmentController::class, 'index']);
+                Route::get('/view/{id}', [FinanceOfficerInventoryAdjustmentController::class, 'show']);
+            });
+
         });
 
 

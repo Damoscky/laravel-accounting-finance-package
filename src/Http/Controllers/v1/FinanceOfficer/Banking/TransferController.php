@@ -121,6 +121,7 @@ class TransferController extends BaseController
             //create journal entry
             $journalEntry = FinJournalEntry::create([
                 'date' => $date,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                 'info' => 'FinAccountTransfer'
             ]);
 
@@ -161,6 +162,7 @@ class TransferController extends BaseController
             $createJournalEntrySettings = FinJournalEntrySetting::create([
                 'journal_entry_id' => $journalEntry->id,
                 'is_recurring' => 0,
+                'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                 'reoccurring_option' => "none",
                 'reoccurring_figure' => null, //1 to any integer number
                 'reoccurring_period' => null, //days, months or years
@@ -176,6 +178,7 @@ class TransferController extends BaseController
                 'causer_id' => $userId,
                 'action_id' => $transfer->id,
                 'action_type' => "Models\FinAccountTransfer",
+                'action' => 'Create',
                 'log_name' => "Finance Account Transfer created successfully",
                 'description' => "Finance Account Transfer created successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];
@@ -246,7 +249,7 @@ class TransferController extends BaseController
 
             // doubleEntry($journalEntryID, $date, $debitAccountID, $creditAccountID, $key, $amount, $description, $reference, $profitCenter)
             $accountEntryHelperData = [
-            'journalEntryId' => $journalEntry->id, 
+            'journalEntryId' => $getJournalEntryInfo->id, 
             'date' => $request->transaction_date,
             'fromAccount' => $request->from_account_id,
             'toAccount' => $request->to_account_id,
@@ -262,6 +265,7 @@ class TransferController extends BaseController
                 'causer_id' => $userId,
                 'action_id' => $record->id,
                 'action_type' => "Models\FinAccountTransfer",
+                "action" => "Update",
                 'log_name' => "Finance Account Transfer updated successfully",
                 'description' => "{$userInstance->firstname} {$userInstance->lastname} updated Account Transfer successfully",
             ];
@@ -290,7 +294,7 @@ class TransferController extends BaseController
             if(is_null($record)){
                 return JsonResponser::send(true, 'Record not found', null, 200);
             }
-            $journalEntryID = $record['0']->journal_entry_id;
+            $journalEntryID = $record->journal_entry_id;
 
 
             $getJournalEntryInfo = FinJournalEntry::find($journalEntryID);
@@ -305,6 +309,7 @@ class TransferController extends BaseController
                 'causer_id' => $userId,
                 'action_id' => $record->id,
                 'action_type' => "Models\FinAccountTransfer",
+                "action" => "Delete",
                 'log_name' => "Finance Account Transfer deleted successfully",
                 'description' => "{$userInstance->firstname} {$userInstance->lastname} deleted Account Transfer successfully",
             ];
