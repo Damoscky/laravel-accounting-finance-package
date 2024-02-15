@@ -24,7 +24,7 @@ class SalesReturnController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (!class_exists(SalesReturn::class)) {
+        if (class_exists(SalesReturn::class)) {
 
             try {
                 $dateFilter = $request->date_filter;
@@ -117,7 +117,7 @@ class SalesReturnController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (!class_exists(SalesReturn::class) && !class_exists(IncidenceGroup::class) ) {
+        if (class_exists(SalesReturn::class) && class_exists(IncidenceGroup::class) ) {
 
             try {
                 $record = SalesReturn::with(['staff', 'order', 'salesReturnProducts'])

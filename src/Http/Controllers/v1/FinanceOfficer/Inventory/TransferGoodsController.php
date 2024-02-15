@@ -46,7 +46,7 @@ class TransferGoodsController extends BaseController
 
     
            
-        if (!class_exists(TransferFinishedGood::class)) {
+        if (class_exists(TransferFinishedGood::class)) {
 
             try {
 
