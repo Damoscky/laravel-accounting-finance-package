@@ -23,7 +23,7 @@ class PurchaseReturnController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (!class_exists(PurchaseReturn::class)) {
+        if (class_exists(PurchaseReturn::class)) {
 
             try {
                 $dateFilter = $request->date_filter;
@@ -115,7 +115,7 @@ class PurchaseReturnController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (!class_exists(PurchaseReturn::class)) {
+        if (class_exists(PurchaseReturn::class)) {
 
             try {
                 $record =  PurchaseReturn::with(['staff', 'order', 'order.vendor.contact', 'action_staff', 'purchaseReturnProducts'])

@@ -21,7 +21,7 @@ class StockTransferController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (!class_exists(StockTransfer::class)) {
+        if (class_exists(StockTransfer::class)) {
 
             try {
                 $dateFilter = $request->date_filter;
@@ -113,7 +113,7 @@ class StockTransferController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (!class_exists(StockTransfer::class)) {
+        if (class_exists(StockTransfer::class)) {
 
             try {
                 $record =  StockTransfer::where("company", "packaging")->find($id);
