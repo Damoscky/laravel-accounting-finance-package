@@ -138,7 +138,7 @@ class InventoryAdjustmentController extends BaseController
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        if (class_exists(StockTransfer::class)) {
+        if (class_exists(InventoryAdjustment::class)) {
 
             try {
                 $record =  InventoryAdjustment::with(['product.category', 'product.subcategory', 'staff', 'department', "category", 'approvedBy'])
