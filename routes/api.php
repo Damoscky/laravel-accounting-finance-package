@@ -169,7 +169,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/view/{id}', [FinanceOfficerPurchaseReturnController::class, 'show']);
             });
 
-            Route::group(['prefix' => 'adjestment'], function () {
+            Route::group(['prefix' => 'adjustment'], function () {
                 Route::post('/index', [FinanceOfficerInventoryAdjustmentController::class, 'index']);
                 Route::get('/view/{id}', [FinanceOfficerInventoryAdjustmentController::class, 'show']);
             });
