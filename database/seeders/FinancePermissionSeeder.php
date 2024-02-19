@@ -920,6 +920,13 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Officer Sales Customer',
+                'slug'        => 'view.financeofficer.sales',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
         ];
 
         /*
