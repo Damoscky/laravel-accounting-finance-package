@@ -469,6 +469,20 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Manager Sales Customer',
+                'slug'        => 'view.financemanager.sales.orders',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Sales Customer',
+                'slug'        => 'view.financemanager.sales.orders',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -922,7 +936,14 @@ class FinancePermissionSeeder extends Seeder
 
             [
                 'name'        => 'Can View Finance Officer Sales Customer',
-                'slug'        => 'view.financeofficer.sales',
+                'slug'        => 'view.financeofficer.sales.customers',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Sales Customer',
+                'slug'        => 'view.financeofficer.sales.orders',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

@@ -4,6 +4,8 @@ namespace SbscPackage\Finance\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use SbscPackage\Finance\Models\Banking\FinAccountTransfer;
+use SbscPackage\Finance\Models\Budget\FinBudget;
 
 class FinChartOfAccount extends Model
 {
@@ -30,4 +32,21 @@ class FinChartOfAccount extends Model
     {
         return $this->hasMany(FinAccountEntry::class, 'account_id');
     }
+
+    public function fromAccount()
+    {
+        return $this->hasMany(FinAccountTransfer::class, 'from_account_id');
+    }
+
+    public function toAccount()
+    {
+        return $this->hasMany(FinAccountTransfer::class, 'to_account_id');
+    }
+
+    public function budgets()
+    {
+        return $this->hasMany(FinBudget::class, 'account_id');
+    }
+
+    
 }

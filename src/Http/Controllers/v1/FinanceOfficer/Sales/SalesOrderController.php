@@ -22,7 +22,7 @@ class SalesOrderController extends BaseController
     //stats
     public function stats(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -88,7 +88,7 @@ class SalesOrderController extends BaseController
     //all customers
     public function allOrders(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -165,7 +165,7 @@ class SalesOrderController extends BaseController
     //single customer
     public function singleOrder(Request $request, $id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
