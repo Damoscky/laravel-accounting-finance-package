@@ -241,10 +241,10 @@ class BudgetController extends BaseController
             DB::beginTransaction();
 
             $budgetCategoryUpdate = $record->update([
-                'cat_name' => $request->cat_name,
+                'category_name' => $request->category_name,
                 'year' => $request->year,
                 'is_manual' => $request->is_manual,
-                'slug' => Str::slug($request->cat_name),
+                'slug' => Str::slug($request->category_name),
                 'is_draft' => $request->is_published == 1 ? 0 : 1,
                 'is_published' => $request->is_published,
                 'description' => $request->description,
@@ -400,6 +400,77 @@ class BudgetController extends BaseController
         $validate = Validator::make($request->all(), $rules);
         return $validate;
     }
+
+    //View Budget
+    public function viewBudget($id)
+    {
+        try {
+            $budget = FinBudget::with('category')->find($id);
+            if (!$budget) {
+                return JsonResponser::send(true, 'Record Not Found', null, 200);
+            }
+
+            return JsonResponser::send(false, 'Record(s) found successully!', $budget, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
+
+    private function validateBudgetRequirementRequest(Request $request)
+    {
+        if ($request->isMethod('put')) {
+            $rules = [
+                'category_name' => 'required|string',
+                'year' => 'required|integer',
+                'is_manual' => 'nullable|boolean',
+                'is_published' => 'required|boolean',
+                'description' => 'nullable|string',
+            ];
+        }else{
+            $rules =  [
+                'category_name' => 'required|string',
+                'year' => 'required|integer',
+                'is_manual' => 'nullable|boolean',
+                'is_published' => 'required|boolean',
+                'description' => 'nullable|string',
+            ];
+        }
+
+        $validate = Validator::make($request->all(), $rules);
+        return $validate;
+    }
+
+    public function validateBudgetRequirement(Request $request)
+    {
+        try {
+            $validateRules = $this->validateBudgetRequirementRequest($request);
+            if ($validateRules->fails()) {
+                return JsonResponser::send(true, $validateRules->errors()->first(), $validateRules->errors()->all(), 400);
+            }
+            return JsonResponser::send(false, "Create Budget Category validated successfully", $request, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, $error->getMessage(), null, 500);
+        }
+    }
+
+     //View Budget Category
+     public function viewBudgetCategory($id)
+     {
+         try {
+             $budgetCategory = FinBudgetCategory::with('budgets', 'budgets.chartOfAccount')->find($id);
+             if (is_null($budgetCategory)) {
+                 return JsonResponser::send(true, 'Record Not Found', null, 200);
+             }
+ 
+             return JsonResponser::send(false, 'Record(s) found successully!', $budgetCategory, 200);
+         } catch (\Throwable $error) {
+             logger($error);
+             return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+         }
+     }
 
 
 }
