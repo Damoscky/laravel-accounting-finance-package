@@ -26,6 +26,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\PurchaseRet
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\SalesReturnController as FinanceOfficerSalesReturnController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\InventoryAdjustmentController as FinanceOfficerInventoryAdjustmentController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\StockTransferController as FinanceOfficerStockTransferController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Budget\BudgetController as FinanceOfficerBudgetController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 
@@ -65,7 +66,7 @@ Route::group(["prefix" => "v1/finance"], function () {
         Route::group(['prefix' => 'sales'], function () {
             Route::group(['prefix' => 'customer'], function () {
                 Route::post('/all_customers', [FinanceOfficerCustomerController::class, 'allCustomers']);
-                Route::post('/single_customer', [FinanceOfficerCustomerController::class, 'singleCustomer']);
+                Route::post('/single_customer/{id}', [FinanceOfficerCustomerController::class, 'singleCustomer']);
             });
 
             Route::group(['prefix' => 'salesorder'], function () {
@@ -174,6 +175,20 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/view/{id}', [FinanceOfficerInventoryAdjustmentController::class, 'show']);
             });
 
+        });
+
+        //Budget Routes
+        Route::group(['prefix' => 'budgets'], function () {
+            Route::post('/', [FinanceOfficerBudgetController::class, 'allBudget']);
+            Route::get('/categories', [FinanceOfficerBudgetController::class, 'allBudgetCategoriesNotPaginated']);
+            Route::post('/validate_budget_category', [FinanceOfficerBudgetController::class, 'validateBudgetRequirement']);
+            Route::get('/{id}', [FinanceOfficerBudgetController::class, 'viewBudget']);
+            Route::get('/category/{id}', [FinanceOfficerBudgetController::class, 'viewBudgetCategory']);
+            Route::get('/category/statistics/{id}', [FinanceOfficerBudgetController::class, 'viewBudgetCategoryStatistics']);
+            Route::post('/create', [FinanceOfficerBudgetController::class, 'createBudget']);
+            Route::put('/update/{id}', [FinanceOfficerBudgetController::class, 'updateBudget']);
+            Route::delete('/delete/{id}', [FinanceOfficerBudgetController::class, 'deleteBudget']);
+            Route::delete('/delete/category/{id}', [FinanceOfficerBudgetController::class, 'deleteBudgetCategory']);
         });
 
 

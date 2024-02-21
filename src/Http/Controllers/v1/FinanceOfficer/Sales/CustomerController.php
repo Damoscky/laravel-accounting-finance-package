@@ -22,7 +22,7 @@ class CustomerController extends BaseController
     //all customers
     public function allCustomers(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.customers')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -80,15 +80,16 @@ class CustomerController extends BaseController
                 return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             });
 
+            $records = isset($export) ? $records->get() : $records->paginate(10);
+
             if($records->isEmpty()){
                 return JsonResponser::send(true, "Record(s) not found.", null, 200);
             }
             
             if($export){
-                $records->get();
                 return Excel::download(new CustomerReportExport($records), 'customersreportdata.xlsx');
             }else{
-                $records->paginate(10);
+                return $records;
             }
 
             return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
@@ -101,7 +102,7 @@ class CustomerController extends BaseController
 
     public function singleCustomer(Request $request, $id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.customers')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 

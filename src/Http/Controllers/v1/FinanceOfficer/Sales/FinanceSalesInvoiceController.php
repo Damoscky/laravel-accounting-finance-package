@@ -3,25 +3,25 @@
 namespace App\Http\Controllers\v2\Finance\Sales;
 
 use Illuminate\Support\Facades\URL;
-use App\Exports\Finance\InvoiceReportExport;
-use App\Helpers\FileUploadHelper;
-use App\Helpers\ProfitCenterHelper;
-use App\Helpers\ProcessAuditLog;
-use App\Helpers\SalesInvoiceBadDebtHelper;
-use App\Helpers\SalesInvoiceBadDebtTwoHelper;
-use App\Helpers\SalesInvoiceCreateHelper;
-use App\Helpers\SalesInvoiceCreateTwoHelper;
-use App\Helpers\SalesInvoicePaymentHelper;
-use App\Helpers\SalesInvoicePaymentTwoHelper;
-use App\Helpers\UniqueIDHelper;
-use App\Helpers\UserMgtHelper;
-use App\Http\Controllers\Controller;
-use App\Mail\Finance\InvoiceEmail;
-use App\Models\Finance\Invoice;
-use App\Models\Finance\InvoiceHistory;
-use App\Models\Finance\InvoicePayment;
-use App\Models\Finance\InvoiceProduct;
-use App\Responser\JsonResponser;
+use SbscPackage\Finance\Exports\Finance\InvoiceReportExport;
+use SbscPackage\Finance\Helpers\FileUploadHelper;
+use SbscPackage\Finance\Helpers\ProfitCenterHelper;
+use SbscPackage\Finance\Helpers\ProcessAuditLog;
+use SbscPackage\Finance\Helpers\SalesInvoiceBadDebtHelper;
+use SbscPackage\Finance\Helpers\SalesInvoiceBadDebtTwoHelper;
+use SbscPackage\Finance\Helpers\SalesInvoiceCreateHelper;
+use SbscPackage\Finance\Helpers\SalesInvoiceCreateTwoHelper;
+use SbscPackage\Finance\Helpers\SalesInvoicePaymentHelper;
+use SbscPackage\Finance\Helpers\SalesInvoicePaymentTwoHelper;
+use SbscPackage\Finance\Helpers\UniqueIDHelper;
+use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Illuminate\Routing\Controller as BaseController;
+use SbscPackage\Finance\Mail\Finance\InvoiceEmail;
+use SbscPackage\Finance\Models\Finance\Invoice;
+use SbscPackage\Finance\Models\Finance\InvoiceHistory;
+use SbscPackage\Finance\Models\Finance\InvoicePayment;
+use SbscPackage\Finance\Models\Finance\InvoiceProduct;
+use SbscPackage\Finance\Responser\JsonResponser;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
@@ -30,23 +30,27 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Mail\PaymentReminderEmail;
-use App\Mail\SingleSalesInvoiceInformationEmail;
-use App\Models\Finance\AccountEntrySettingsSalesInvoice;
-use App\Models\Finance\Accounting\FinanceAccountEntry;
-use App\Models\Finance\Accounting\FinanceJournalEntry;
-use App\Models\Finance\Receipt;
-use App\Models\Finance\ReceiptHistory;
-use App\Models\Finance\SalesInvoiceAccountEntry;
-use App\Models\Finance\Settings\FinanceInvoiceSettings;
-use App\Models\Inventory\InventoryProduct;
-use App\Models\Product;
+use SbscPackage\Finance\Mail\PaymentReminderEmail;
+use SbscPackage\Finance\Mail\SingleSalesInvoiceInformationEmail;
+use SbscPackage\Finance\Models\Finance\AccountEntrySettingsSalesInvoice;
+use SbscPackage\Finance\Models\Finance\Accounting\FinanceAccountEntry;
+use SbscPackage\Finance\Models\Finance\Accounting\FinanceJournalEntry;
+use SbscPackage\Finance\Models\Finance\Receipt;
+use SbscPackage\Finance\Models\Finance\ReceiptHistory;
+use SbscPackage\Finance\Models\Finance\SalesInvoiceAccountEntry;
+use SbscPackage\Finance\Models\Finance\Settings\FinanceInvoiceSettings;
+use SbscPackage\Finance\Models\Inventory\InventoryProduct;
+use SbscPackage\Finance\Models\Product;
 
 class FinanceSalesInvoiceController extends Controller
 {
 
     public function dashboardStats(Request $request)
     {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         try {
             $today = Carbon::today();
             $sevenDaysAgo = Carbon::now()->subDays(7);
@@ -224,6 +228,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function allInvoices(Request $request)
     {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         $searchParam = $request->search_param;
         
         $dateOldToNew = $request->date_old_to_new;
@@ -314,6 +322,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function allInvoicesByMe(Request $request)
     {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         $searchParam = $request->search_param;
         
         $dateOldToNew = $request->date_old_to_new;
@@ -388,6 +400,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function allInvoicesByOthers(Request $request)
     {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         $searchParam = $request->search_param;
         
         $dateOldToNew = $request->date_old_to_new;
@@ -459,7 +475,11 @@ class FinanceSalesInvoiceController extends Controller
     }
 
     public function allInvoicesByCustomerIDPaginated(Request $request, $id)
-    {        
+    {   
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }     
+
         $dateOldToNew = $request->date_old_to_new;
         $dateNewToOld = $request->date_new_to_old;
         $amountDueAscending = $request->amount_due_ascending;
@@ -530,7 +550,11 @@ class FinanceSalesInvoiceController extends Controller
     }
 
     public function allInvoicesByCustomerIDNotPaginated(Request $request, $id)
-    {        
+    {  
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }      
+
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
 
@@ -633,7 +657,11 @@ class FinanceSalesInvoiceController extends Controller
     
 
     public function createInvoice(Request $request)
-    {       
+    {    
+        if(!auth()->user()->hasPermission('create.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -826,6 +854,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function show($id)
     {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         try {
             
             $record = Invoice::with(['customer', 'staff', 'invoiceProducts', 'invoicePayment', 'profitCenter', 'salesInvoiceAccountEntry'])->where('id', $id)->first();
@@ -843,6 +875,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function update(Request $request, $id)
     {
+        if(!auth()->user()->hasPermission('edit.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         $record = Invoice::find($id);
 
         if (!$record) {
@@ -1076,6 +1112,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function destroy($id)
     {
+        if(!auth()->user()->hasPermission('delete.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         try {
             $record = Invoice::find($id);
             if (!$record) {
@@ -1132,6 +1172,10 @@ class FinanceSalesInvoiceController extends Controller
 
     public function createPaymentReceived(Request $request)
     {
+        if(!auth()->user()->hasPermission('create.financeofficer.sales.invoice')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         $validate = $this->validatePaymentReceived($request);
 
         if ($validate->fails()) {
