@@ -372,28 +372,28 @@ class BudgetController extends BaseController
                 'budgetEntries' => 'required|array',
                 'budgetEntries.*.account_id' => 'required|exists:fin_chart_of_accounts,id',
 
-                'totalSales' => 'required|string',
-                'totalCostofSales' => 'required|string',
-                'grossProfit' => 'required|string',
-                'totalOtherIncome' => 'required|string',
-                'totalExpenses' => 'required|string',
-                'netBeforeTax' => 'required|string',
-                'totalIncomeTax' => 'required|string',
-                'netAfterTax' => 'required|string',
+                'totalSales' => 'required',
+                'totalCostofSales' => 'required',
+                'grossProfit' => 'required',
+                'totalOtherIncome' => 'required',
+                'totalExpenses' => 'required',
+                'netBeforeTax' => 'required',
+                'totalIncomeTax' => 'required',
+                'netAfterTax' => 'required',
             ];
         } else {
             $rules = [
                 'budgetEntries' => 'required|array',
                 'budgetEntries.*.account_id' => 'required|exists:fin_chart_of_accounts,id',
 
-                'totalSales' => 'required|string',
-                'totalCostofSales' => 'required|string',
-                'grossProfit' => 'required|string',
-                'totalOtherIncome' => 'required|string',
-                'totalExpenses' => 'required|string',
-                'netBeforeTax' => 'required|string',
-                'totalIncomeTax' => 'required|string',
-                'netAfterTax' => 'required|string',
+                'totalSales' => 'required',
+                'totalCostofSales' => 'required',
+                'grossProfit' => 'required',
+                'totalOtherIncome' => 'required',
+                'totalExpenses' => 'required',
+                'netBeforeTax' => 'required',
+                'totalIncomeTax' => 'required',
+                'netAfterTax' => 'required',
             ];
         }
 
@@ -452,6 +452,30 @@ class BudgetController extends BaseController
             return JsonResponser::send(false, "Create Budget Category validated successfully", $request, 200);
         } catch (\Throwable $error) {
             logger($error);
+            return JsonResponser::send(true, $error->getMessage(), null, 500);
+        }
+    }
+
+    public function getAllIncomeChartOfAccount()
+    {
+        try {
+            $records = FinChartOfAccount::whereHas('accountEntries', function ($query) {
+                $query->where('name', 'Income');
+            })->get();
+            return JsonResponser::send(false, "Record found sucessfully", $records, 200);
+        } catch (\Throwable $error) {
+            return JsonResponser::send(true, $error->getMessage(), null, 500);
+        }
+    }
+
+    public function getAllExpenseChartOfAccount()
+    {
+        try {
+            $records = FinChartOfAccount::whereHas('accountEntries', function ($query) {
+                $query->where('name', 'Expense');
+            })->get();
+            return JsonResponser::send(false, "Record found sucessfully", $records, 200);
+        } catch (\Throwable $error) {
             return JsonResponser::send(true, $error->getMessage(), null, 500);
         }
     }

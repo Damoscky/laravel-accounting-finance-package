@@ -185,7 +185,9 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::get('/{id}', [FinanceOfficerBudgetController::class, 'viewBudget']);
             Route::get('/category/{id}', [FinanceOfficerBudgetController::class, 'viewBudgetCategory']);
             Route::get('/category/statistics/{id}', [FinanceOfficerBudgetController::class, 'viewBudgetCategoryStatistics']);
-            Route::post('/', [FinanceOfficerBudgetController::class, 'createBudget']);
+            Route::get('/income/accounts', [FinanceOfficerBudgetController::class, 'getAllIncomeChartOfAccount']);
+            Route::get('/expense/accounts', [FinanceOfficerBudgetController::class, 'getAllExpenseChartOfAccount']);
+            Route::post('/create', [FinanceOfficerBudgetController::class, 'createBudget']);
             Route::put('/update/{id}', [FinanceOfficerBudgetController::class, 'updateBudget']);
             Route::delete('/delete/{id}', [FinanceOfficerBudgetController::class, 'deleteBudget']);
             Route::delete('/delete/category/{id}', [FinanceOfficerBudgetController::class, 'deleteBudgetCategory']);
