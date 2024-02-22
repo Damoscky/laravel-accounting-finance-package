@@ -48,5 +48,5 @@ class FinChartOfAccount extends Model
         return $this->hasMany(FinBudget::class, 'account_id');
     }
 
-    
+
 }

@@ -4,6 +4,7 @@ namespace SbscPackage\Finance\Models\Budget;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use SbscPackage\Finance\Models\Accounting\FinAccountEntry;
 use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
 
 class FinBudget extends Model
@@ -20,4 +21,11 @@ class FinBudget extends Model
     {
         return $this->belongsTo(FinChartOfAccount::class, 'account_id');
     }
+
+    public function financeAccountEntries()
+    {
+        return $this->hasManyThrough(FinAccountEntry::class, FinChartOfAccount::class, 'account_id', 'id');
+    }
+
+    
 }

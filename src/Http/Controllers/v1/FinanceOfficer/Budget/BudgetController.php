@@ -25,6 +25,7 @@ class BudgetController extends BaseController
     public function index(Request $request)
     {
         $searchParam = $request->search_param;
+        $budgetYearSearchParam = $request->budget_year;
         $alphabetically = $request->alphabetically;
         $dateOldToNew = $request->date_old_to_new;
         $dateNewToOld = $request->date_new_to_old;
@@ -46,7 +47,9 @@ class BudgetController extends BaseController
 
         try {
             $chartOfAccounts = FinChartOfAccount::with('budgets', 'accountEntries')
-                ->where('category_name', 'LIKE', '%' . $searchParam . '%')
+                ->when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where('name', 'LIKE', '%' . $searchParam . '%');
+                })
                 ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
                     return $query->where('created_at', '>=', $carbonDateFilter);
                 })
@@ -62,7 +65,7 @@ class BudgetController extends BaseController
                 ->paginate(10);
 
                 $chartOfAccounts->each(function ($chartOfAccount) {
-                    $actualSpent = $chartOfAccount->financeAccountEntries->sum('debit_amount');
+                    $actualSpent = $chartOfAccount->accountEntries->sum('debit_amount');
                     $budgetedAmount = $chartOfAccount->budgets->sum('amount');
                     $variance = $actualSpent - $budgetedAmount;
 
@@ -71,9 +74,12 @@ class BudgetController extends BaseController
                     $chartOfAccount->variance = $variance;
                 });
 
-            return $chartOfAccounts;
+            // return $chartOfAccounts;
 
-            $allBudget = FinBudgetCategory::with('budgets', 'financeAccountEntries')
+            $allBudget = FinBudgetCategory::with('budgets')
+                ->when($budgetYearSearchParam, function ($query) use ($budgetYearSearchParam) {
+                    return $query->where('year', $budgetYearSearchParam);
+                })
                 ->where('category_name', 'LIKE', '%' . $searchParam . '%')
                 ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
                     return $query->where('created_at', '>=', $carbonDateFilter);
@@ -86,8 +92,10 @@ class BudgetController extends BaseController
                 })
                 ->when($dateNewToOld, function ($query) {
                     return $query->orderBy('id', 'desc');
-                })
-                ->paginate(10);
+                });
+
+            
+            $allBudget = isset($export) ? $allBudget->get() : $allBudget->paginate(10);
 
 
             $allBudget->each(function ($budgetCategory) {
@@ -96,16 +104,20 @@ class BudgetController extends BaseController
                     $budgetCategory->budgeted_amount = 0;
                     $budgetCategory->variance = 0;
                 } else {
-                    $actualSpent = $budgetCategory->financeAccountEntries->sum('debit_amount');
-                    $budgetedAmount = $budgetCategory->budgets->sum('amount');
-                    $variance = $actualSpent - $budgetedAmount;
+                    $budgetCategory->actual_spent = 0; // Initialize the values
+                    $budgetCategory->budgeted_amount = 0;
+                    $budgetCategory->variance = 0;
             
-                    $budgetCategory->actual_spent = $actualSpent;
-                    $budgetCategory->budgeted_amount = $budgetedAmount;
-                    $budgetCategory->variance = $variance;
+                    $budgetCategory->budgets->each(function ($budget) use ($budgetCategory) {
+                        $actualSpent = $budget->financeAccountEntries->sum('debit_amount');
+                        $budgetCategory->actual_spent += $actualSpent; // Accumulate values
+                    });
+            
+                    $budgetCategory->budgeted_amount = $budgetCategory->budgets->sum('amount');
+                    $budgetCategory->variance = $budgetCategory->actual_spent - $budgetCategory->budgeted_amount;
                 }
             });
-
+            
 
             if ($allBudget->isEmpty()) {
                 return JsonResponser::send(true, "Record not found.", null, 400);
@@ -198,6 +210,7 @@ class BudgetController extends BaseController
                 'causer_id' => $userInstance->id,
                 'action_id' => $budgetCategory->id,
                 'action_type' => "Models\FinBudget",
+                'action' => 'Create',
                 'log_name' => "Fin Budget created Successfully",
                 'description' => "Fin Budget created successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];
@@ -310,6 +323,7 @@ class BudgetController extends BaseController
                 'causer_id' => $userInstance->id,
                 'action_id' => $record->id,
                 'action_type' => "Models\FinBudget",
+                'action' => 'Update',
                 'log_name' => "FinBudget updated successfully",
                 'description' => "{$userInstance->firstname} {$userInstance->lastname} updated Budget successfully",
             ];
@@ -459,9 +473,13 @@ class BudgetController extends BaseController
     public function getAllIncomeChartOfAccount()
     {
         try {
-            $records = FinChartOfAccount::whereHas('accountEntries', function ($query) {
+            $records = FinChartOfAccount::whereHas('accountType', function ($query) {
                 $query->where('name', 'Income');
             })->get();
+
+            if(is_null($records)){
+                return JsonResponser::send(true, "Record not found", [], 400);
+            }
             return JsonResponser::send(false, "Record found sucessfully", $records, 200);
         } catch (\Throwable $error) {
             return JsonResponser::send(true, $error->getMessage(), null, 500);
@@ -471,8 +489,8 @@ class BudgetController extends BaseController
     public function getAllExpenseChartOfAccount()
     {
         try {
-            $records = FinChartOfAccount::whereHas('accountEntries', function ($query) {
-                $query->where('name', 'Expense');
+            $records = FinChartOfAccount::whereHas('accountType', function ($query) {
+                $query->where('slug', 'expense');
             })->get();
             return JsonResponser::send(false, "Record found sucessfully", $records, 200);
         } catch (\Throwable $error) {
