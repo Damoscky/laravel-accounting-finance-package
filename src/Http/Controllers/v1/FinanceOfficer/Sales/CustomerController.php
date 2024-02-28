@@ -100,36 +100,17 @@ class CustomerController extends BaseController
         }
     }
 
-    public function singleCustomer(Request $request, $id)
+    public function singleCustomer($id)
     {
         if(!auth()->user()->hasPermission('view.financeofficer.sales.customers')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
-        $dateFilter = $request->date_filter;
-
-        if ($dateFilter === "1day") {
-            $carbonDateFilter = Carbon::now()->subdays(1);
-        } elseif ($dateFilter == "7days") {
-            $carbonDateFilter = Carbon::now()->subdays(7);
-        } elseif ($dateFilter == "30days") {
-            $carbonDateFilter = Carbon::now()->subdays(30);
-        } elseif ($dateFilter == "3months") {
-            $carbonDateFilter = Carbon::now()->subMonth(3);
-        } elseif ($dateFilter == "12months") {
-            $carbonDateFilter = Carbon::now()->subMonth(12);
-        } else {
-            $carbonDateFilter = false;
-        }
-
-        $startDate = $request->start_date ? Carbon::parse($request->start_date) : Institution::orderBy('created_at')->value('created_at');
-        $endDate = Carbon::parse($request->end_date);
-
-        (!is_null($request->end_date)) ? $dateSearchParams = true : $dateSearchParams = false;
+        
 
         try {
             
-            $record =  User::with(['institutionCustomer', 'staff'])
+            $record =  User::with(['institutionCustomer'])
             ->whereHas('institutionCustomer', function($query){
                 return $query->where('is_customer', true);
             })->find($id);
@@ -138,74 +119,33 @@ class CustomerController extends BaseController
                 return JsonResponser::send(true, "Record(s) not found.", null, 200);
             }
 
-            $invoiceTotalValue = FinSalesInvoice::when($dateSearchParams, function($query) use($startDate, $endDate) {
-                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            })
-            ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                return $query->where('created_at', '>=', $carbonDateFilter);
-            })
-            ->where("customer_id", $id)
-            ->sum();
+            $invoiceTotalValue = FinSalesInvoice::where("customer_id", $id)
+            ->sum('amount_billable');
             
-            $invoiceAmountPaid = FinSalesInvoice::when($dateSearchParams, function($query) use($startDate, $endDate) {
-                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            })
-            ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                return $query->where('created_at', '>=', $carbonDateFilter);
-            })
-            ->where("customer_id", $id)
-            ->sum();
+            $invoiceAmountPaid = FinSalesInvoice::where("customer_id", $id)
+            ->sum('amount_paid');
 
-            $invoiceOutstandingAmount = FinSalesInvoice::when($dateSearchParams, function($query) use($startDate, $endDate) {
-                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            })
-            ->where("customer_id", $id)
-            ->sum();
+            $invoiceOutstandingAmount = FinSalesInvoice::where("customer_id", $id)
+            ->sum('amount_due');
             
 
-            $receiptTotalValue = FinReceipt::when($dateSearchParams, function($query) use($startDate, $endDate) {
-                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            })
-            ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                return $query->where('created_at', '>=', $carbonDateFilter);
-            })
-            ->where("customer_id", $id)
-            ->sum();
+            $receiptTotalValue = FinReceipt::where("customer_id", $id)
+            ->sum('value');
 
-            $receiptIssued = FinReceipt::when($dateSearchParams, function($query) use($startDate, $endDate) {
-                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-            })
-            ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                return $query->where('created_at', '>=', $carbonDateFilter);
-            })
-            ->where("customer_id", $id)
+            $receiptIssued = FinReceipt::where("customer_id", $id)
             ->count();
 
 
 
             if (class_exists(Order::class)) {
-                $salesOrderTotalValue = Order::
-                    when($dateSearchParams, function($query) use($startDate, $endDate) {
-                        return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                    })
-                    ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                        return $query->where('created_at', '>=', $carbonDateFilter);
-                    })
-                    ->where("customer_id", $id)
+                $salesOrderTotalValue = Order::where("customer_id", $id)
                     ->sum("totalPrice");         
             } else {
                 $salesOrderTotalValue = "N/A";
             }
 
             if (class_exists(Order::class)) {
-                $salesOrderIssued = Order::
-                when($dateSearchParams, function($query) use($startDate, $endDate) {
-                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                })
-                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                    return $query->where('created_at', '>=', $carbonDateFilter);
-                })
-                ->where("customer_id", $id)
+                $salesOrderIssued = Order::where("customer_id", $id)
                 ->count();         
             } else {
                 $salesOrderIssued = "N/A";

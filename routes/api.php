@@ -66,7 +66,7 @@ Route::group(["prefix" => "v1/finance"], function () {
         Route::group(['prefix' => 'sales'], function () {
             Route::group(['prefix' => 'customer'], function () {
                 Route::post('/all_customers', [FinanceOfficerCustomerController::class, 'allCustomers']);
-                Route::post('/single_customer/{id}', [FinanceOfficerCustomerController::class, 'singleCustomer']);
+                Route::get('/single_customer/{id}', [FinanceOfficerCustomerController::class, 'singleCustomer']);
             });
 
             Route::group(['prefix' => 'salesorder'], function () {
@@ -185,7 +185,9 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::get('/{id}', [FinanceOfficerBudgetController::class, 'viewBudget']);
             Route::get('/category/{id}', [FinanceOfficerBudgetController::class, 'viewBudgetCategory']);
             Route::get('/category/statistics/{id}', [FinanceOfficerBudgetController::class, 'viewBudgetCategoryStatistics']);
-            Route::post('/', [FinanceOfficerBudgetController::class, 'createBudget']);
+            Route::get('/income/accounts', [FinanceOfficerBudgetController::class, 'getAllIncomeChartOfAccount']);
+            Route::get('/expense/accounts', [FinanceOfficerBudgetController::class, 'getAllExpenseChartOfAccount']);
+            Route::post('/create', [FinanceOfficerBudgetController::class, 'createBudget']);
             Route::put('/update/{id}', [FinanceOfficerBudgetController::class, 'updateBudget']);
             Route::delete('/delete/{id}', [FinanceOfficerBudgetController::class, 'deleteBudget']);
             Route::delete('/delete/category/{id}', [FinanceOfficerBudgetController::class, 'deleteBudgetCategory']);
