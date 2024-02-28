@@ -66,7 +66,7 @@ Route::group(["prefix" => "v1/finance"], function () {
         Route::group(['prefix' => 'sales'], function () {
             Route::group(['prefix' => 'customer'], function () {
                 Route::post('/all_customers', [FinanceOfficerCustomerController::class, 'allCustomers']);
-                Route::post('/single_customer/{id}', [FinanceOfficerCustomerController::class, 'singleCustomer']);
+                Route::get('/single_customer/{id}', [FinanceOfficerCustomerController::class, 'singleCustomer']);
             });
 
             Route::group(['prefix' => 'salesorder'], function () {
