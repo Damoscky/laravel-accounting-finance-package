@@ -473,6 +473,8 @@ class BudgetController extends BaseController
     public function getAllIncomeChartOfAccount()
     {
         try {
+            // $records = FinChartOfAccount::with('accountType')->get();
+
             $records = FinChartOfAccount::whereHas('accountType', function ($query) {
                 $query->where('name', 'Income');
             })->get();
@@ -489,6 +491,7 @@ class BudgetController extends BaseController
     public function getAllExpenseChartOfAccount()
     {
         try {
+
             $records = FinChartOfAccount::whereHas('accountType', function ($query) {
                 $query->where('slug', 'expense');
             })->get();
