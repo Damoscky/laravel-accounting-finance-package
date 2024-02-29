@@ -501,6 +501,46 @@ class BudgetController extends BaseController
         }
     }
 
+
+    public function getAllSalesChartOfAccount()
+    {
+        try {
+
+            $records = FinChartOfAccount::whereHas('subCategory', function ($query) {
+                $query->where('slug', 'sales');
+            })->get();
+            return JsonResponser::send(false, "Record found sucessfully", $records, 200);
+        } catch (\Throwable $error) {
+            return JsonResponser::send(true, $error->getMessage(), null, 500);
+        }
+    }
+
+    public function getAllIncomeTaxExpenseChartOfAccount()
+    {
+        try {
+
+            $records = FinChartOfAccount::whereHas('subCategory', function ($query) {
+                $query->where('slug', 'income-tax-expense');
+            })->get();
+            return JsonResponser::send(false, "Record found sucessfully", $records, 200);
+        } catch (\Throwable $error) {
+            return JsonResponser::send(true, $error->getMessage(), null, 500);
+        }
+    }
+
+    public function getAllCostOfSalesChartOfAccount()
+    {
+        try {
+
+            $records = FinChartOfAccount::whereHas('subCategory', function ($query) {
+                $query->where('slug', 'cost-of-sales');
+            })->get();
+            return JsonResponser::send(false, "Record found sucessfully", $records, 200);
+        } catch (\Throwable $error) {
+            return JsonResponser::send(true, $error->getMessage(), null, 500);
+        }
+    }
+
      //View Budget Category
      public function viewBudgetCategory($id)
      {
