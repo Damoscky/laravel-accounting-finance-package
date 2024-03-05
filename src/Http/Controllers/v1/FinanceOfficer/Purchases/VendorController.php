@@ -10,9 +10,8 @@ use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Exports\Inventory\InventoryAdjustmentExport;
-use SbscPackage\Inventory\Models\InventoryAdjustment;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
+use SbscPackage\Finance\Exports\Purchase\PurchaseVendorReportExport;
 use SbscPackage\Finance\Responser\JsonResponser;
 
 class VendorController extends BaseController
@@ -44,30 +43,25 @@ class VendorController extends BaseController
 
        try {
             if (class_exists(Vendor::class)) {
-                $records = Vendor::whereHas('procurementVendorPayments', function ($query) {
-                    $query->where('status', 'Pending');
-                })
-                ->select('vendors.id', 'vendors.business_name', 'vendors.created_at', DB::raw('SUM(procurement_vendor_payments.amount) as openbills'))
-                ->when($searchParam, function ($query) use ($searchParam) {
-                    return $query->where('vendors.business_name', 'LIKE', '%' . $searchParam . '%');
-                })
-                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                    return $query->where('vendors.created_at', '>=', $carbonDateFilter);
-                })
-                ->when($alphabetically, function ($query) {
-                    return $query->orderBy('vendors.business_name', 'ASC');
-                })
-                ->when($dateOldToNew, function ($query) {
-                    return $query->orderBy('vendors.id', 'asc');
-                })
-                ->when($dateNewToOld, function ($query) {
-                    return $query->orderBy('vendors.id', 'desc');
-                })
-                ->groupBy('vendors.id', 'vendors.business_name', 'vendors.created_at');
+                $records = Vendor::when($searchParam, function ($query) use ($searchParam) {
+                        return $query->where('vendors.business_name', 'LIKE', '%' . $searchParam . '%');
+                    })
+                    ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                        return $query->where('vendors.created_at', '>=', $carbonDateFilter);
+                    })
+                    ->when($alphabetically, function ($query) {
+                        return $query->orderBy('vendors.business_name', 'ASC');
+                    })
+                    ->when($dateOldToNew, function ($query) {
+                        return $query->orderBy('vendors.id', 'asc');
+                    })
+                    ->when($dateNewToOld, function ($query) {
+                        return $query->orderBy('vendors.id', 'desc');
+                    });
 
                 if($export){
                     $records->get();
-                    // return Excel::download(new SalesOrderReportExport($records), 'customersreportdata.xlsx');
+                    return Excel::download(new PurchaseVendorReportExport($records), 'purchasevendorreportdata.xlsx');
                 }else{
                     $records->paginate(10);
                     return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
