@@ -158,7 +158,7 @@ class SalesOrderController extends BaseController
             }
         } catch (\Throwable $th) {
             logger($th);
-         return JsonResponser::send(true, $th->getMessage(), [], 500);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 
