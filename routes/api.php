@@ -29,6 +29,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\StockTransf
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Budget\BudgetController as FinanceOfficerBudgetController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\VendorController as FinanceOfficerVendorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -177,6 +178,12 @@ Route::group(["prefix" => "v1/finance"], function () {
 
         });
 
+        Route::group(['prefix' => 'purchases'], function () {
+            Route::group(['prefix' => 'vendors'], function () {
+                Route::post('/index', [FinanceOfficerVendorController::class, 'index']);
+            });
+        });
+
         //Budget Routes
         Route::group(['prefix' => 'budgets'], function () {
             Route::post('/', [FinanceOfficerBudgetController::class, 'index']);
@@ -188,6 +195,7 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::get('/income/accounts', [FinanceOfficerBudgetController::class, 'getAllIncomeChartOfAccount']);
             Route::get('/expense/accounts', [FinanceOfficerBudgetController::class, 'getAllExpenseChartOfAccount']);
             Route::get('/sales/accounts', [FinanceOfficerBudgetController::class, 'getAllSalesChartOfAccount']);
+            Route::get('/exense-except-cogs/accounts', [FinanceOfficerBudgetController::class, 'accountExpenseExceptCOGSAndIncomeTax']);
             Route::get('/income-tax/accounts', [FinanceOfficerBudgetController::class, 'getAllIncomeTaxExpenseChartOfAccount']);
             Route::get('/cost-of-sales/accounts', [FinanceOfficerBudgetController::class, 'getAllCostOfSalesChartOfAccount']);
             Route::post('/create', [FinanceOfficerBudgetController::class, 'createBudget']);

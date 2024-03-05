@@ -528,6 +528,27 @@ class BudgetController extends BaseController
         }
     }
 
+
+    public function accountExpenseExceptCOGSAndIncomeTax()
+    {
+        try {
+
+            $otherExpense = FinChartOfAccount::whereHas('subCategory', function ($query) {
+                $query->where('slug', '!=', 'operating-expenses');
+            })
+            ->whereHas('accountCategory', function ($query) {
+                $query->where('slug', 'operating-expenses');
+            })
+            ->get();
+
+            return JsonResponser::send(false, "Record(s) found successfully", $otherExpense, 200);
+
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
     public function getAllCostOfSalesChartOfAccount()
     {
         try {
