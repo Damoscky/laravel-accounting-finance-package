@@ -10,9 +10,8 @@ use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Exports\Inventory\InventoryAdjustmentExport;
-use SbscPackage\Inventory\Models\InventoryAdjustment;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
+use SbscPackage\Finance\Exports\Purchase\PurchaseVendorReportExport;
 use SbscPackage\Finance\Responser\JsonResponser;
 
 class VendorController extends BaseController
@@ -62,7 +61,7 @@ class VendorController extends BaseController
 
                 if($export){
                     $records->get();
-                    // return Excel::download(new SalesOrderReportExport($records), 'customersreportdata.xlsx');
+                    return Excel::download(new PurchaseVendorReportExport($records), 'purchasevendorreportdata.xlsx');
                 }else{
                     $records->paginate(10);
                     return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
