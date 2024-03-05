@@ -42,9 +42,12 @@ class VendorController extends BaseController
             $carbonDateFilter = false;
         }
 
-        if (class_exists(Vendor::class)) {
-            $records = Vendor::join('procurement_vendor_payments as pvp', 'vendors.id', '=', 'pvp.vendor_id')
-                ->select('vendors.id', 'vendors.business_name', 'vendors.created_at', DB::raw('SUM(pvp.amount) as openbills'))
+       try {
+            if (class_exists(Vendor::class)) {
+                $records = Vendor::whereHas('procurementVendorPayments', function ($query) {
+                    $query->where('status', 'Pending');
+                })
+                ->select('vendors.id', 'vendors.business_name', 'vendors.created_at', DB::raw('SUM(procurement_vendor_payments.amount) as openbills'))
                 ->when($searchParam, function ($query) use ($searchParam) {
                     return $query->where('vendors.business_name', 'LIKE', '%' . $searchParam . '%');
                 })
@@ -60,20 +63,38 @@ class VendorController extends BaseController
                 ->when($dateNewToOld, function ($query) {
                     return $query->orderBy('vendors.id', 'desc');
                 })
-                ->where('pvp.status', 'Pending')
                 ->groupBy('vendors.id', 'vendors.business_name', 'vendors.created_at');
 
-            if($export){
-                $records->get();
-                // return Excel::download(new SalesOrderReportExport($records), 'customersreportdata.xlsx');
-            }else{
-                $records->paginate(10);
-                return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
-            }
-            
+                if($export){
+                    $records->get();
+                    // return Excel::download(new SalesOrderReportExport($records), 'customersreportdata.xlsx');
+                }else{
+                    $records->paginate(10);
+                    return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+                }
 
-        }else{
-            return JsonResponser::send(true, "Please install Procurement management module.", null, 200);
+            }else{
+                return JsonResponser::send(true, "Please install Procurement management module.", null, 200);
+            }
+       } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
+       }
+    }
+
+    public function show($id)
+    {
+        try {
+            if (class_exists(Vendor::class)) {
+                $record = Vendor::with('company', 'contact', 'paymentInformation', 'document')->where('id', $id)->first();
+                if(is_null($record)){
+                    return JsonResponser::send(true, 'Record not found.', [], 400);
+                }
+                return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+            }
+        } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 }

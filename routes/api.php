@@ -181,6 +181,7 @@ Route::group(["prefix" => "v1/finance"], function () {
         Route::group(['prefix' => 'purchases'], function () {
             Route::group(['prefix' => 'vendors'], function () {
                 Route::post('/index', [FinanceOfficerVendorController::class, 'index']);
+                Route::get('/view/{id}', [FinanceOfficerVendorController::class, 'show']);
             });
         });
 
