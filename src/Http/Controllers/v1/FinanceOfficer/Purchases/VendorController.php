@@ -60,10 +60,10 @@ class VendorController extends BaseController
                     });
 
                 if($export){
-                    $records->get();
+                    $records = $records->get();
                     return Excel::download(new PurchaseVendorReportExport($records), 'purchasevendorreportdata.xlsx');
                 }else{
-                    $records->paginate(10);
+                    $records = $records->paginate(10);
                     return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
                 }
 
