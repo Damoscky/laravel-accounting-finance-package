@@ -11,7 +11,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
-use SbscPackage\Finance\Exports\Purchase\PurchaseVendorReportExport;
+use SbscPackage\Finance\Exports\Purchases\PurchaseVendorReportExport;
 use SbscPackage\Finance\Responser\JsonResponser;
 
 class VendorController extends BaseController
