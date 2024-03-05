@@ -44,19 +44,19 @@ class VendorController extends BaseController
        try {
             if (class_exists(Vendor::class)) {
                 $records = Vendor::when($searchParam, function ($query) use ($searchParam) {
-                        return $query->where('vendors.business_name', 'LIKE', '%' . $searchParam . '%');
+                        return $query->where('business_name', 'LIKE', '%' . $searchParam . '%');
                     })
                     ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                        return $query->where('vendors.created_at', '>=', $carbonDateFilter);
+                        return $query->where('created_at', '>=', $carbonDateFilter);
                     })
                     ->when($alphabetically, function ($query) {
-                        return $query->orderBy('vendors.business_name', 'ASC');
+                        return $query->orderBy('business_name', 'ASC');
                     })
                     ->when($dateOldToNew, function ($query) {
-                        return $query->orderBy('vendors.id', 'asc');
+                        return $query->orderBy('id', 'asc');
                     })
                     ->when($dateNewToOld, function ($query) {
-                        return $query->orderBy('vendors.id', 'desc');
+                        return $query->orderBy('id', 'desc');
                     });
 
                 if($export){
