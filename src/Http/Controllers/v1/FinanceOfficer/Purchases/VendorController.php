@@ -25,6 +25,7 @@ class VendorController extends BaseController
         $alphabetically = $request->alphabetically;
         $dateOldToNew = $request->date_old_to_new;
         $dateNewToOld = $request->date_new_to_old;
+        $export = $request->export;
         $dateFilter = $request->date_filter;
 
         if ($dateFilter === "1day") {
@@ -42,26 +43,34 @@ class VendorController extends BaseController
         }
 
         if (class_exists(Vendor::class)) {
-            $records = Vendor::join('procurement_vendor_payments', 'vendors.id', '=', 'procurement_vendor_payments.vendor_id')
-                ->select('vendors.*', DB::raw('SUM(procurement_vendor_payments.amount) as openbills'))
-            ->when($searchParam, function ($query) use ($searchParam) {
-                return $query->where('business_name', 'LIKE', '%' . $searchParam . '%');
-            })
-            ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                return $query->where('created_at', '>=', $carbonDateFilter);
-            })
-            ->when($alphabetically, function ($query) {
-                return $query->orderBy('business_name', 'ASC');
-            })
-            ->when($dateOldToNew, function ($query) {
-                return $query->orderBy('id', 'asc');
-            })
-            ->when($dateNewToOld, function ($query) {
-                return $query->orderBy('id', 'desc');
-            })
-            ->where('procurement_vendor_payments.status', 'Pending')
-            ->groupBy('vendors.id')
-            ->paginate(10);
+            $records = Vendor::join('procurement_vendor_payments as pvp', 'vendors.id', '=', 'pvp.vendor_id')
+                ->select('vendors.id', 'vendors.business_name', 'vendors.created_at', DB::raw('SUM(pvp.amount) as openbills'))
+                ->when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where('vendors.business_name', 'LIKE', '%' . $searchParam . '%');
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('vendors.created_at', '>=', $carbonDateFilter);
+                })
+                ->when($alphabetically, function ($query) {
+                    return $query->orderBy('vendors.business_name', 'ASC');
+                })
+                ->when($dateOldToNew, function ($query) {
+                    return $query->orderBy('vendors.id', 'asc');
+                })
+                ->when($dateNewToOld, function ($query) {
+                    return $query->orderBy('vendors.id', 'desc');
+                })
+                ->where('pvp.status', 'Pending')
+                ->groupBy('vendors.id', 'vendors.business_name', 'vendors.created_at');
+
+            if($export){
+                $records->get();
+                // return Excel::download(new SalesOrderReportExport($records), 'customersreportdata.xlsx');
+            }else{
+                $records->paginate(10);
+                return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+            }
+            
 
         }else{
             return JsonResponser::send(true, "Please install Procurement management module.", null, 200);
