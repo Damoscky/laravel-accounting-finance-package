@@ -74,7 +74,8 @@ class PurchaseOrderController extends BaseController
                 return JsonResponser::send(true, "Please install Procurement Management Module.", null, 200);
             }
         } catch (\Throwable $th) {
-            //throw $th;
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 
