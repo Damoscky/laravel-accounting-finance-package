@@ -20,7 +20,6 @@ class VendorController extends BaseController
     public function index(Request $request)
     {
         $searchParam = $request->search_param;
-        $budgetYearSearchParam = $request->budget_year;
         $alphabetically = $request->alphabetically;
         $dateOldToNew = $request->date_old_to_new;
         $dateNewToOld = $request->date_new_to_old;
