@@ -53,7 +53,9 @@ class PurchaseInvoiceController extends BaseController
                     return $query->where('created_at', '>=', $carbonDateFilter);
                 })
                 ->when($alphabetically, function ($query) {
-                    return $query->orderBy('business_name', 'ASC');
+                    return $query->whereHas('vendor', function($query){
+                        return $query->orderBy('business_name', 'ASC');
+                    });
                 })
                 ->when($dateOldToNew, function ($query) {
                     return $query->orderBy('id', 'asc');
@@ -73,7 +75,8 @@ class PurchaseInvoiceController extends BaseController
                 return JsonResponser::send(true, "Please install Procurement Management Module.", null, 200);
             }
         } catch (\Throwable $th) {
-            //throw $th;
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 

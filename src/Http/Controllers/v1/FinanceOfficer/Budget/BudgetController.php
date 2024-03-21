@@ -46,35 +46,6 @@ class BudgetController extends BaseController
         }
 
         try {
-            $chartOfAccounts = FinChartOfAccount::with('budgets', 'accountEntries')
-                ->when($searchParam, function ($query) use ($searchParam) {
-                    return $query->where('name', 'LIKE', '%' . $searchParam . '%');
-                })
-                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                    return $query->where('created_at', '>=', $carbonDateFilter);
-                })
-                ->when($alphabetically, function ($query) {
-                    return $query->orderBy('category_name', 'ASC');
-                })
-                ->when($dateOldToNew, function ($query) {
-                    return $query->orderBy('id', 'asc');
-                })
-                ->when($dateNewToOld, function ($query) {
-                    return $query->orderBy('id', 'desc');
-                })
-                ->paginate(10);
-
-                $chartOfAccounts->each(function ($chartOfAccount) {
-                    $actualSpent = $chartOfAccount->accountEntries->sum('debit_amount');
-                    $budgetedAmount = $chartOfAccount->budgets->sum('amount');
-                    $variance = $actualSpent - $budgetedAmount;
-
-                    $chartOfAccount->actual_spent = $actualSpent;
-                    $chartOfAccount->budgeted_amount = $budgetedAmount;
-                    $chartOfAccount->variance = $variance;
-                });
-
-            // return $chartOfAccounts;
 
             $allBudget = FinBudgetCategory::with('budgets')
                 ->when($budgetYearSearchParam, function ($query) use ($budgetYearSearchParam) {
@@ -108,10 +79,6 @@ class BudgetController extends BaseController
                     $budgetCategory->budgeted_amount = 0;
                     $budgetCategory->variance = 0;
             
-                    $budgetCategory->budgets->each(function ($budget) use ($budgetCategory) {
-                        $actualSpent = $budget->financeAccountEntries->sum('debit_amount');
-                        $budgetCategory->actual_spent += $actualSpent; // Accumulate values
-                    });
             
                     $budgetCategory->budgeted_amount = $budgetCategory->budgets->sum('amount');
                     $budgetCategory->variance = $budgetCategory->actual_spent - $budgetCategory->budgeted_amount;
@@ -120,7 +87,7 @@ class BudgetController extends BaseController
             
 
             if ($allBudget->isEmpty()) {
-                return JsonResponser::send(true, "Record not found.", null, 400);
+                return JsonResponser::send(false, "Record not found.", null, 200);
             }
 
             if($request->export){

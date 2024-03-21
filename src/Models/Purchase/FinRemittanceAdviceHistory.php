@@ -9,4 +9,9 @@ class FinRemittanceAdviceHistory extends Model
 {
     use HasFactory;
     protected $guarded = ['id'];
+
+    public function remittance_advance()
+    {
+        return $this->belongsTo(FinRemittanceAdvice::class, 'remittance_advice_id');
+    }
 }

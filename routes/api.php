@@ -32,6 +32,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderContr
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\VendorController as FinanceOfficerVendorController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseOrderController as FinanceOfficerPurchaseOrderController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInvoiceController as FinanceOfficerPurchaseInvoiceController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PaymentAdviceController as FinanceOfficerPaymentAdviceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -195,6 +196,10 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/index', [FinanceOfficerPurchaseInvoiceController::class, 'index']);
                 Route::get('/view/{id}', [FinanceOfficerPurchaseInvoiceController::class, 'show']);
             });
+
+            Route::group(['prefix' => 'payment/advice'], function () {
+                Route::post('/create', [FinanceOfficerPaymentAdviceController::class, 'create']);
+            });
         });
 
         //Budget Routes
@@ -208,7 +213,7 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::get('/income/accounts', [FinanceOfficerBudgetController::class, 'getAllIncomeChartOfAccount']);
             Route::get('/expense/accounts', [FinanceOfficerBudgetController::class, 'getAllExpenseChartOfAccount']);
             Route::get('/sales/accounts', [FinanceOfficerBudgetController::class, 'getAllSalesChartOfAccount']);
-            Route::get('/exense-except-cogs/accounts', [FinanceOfficerBudgetController::class, 'accountExpenseExceptCOGSAndIncomeTax']);
+            Route::get('/expense-except-cogs/accounts', [FinanceOfficerBudgetController::class, 'accountExpenseExceptCOGSAndIncomeTax']);
             Route::get('/income-tax/accounts', [FinanceOfficerBudgetController::class, 'getAllIncomeTaxExpenseChartOfAccount']);
             Route::get('/cost-of-sales/accounts', [FinanceOfficerBudgetController::class, 'getAllCostOfSalesChartOfAccount']);
             Route::post('/create', [FinanceOfficerBudgetController::class, 'createBudget']);

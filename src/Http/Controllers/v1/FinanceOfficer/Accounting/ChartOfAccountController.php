@@ -77,14 +77,19 @@ class ChartOfAccountController extends BaseController
                     $endDate = Carbon::parse($request->end_date);
                     return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
                 });
+                
+                if ($export) {
+                    $records = $records->get();
+                }else{
+                    $records = $records->paginate(10);
+                }
 
-                $records = isset($export) ? $records->get() : $records->paginate(10);
                 if ($records->isEmpty()) {
                     return JsonResponser::send(true, 'Record(s) not found', null, 200);
                 }
     
-                // Calculate the balances for both years
-                $records = $records->map(function ($account) use ($previousYear, $currentYear) {
+                // Calculate the balances for both years using transform
+                $records->transform(function ($account) use ($previousYear, $currentYear) {
                     $previousYearBalance = $this->calculateYearlyBalance($account->id, $previousYear);
                     $currentYearBalance = $this->calculateYearlyBalance($account->id, $currentYear);
                 
@@ -94,6 +99,7 @@ class ChartOfAccountController extends BaseController
                     return $account;
                 });
                 
+            
                 if($export){
                     return Excel::download(new ChartOfAccountExport($records), 'chartofaccountreportdata.xlsx');
                 }
