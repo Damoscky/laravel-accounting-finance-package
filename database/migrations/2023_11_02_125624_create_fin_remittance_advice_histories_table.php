@@ -17,7 +17,6 @@ return new class extends Migration
             $table->unsignedBigInteger('remittance_advice_id');
             $table->unsignedBigInteger('company_id')->nullable();
             $table->unsignedBigInteger('staff_id');
-            $table->unsignedBigInteger('store_id')->nullable();
             $table->unsignedBigInteger('purchase_invoice_id')->nullable();
             $table->unsignedBigInteger('bank_id')->nullable();
             $table->string('receiptID')->nullable();
@@ -42,9 +41,8 @@ return new class extends Migration
             $table->foreign('remittance_advice_id')->references('id')->on('fin_remittance_advice')->onDelete('cascade');
             $table->foreign('purchase_invoice_id')->references('id')->on('procurement_details_vendors')->onDelete('cascade');
             $table->foreign('vendor_id')->references('id')->on('vendors')->onDelete('cascade');
-            $table->foreign('store_id')->references('id')->on('stores')->onDelete('cascade');
             $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('bank_id')->references('id')->on('finance_chart_of_accounts')->onDelete('cascade');
+            $table->foreign('bank_id')->references('id')->on('fin_chart_of_accounts')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->timestamps();
         });
