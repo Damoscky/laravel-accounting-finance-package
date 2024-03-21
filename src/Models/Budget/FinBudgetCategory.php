@@ -14,7 +14,7 @@ class FinBudgetCategory extends Model
 
     public function budgets()
     {
-        return $this->hasMany(FinBudget::class);
+        return $this->hasMany(FinBudget::class, 'budget_category_id');
     }
 
     public function financeAccountEntries()

@@ -53,7 +53,9 @@ class PurchaseInvoiceController extends BaseController
                     return $query->where('created_at', '>=', $carbonDateFilter);
                 })
                 ->when($alphabetically, function ($query) {
-                    return $query->orderBy('business_name', 'ASC');
+                    return $query->whereHas('vendor', function($query){
+                        return $query->orderBy('business_name', 'ASC');
+                    });
                 })
                 ->when($dateOldToNew, function ($query) {
                     return $query->orderBy('id', 'asc');
