@@ -198,7 +198,7 @@ Route::group(["prefix" => "v1/finance"], function () {
             });
 
             Route::group(['prefix' => 'payment/advice'], function () {
-                Route::post('/create', [FinanceOfficerPaymentAdviceController::class, 'create']);
+                Route::post('/create', [FinanceOfficerPaymentAdviceController::class, 'store']);
             });
         });
 

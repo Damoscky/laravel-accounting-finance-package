@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('fin_payment_advice', function (Blueprint $table) {
+        Schema::create('fin_payment_advices', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('vendor_id');
             $table->unsignedBigInteger('staff_id')->nullable();
@@ -50,6 +50,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fin_payment_advice');
+        Schema::dropIfExists('fin_payment_advices');
     }
 };
