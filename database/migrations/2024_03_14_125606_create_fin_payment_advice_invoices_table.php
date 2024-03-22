@@ -19,7 +19,7 @@ class CreateFinPaymentAdviceInvoicesTable extends Migration
             $table->double('invoice_amount', 15, 2)->default(0.00);
             $table->double('amount_due', 15, 2)->default(0.00);
             $table->double('amount_to_be_paid', 15, 2)->default(0.00);
-            $table->foreign('payment_advice_id')->references('id')->on('fin_payment_advice')->onDelete('cascade');
+            $table->foreign('payment_advice_id')->references('id')->on('fin_payment_advices')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade'); 
             $table->timestamps();
         });
