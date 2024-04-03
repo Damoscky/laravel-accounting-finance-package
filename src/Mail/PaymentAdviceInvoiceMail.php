@@ -37,6 +37,7 @@ class PaymentAdviceInvoiceMail extends Mailable
                         'data' => $this->data,
                         'proofOfPaymentKeyUrl' => $this->proofOfPaymentKeyUrl
                     ])
-                    ->subject('Your Remittance Invoice');
+                    ->subject('Your Remittance Invoice')
+                    ->attach($this->proofOfPaymentKeyUrl);
     }
 }

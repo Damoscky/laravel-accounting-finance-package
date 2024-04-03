@@ -33,6 +33,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\VendorContr
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseOrderController as FinanceOfficerPurchaseOrderController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInvoiceController as FinanceOfficerPurchaseInvoiceController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PaymentAdviceController as FinanceOfficerPaymentAdviceController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchasePaymentInvoiceController as FinanceOfficerPurchasePaymentInvoiceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -184,6 +185,7 @@ Route::group(["prefix" => "v1/finance"], function () {
         Route::group(['prefix' => 'purchases'], function () {
             Route::group(['prefix' => 'vendors'], function () {
                 Route::post('/index', [FinanceOfficerVendorController::class, 'index']);
+                Route::get('/not-paginated', [FinanceOfficerVendorController::class, 'allVendorsNotPaginated']);
                 Route::get('/view/{id}', [FinanceOfficerVendorController::class, 'show']);
             });
 
@@ -199,6 +201,10 @@ Route::group(["prefix" => "v1/finance"], function () {
 
             Route::group(['prefix' => 'payment/advice'], function () {
                 Route::post('/create', [FinanceOfficerPaymentAdviceController::class, 'store']);
+            });
+
+            Route::group(['prefix' => 'payment'], function () {
+                Route::post('/create', [FinanceOfficerPurchasePaymentInvoiceController::class, 'store']);
             });
         });
 
