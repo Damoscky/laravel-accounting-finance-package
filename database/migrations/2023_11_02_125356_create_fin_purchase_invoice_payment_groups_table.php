@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('fin_purchase_invoice_payment_groups', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('staff_id');
+            $table->unsignedBigInteger('company_id');
+            $table->unsignedBigInteger('vendor_id');
             $table->timestamp('date')->nullable();
             $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
+            $table->foreign('vendor_id')->references('id')->on('vendors')->onDelete('cascade');
             $table->timestamps();
             $table->softDeletes();
         });

@@ -9,6 +9,7 @@ use SbscPackage\Finance\Models\Banking\FinBank;
 use SbscPackage\Finance\Models\Configuration\FinCompany;
 use SbscPackage\Finance\Models\Configuration\FinSection;
 use App\Models\User;
+use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
 
 class FinPurchaseInvoicePaymentGroup extends Model
 {
@@ -23,6 +24,11 @@ class FinPurchaseInvoicePaymentGroup extends Model
     public function staff()
     {
         return $this->belongsTo(User::class, 'staff_id');
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 
 }
