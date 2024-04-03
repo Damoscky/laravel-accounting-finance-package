@@ -205,6 +205,8 @@ Route::group(["prefix" => "v1/finance"], function () {
 
             Route::group(['prefix' => 'payment'], function () {
                 Route::post('/create', [FinanceOfficerPurchasePaymentInvoiceController::class, 'store']);
+                Route::post('/index', [FinanceOfficerPurchasePaymentInvoiceController::class, 'index']);
+                Route::get('/all-invoices', [FinanceOfficerPurchasePaymentInvoiceController::class, 'allPaymentInvoiceNotPaginated']);
             });
         });
 

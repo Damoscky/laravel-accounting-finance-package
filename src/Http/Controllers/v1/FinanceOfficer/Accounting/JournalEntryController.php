@@ -233,8 +233,6 @@ class JournalEntryController extends BaseController
                 'is_published' => $request->is_published,
                 'issued_by' => $userId,
             ]);
-
-        
            
             $dataToLog = [
                 'causer_id' => $userId,
