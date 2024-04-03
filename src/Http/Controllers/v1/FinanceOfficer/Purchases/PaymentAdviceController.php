@@ -17,9 +17,11 @@ use SbscPackage\Finance\Models\Purchase\FinPaymentAdvice;
 use SbscPackage\Finance\Models\Purchase\FinRemittanceAdvice;
 use SbscPackage\Procurement\Interfaces\RequestStatusInterface;
 use SbscPackage\Finance\Helpers\FileUploadHelper;
+use SbscPackage\Finance\Interfaces\FinPaymentAdviceInterface;
 use SbscPackage\Finance\Jobs\SendPaymentAdviceInvoiceEmailJob;
 use SbscPackage\Finance\Models\Purchase\FinPaymentAdviceInvoice;
 use SbscPackage\Finance\Responser\JsonResponser;
+use SbscPackage\Procurement\Models\ProcurementVendor\VendorPayment;
 
 class PaymentAdviceController extends BaseController
 {
@@ -28,7 +30,7 @@ class PaymentAdviceController extends BaseController
     public function allRemittancesPaginated()
     {
         try {
-            $record = FinRemittanceAdvice::paginate(10);
+            $record = FinPaymentAdvice::paginate(10);
 
             if(is_null($record)){
                 return JsonResponser::send(false, "Record not found", null, 200);
@@ -45,7 +47,7 @@ class PaymentAdviceController extends BaseController
     public function allRemittancesNotPaginated()
     {
         try {
-            $record = FinRemittanceAdvice::get();
+            $record = FinPaymentAdvice::get();
 
             if(is_null($record)){
                 return JsonResponser::send(false, "Record not found", null, 200);
@@ -90,10 +92,10 @@ class PaymentAdviceController extends BaseController
         $userId = $userInstance->id;
 
         try {
-            $remittance = FinRemittanceAdvice::with(['vendor', 'staff', 'purchaseinvoice', 'remittanceHistory'])
+            $remittance = FinPaymentAdvice::with(['vendor', 'staff', 'paymentAdviceInvoice'])
                 ->whereHas('vendor', function($query) use ($searchParam) {
-                    return $query->where('registered_company_name', 'LIKE', '%' . $searchParam . '%');
-                })->orWhere('remittanceAdviceID', $searchParam)
+                    return $query->where('business_name', 'LIKE', '%' . $searchParam . '%');
+                })->orWhere('remittance_adviceId', $searchParam)
                 ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
                     return $query->where('created_at', '>=', $carbonDateFilter);
                 })
@@ -139,7 +141,6 @@ class PaymentAdviceController extends BaseController
     {
         try {
             DB::beginTransaction();
-            return $request;
 
             $userInstance = UserMgtHelper::userInstance();
             $userId = $userInstance->id;
@@ -186,16 +187,20 @@ class PaymentAdviceController extends BaseController
             } else {
                 $signatureKeyUrl = null;
             }
-
-            $total_billable = $invoices->sum("order_amount");
-            $total_due = $invoices->sum("amount_due");
-            $total_paid = $invoices->sum("amount_paid");
+            
+            if(isset($request->emails)){
+                foreach ($request->emails as $email) {
+                    $emailString = implode('|', $request->emails);
+                }
+            }else{
+                $emailString = "";
+            }
 
             $paymentAdvice = FinPaymentAdvice::create([
                 'vendor_id' => $request->vendor_id,
                 'remittance_adviceId' => $remittanceID,
                 'company_id' => $userCompanyId,
-                'emails' => $request->emails,
+                'emails' => $emailString,
                 'purchase_invoice_type' => $request->purchase_invoice_type,
                 'value' => $request->value,
                 'issued_date' => $request->issued_date,
@@ -208,15 +213,24 @@ class PaymentAdviceController extends BaseController
                 'staff_id' => $userId,
             ]);
 
-            foreach ($purchaseInvoices as $key => $invoice) {
-                $paymentAdviceInvoice = FinPaymentAdviceInvoice::create([
-                    'payment_advice_id' => $paymentAdvice->id,
-                    'company_id' => $userCompanyId,
-                    'invoice_amount' => $invoice['invoice_amount'],
-                    'amount_due' => $invoice['amount_due'],
-                    'amount_to_be_paid' => $invoice['amount_to_be_paid'],
-                    'purchase_invoice_id' => $invoice['id'],
-                ]);
+            if($request->purchase_invoice_type !== FinPaymentAdviceInterface::ADVANCE_PAYMENT){
+                foreach ($purchaseInvoices as $key => $invoice) {
+                    //update Payment
+                    $vendorPayment = VendorPayment::where('vendor_id', $request->vendor_id)->where('request_id', $request->request_id)->first();
+                    if(!is_null($vendorPayment)){
+                        $vendorPayment->update([
+                            'total_amount_paid' => $vendorPayment->total_amount_paid + $invoice['amount_to_be_paid']
+                        ]);
+                    }
+                    $paymentAdviceInvoice = FinPaymentAdviceInvoice::create([
+                        'payment_advice_id' => $paymentAdvice->id,
+                        'company_id' => $userCompanyId,
+                        'invoice_amount' => $invoice['invoice_amount'],
+                        'amount_due' => $invoice['amount_due'],
+                        'amount_to_be_paid' => $invoice['amount_to_be_paid'],
+                        'purchase_invoice_id' => $invoice['id'],
+                    ]);
+                }
             }
 
             $emails = $request->emails;
@@ -233,6 +247,7 @@ class PaymentAdviceController extends BaseController
                 'causer_id' => $userInstance->id,
                 'action_id' => $paymentAdvice->id,
                 'action_type' => "Models\Finance\FinPaymentAdvice",
+                'action' => 'Create',
                 'log_name' => "Payment Advice Advice created Successfully",
                 'description' => "Payment Advice created successfully by {$userInstance->lastname} {$userInstance->firstname}",
             ];

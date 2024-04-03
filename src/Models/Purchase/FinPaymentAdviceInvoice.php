@@ -10,8 +10,9 @@ class FinPaymentAdviceInvoice extends Model
     use HasFactory;
 
     protected $guarded = ['id'];
+    protected $table = 'fin_payment_advice_invoices';
 
-    public function paymentInvoice(){
+    public function paymentAdvice(){
         return $this->belongsTo(FinPaymentAdvice::class, 'payment_advice_id');
     }
 

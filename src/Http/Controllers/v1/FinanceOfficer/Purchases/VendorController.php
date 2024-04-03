@@ -42,21 +42,30 @@ class VendorController extends BaseController
 
        try {
             if (class_exists(Vendor::class)) {
-                $records = Vendor::when($searchParam, function ($query) use ($searchParam) {
-                        return $query->where('business_name', 'LIKE', '%' . $searchParam . '%');
-                    })
-                    ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                        return $query->where('created_at', '>=', $carbonDateFilter);
-                    })
-                    ->when($alphabetically, function ($query) {
-                        return $query->orderBy('business_name', 'ASC');
-                    })
-                    ->when($dateOldToNew, function ($query) {
-                        return $query->orderBy('id', 'asc');
-                    })
-                    ->when($dateNewToOld, function ($query) {
-                        return $query->orderBy('id', 'desc');
-                    });
+                $records = Vendor::whereHas('procurementVendorPayment', function ($query) {
+                    $query->where('request_type', '1');
+                })->with('procurementDetailsVendor')
+                ->when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where('business_name', 'LIKE', '%' . $searchParam . '%');
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })
+                ->when($alphabetically, function ($query) {
+                    return $query->orderBy('business_name', 'ASC');
+                })
+                ->when($dateOldToNew, function ($query) {
+                    return $query->orderBy('id', 'asc');
+                })
+                ->when($dateNewToOld, function ($query) {
+                    return $query->orderBy('id', 'desc');
+                })
+                ->withSum('procurementVendorPayment as openBills', DB::raw('amount - total_amount_paid'))
+                // ->withSum('procurementVendorPayment as overdueBills', function ($query) {
+                //     $query->select(DB::raw('sum(amount - total_amount_paid)'))
+                //           ->whereRaw('due_date < CURDATE()');
+                // })
+                ->withSum('procurementVendorPayment as billsPaid', 'total_amount_paid');
 
                 if($export){
                     $records = $records->get();
@@ -75,11 +84,36 @@ class VendorController extends BaseController
        }
     }
 
+    public function allVendorsNotPaginated()
+    {
+       try {
+            if (class_exists(Vendor::class)) {
+
+                $records = Vendor::with('procurementDetailsVendor')->get();
+                return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+
+            }else{
+                return JsonResponser::send(true, "Please install Procurement management module.", null, 200);
+            }
+       } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
+       }
+    }
+
     public function show($id)
     {
         try {
             if (class_exists(Vendor::class)) {
-                $record = Vendor::with('company', 'contact', 'paymentInformation', 'document')->where('id', $id)->first();
+                $record = Vendor::whereHas('procurementVendorPayment', function ($query) {
+                    $query->where('request_type', '1');
+                })
+                ->with('company', 'contact', 'document', 'procurementVendorPayment.detailsVendor')
+                ->withSum('financePaymentAdvice as paymentAdvice', DB::raw('value'))
+                ->withCount('financePaymentAdvice as paymentAdviceIssued')
+                ->where('id', $id)
+                ->first();
+    
                 if(is_null($record)){
                     return JsonResponser::send(true, 'Record not found.', [], 400);
                 }
