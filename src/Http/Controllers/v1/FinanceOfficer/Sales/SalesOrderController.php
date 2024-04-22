@@ -77,7 +77,6 @@ class SalesOrderController extends BaseController
                 'salesOrderIssued' => $salesOrderIssued,
             ];
             
-            
             return JsonResponser::send(false, 'Record(s) found successfully.', $data, 200);
         } catch (\Throwable $th) {
             logger($th);
@@ -140,10 +139,6 @@ class SalesOrderController extends BaseController
                 ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
                     return $query->where('created_at', '>=', $carbonDateFilter);
                 });
-
-                if($record->isEmpty()){
-                    return JsonResponser::send(true, "Record(s) not found.", null, 200);
-                }
                 
                 if($export){
                     $record->get();

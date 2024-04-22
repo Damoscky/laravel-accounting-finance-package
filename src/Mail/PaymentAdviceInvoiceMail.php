@@ -32,7 +32,7 @@ class PaymentAdviceInvoiceMail extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.payment_advice_invoice')
+        return $this->view('email.payment_advice_invoice')
                     ->with([
                         'data' => $this->data,
                         'proofOfPaymentKeyUrl' => $this->proofOfPaymentKeyUrl

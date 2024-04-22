@@ -5,6 +5,7 @@ namespace SbscPackage\Finance\Models\Configuration;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use SbscPackage\Finance\Models\Purchase\FinPurchaseInvoicePayment;
 
 class FinSection extends Model
 {
@@ -20,5 +21,10 @@ class FinSection extends Model
     public function company()
     {
         return $this->belongsTo(FinCompany::class, 'company_id');
+    }
+
+    public function FinPurchaseInvoicePayment()
+    {
+        return $this->hasMany(FinPurchaseInvoicePayment::class, 'profit_section_id');
     }
 }

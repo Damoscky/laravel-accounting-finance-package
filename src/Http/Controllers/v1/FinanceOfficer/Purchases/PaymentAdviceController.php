@@ -156,8 +156,8 @@ class PaymentAdviceController extends BaseController
                 $invoiceIds[] = $invoice['id'];
             }
 
-            if(class_exists(ProcurementDetailsVendor::class)){
-                $invoices = ProcurementDetailsVendor::whereIn("id", $invoiceIds)->get();
+            if(class_exists(VendorPayment::class)){
+                $invoices = VendorPayment::whereIn("id", $invoiceIds)->get();
             }
             
             if($invoices->isEmpty()){

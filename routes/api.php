@@ -34,6 +34,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseOrd
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInvoiceController as FinanceOfficerPurchaseInvoiceController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PaymentAdviceController as FinanceOfficerPaymentAdviceController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchasePaymentInvoiceController as FinanceOfficerPurchasePaymentInvoiceController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Payroll\PayrollController as FinanceOfficerPayrollController;
 
 /*
 |--------------------------------------------------------------------------
@@ -76,8 +77,8 @@ Route::group(["prefix" => "v1/finance"], function () {
 
             Route::group(['prefix' => 'salesorder'], function () {
                 Route::post('/stats', [FinanceOfficerSalesOrderController::class, 'stats']);
-                Route::post('/all_customers', [FinanceOfficerSalesOrderController::class, 'allOrders']);
-                Route::get('/single_customer', [FinanceOfficerSalesOrderController::class, 'singleOrder']);
+                Route::post('/all/orders', [FinanceOfficerSalesOrderController::class, 'allOrders']);
+                Route::get('/single/order', [FinanceOfficerSalesOrderController::class, 'singleOrder']);
             });
         });
 
@@ -200,6 +201,7 @@ Route::group(["prefix" => "v1/finance"], function () {
             });
 
             Route::group(['prefix' => 'payment/advice'], function () {
+                Route::post('/all', [FinanceOfficerPaymentAdviceController::class, 'allRemittances']);
                 Route::post('/create', [FinanceOfficerPaymentAdviceController::class, 'store']);
             });
 
@@ -208,6 +210,13 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/index', [FinanceOfficerPurchasePaymentInvoiceController::class, 'index']);
                 Route::get('/all-invoices', [FinanceOfficerPurchasePaymentInvoiceController::class, 'allPaymentInvoiceNotPaginated']);
             });
+        });
+
+        //Payroll Routes
+        Route::group(['prefix' => 'payroll'], function () {
+
+            Route::post('/index', [FinanceOfficerPayrollController::class, 'index']);
+
         });
 
         //Budget Routes
