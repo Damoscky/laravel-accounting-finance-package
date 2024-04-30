@@ -36,6 +36,9 @@ class FinanceReceiptController extends Controller
     //All Receipts Paginated
     public function index(Request $request)
     {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.receipts')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
         $searchParam = $request->search_param;
         $dateFilter = $request->date_filter;
         $export = $request->export;
@@ -238,6 +241,9 @@ class FinanceReceiptController extends Controller
      */
     public function createReceipt(Request $request)
     {
+        if(!auth()->user()->hasPermission('create.financeofficer.sales.receipts')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
         try {
             DB::beginTransaction();
 

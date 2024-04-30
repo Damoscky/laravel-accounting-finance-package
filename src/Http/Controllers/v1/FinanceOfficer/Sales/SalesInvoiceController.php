@@ -33,7 +33,7 @@ class SalesInvoiceController extends BaseController
     //stats
     public function stats(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoices')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -116,7 +116,7 @@ class SalesInvoiceController extends BaseController
     //all Sales Invoice
     public function allSalesInvoices(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoices')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -254,7 +254,7 @@ class SalesInvoiceController extends BaseController
     //single customer invoices paginated
     public function allInvoicesByCustomerIDPaginated(Request $request, $id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoices')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -375,7 +375,11 @@ class SalesInvoiceController extends BaseController
     }
 
     public function createSalesInvoice(Request $request)
-    {       
+    {      
+        if(!auth()->user()->hasPermission('create.financeofficer.sales.invoices')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         try {
             DB::beginTransaction();
 
