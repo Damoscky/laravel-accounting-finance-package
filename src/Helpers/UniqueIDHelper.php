@@ -6,6 +6,7 @@ use SbscPackage\Finance\Models\Configuration\FinCompany;
 use SbscPackage\Finance\Models\Configuration\FinSalesInvoiceSettings;
 use SbscPackage\Finance\Models\Configuration\FinSection;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
+use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
 
 class UniqueIDHelper
 {
@@ -55,7 +56,25 @@ class UniqueIDHelper
         do {
             $latestId = self::generatePaddedId($latestId, $no_of_digits);
             $newId = $prefix . $latestId;
-            $existingRecord = FinSalesInvoice::where('invoiceID', $newId)->first();
+            $existingRecord = FinSalesInvoice::where('sales_InvoiceId', $newId)->first();
+        } while ($existingRecord);
+
+        return $newId;
+	}
+
+
+    public static function generateConfiguredReceiptId()
+	{
+        $prefix = "INV-";
+        $no_of_digits =  7;
+
+        $latestRecord = FinSalesReceipt::latest()->first();
+        $latestId = $latestRecord ? intval(substr($latestRecord->invoiceID, strlen($prefix))) : 0;
+
+        do {
+            $latestId = self::generatePaddedId($latestId, $no_of_digits);
+            $newId = $prefix . $latestId;
+            $existingRecord = FinSalesReceipt::where('receipt_Id', $newId)->first();
         } while ($existingRecord);
 
         return $newId;

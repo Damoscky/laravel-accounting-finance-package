@@ -62,12 +62,12 @@ class SalesOrderController extends BaseController
 
             if (class_exists(Order::class)) {
                 $salesOrderIssued = Order::
-                when($dateSearchParams, function($query) use($startDate, $endDate) {
-                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                })
-                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                    return $query->where('created_at', '>=', $carbonDateFilter);
-                })->count();         
+                    when($dateSearchParams, function($query) use($startDate, $endDate) {
+                        return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                    })
+                    ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                        return $query->where('created_at', '>=', $carbonDateFilter);
+                    })->count();         
             } else {
                 $salesOrderIssued = "N/A";
             }
@@ -84,7 +84,7 @@ class SalesOrderController extends BaseController
         }
     }
 
-    //all customers
+    //all sales order
     public function allOrders(Request $request)
     {
         if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
@@ -188,6 +188,27 @@ class SalesOrderController extends BaseController
         } catch (\Throwable $th) {
             logger($th);
          return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    //all sales order No Pagination
+    public function allOrdersNotPaginate()
+    {
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
+        try {
+            if (class_exists(Order::class)) {
+                $record =  Order::all();
+        
+                return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+            } else {
+                return JsonResponser::send(true, "Please install order management module.", null, 200);
+            }
+        } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 }

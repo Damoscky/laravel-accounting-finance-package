@@ -14,6 +14,7 @@ use SbscPackage\Procurement\Interfaces\RequestStatusInterface;
 use SbscPackage\Finance\Helpers\FileUploadHelper;
 use SbscPackage\Finance\Responser\JsonResponser;
 use SbscPackage\Hrms\Models\PayrollGroup;
+use SbscPackage\Hrms\Models\PayrollDetails;
 
 class PayrollController extends BaseController
 {
@@ -43,11 +44,63 @@ class PayrollController extends BaseController
                             return $query->orderBy('amount', 'DESC');
                         }
                     })
-                    ->groupBy('month')
-                    ->get();
+                    ->selectRaw('month, SUM(amount) as total_amount')
+                    ->groupBy('month');
 
                 return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
             }
+            return JsonResponser::send(true, 'Please install HR Module.', [], 400);
+        } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    public function employeePayrollDetails(Request $request)
+    {
+        $searchParams = $request->search_param;
+        $sortBy = $request->sort_by;
+
+        try {
+
+            if(class_exists(PayrollGroup::class)){
+
+                $records = PayrollDetails::with('staff')->when($searchParams, function ($query) use ($searchParams) {
+                    return $query->WhereHas('staff', function ($query) use ($searchParams) {
+                            $query->where('firstname', 'LIKE', '%' . $searchParams . '%')
+                                ->orWhere('lastname', 'LIKE', '%' . $searchParams . '%');
+                        });
+                    })->when($sortBy, function ($query) use ($sortBy){
+                        if($sortBy === "alphabetically") {
+                            return $query->orderBy('name', 'ASC');
+                        }elseif ($sortBy === "old_to_new") {
+                            return $query->orderBy('id', 'ASC');
+                        }elseif ($sortBy === "new_to_old") {
+                            return $query->orderBy('id', 'DESC');
+                        }else{
+                            return $query->orderBy('id', 'DESC');
+                        }
+                    })->paginate(10);
+
+                return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+            }
+            return JsonResponser::send(true, 'Please install HR Module.', [], 400);
+
+        } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    public function singleEmployeePayrollDetails($id)
+    {
+    
+        try {
+
+            $record = PayrollDetails::with('staff')->where('id', $id)->first();
+
+            return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+
         } catch (\Throwable $th) {
             logger($th);
             return JsonResponser::send(true, $th->getMessage(), [], 500);
