@@ -483,6 +483,76 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can Create Finance Manager Sales Invoice',
+                'slug'        => 'create.financemanager.sales.invoices',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Sales Invoice',
+                'slug'        => 'edit.financemanager.sales.invoices',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Sales Invoice',
+                'slug'        => 'delete.financemanager.sales.invoices',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Sales Invoice',
+                'slug'        => 'manage.financemanager.sales.invoices',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Sales Invoice',
+                'slug'        => 'view.financemanager.sales.invoices',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Create Finance Manager Sales Receipt',
+                'slug'        => 'create.financemanager.sales.receipts',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Manager Sales Receipt',
+                'slug'        => 'edit.financemanager.sales.receipts',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Manager Sales Receipt',
+                'slug'        => 'delete.financemanager.sales.receipts',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Manager Sales Receipt',
+                'slug'        => 'manage.financemanager.sales.receipts',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Manager Sales Receipt',
+                'slug'        => 'view.financemanager.sales.receipts',
+                'description' => 'Finance Manager',
+                'model'       => 'Permission',
+            ],
+
 
              /***
              * Finance Officer
@@ -944,6 +1014,77 @@ class FinancePermissionSeeder extends Seeder
             [
                 'name'        => 'Can View Finance Officer Sales Customer',
                 'slug'        => 'view.financeofficer.sales.orders',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+
+            [
+                'name'        => 'Can Create Finance Officer Sales Invoice',
+                'slug'        => 'create.financeofficer.sales.invoices',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Sales Invoice',
+                'slug'        => 'edit.financeofficer.sales.invoices',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Sales Invoice',
+                'slug'        => 'delete.financeofficer.sales.invoices',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Sales Invoice',
+                'slug'        => 'manage.financeofficer.sales.invoices',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Sales Invoice',
+                'slug'        => 'view.financeofficer.sales.invoices',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Create Finance Officer Sales Receipt',
+                'slug'        => 'create.financeofficer.sales.receipts',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Edit Finance Officer Sales Receipt',
+                'slug'        => 'edit.financeofficer.sales.receipts',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Delete Finance Officer Sales Receipt',
+                'slug'        => 'delete.financeofficer.sales.receipts',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can Manage Finance Officer Sales Receipt',
+                'slug'        => 'manage.financeofficer.sales.receipts',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
+            [
+                'name'        => 'Can View Finance Officer Sales Receipt',
+                'slug'        => 'view.financeofficer.sales.receipts',
                 'description' => 'Finance Officer',
                 'model'       => 'Permission',
             ],

@@ -80,7 +80,7 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/stats', [FinanceOfficerSalesOrderController::class, 'stats']);
                 Route::post('/all/orders', [FinanceOfficerSalesOrderController::class, 'allOrders']);
                 Route::get('/all/orders/no-pagination', [FinanceOfficerSalesOrderController::class, 'allOrdersNotPaginate']);
-                Route::get('/single/order', [FinanceOfficerSalesOrderController::class, 'singleOrder']);
+                Route::get('/single/order/{id}', [FinanceOfficerSalesOrderController::class, 'singleOrder']);
             });
 
             Route::group(['prefix' => 'salesinvoice'], function () {
