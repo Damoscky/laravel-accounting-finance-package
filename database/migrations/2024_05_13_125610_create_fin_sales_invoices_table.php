@@ -42,13 +42,12 @@ class CreateFinSalesInvoicesTable extends Migration
             $table->boolean('is_recurring')->default(false);
             $table->string('payment_method')->nullable()->comment("Cash, Bank Deposit, Cheque, Card, Transfer");
 
-            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('staff_id')->references('id')->on('users')->onDelete('set null');
             $table->foreign('customer_id')->references('id')->on('institutions')->onDelete('cascade');
             $table->foreign('sales_order_id')->references('id')->on('orders')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');
             $table->foreign('fin_section_id')->references('id')->on('fin_sections')->onDelete('set null');
             $table->foreign('fin_chart_of_account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('set null');
-            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->timestamps();
         });
     }
