@@ -46,7 +46,7 @@ class CreateFinSalesReceiptsTable extends Migration
             $table->foreign('fin_chart_of_account_id')->references('id')->on('fin_chart_of_accounts')->onDelete('set null');
             $table->foreign('customer_id')->references('id')->on('institutions')->onDelete('cascade');
             $table->foreign('company_id')->references('id')->on('fin_companies')->onDelete('cascade');            
-            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('staff_id')->references('id')->on('users')->onDelete('set null');
             $table->timestamps();
         });
     }
