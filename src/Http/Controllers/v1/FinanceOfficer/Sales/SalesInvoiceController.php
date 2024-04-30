@@ -195,16 +195,12 @@ class SalesInvoiceController extends BaseController
                 return $query->where('created_at', '>=', $carbonDateFilter);
             })
             ->orderBy("id", "DESC");
-
-            if($record->isEmpty()){
-                return JsonResponser::send(true, "Record(s) not found.", null, 200);
-            }
             
             if($export){
-                $record->get();
+                $record = $record->get();
                 return Excel::download(new SalesInvoiceReportExport($record), 'salesinvoicereportdata.xlsx');
             }else{
-                $record->paginate(10);
+                $record = $record->paginate(10);
             }
     
             return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
@@ -574,8 +570,7 @@ class SalesInvoiceController extends BaseController
         $rules = [
             'customer_id' => 'required|exists:institutions,id',
             'sales_order_id' => 'required|exists:orders,id',
-            'fin_section_id' => 'required|exists:fin_sections,id',
-            'fin_sections' => 'required',
+            'section_id' => 'required|exists:fin_sections,id',
             'comment' => 'nullable',
             'base_currency' => 'required',
             'transaction_currency' => 'required',
