@@ -13,15 +13,17 @@ use SbscPackage\Finance\Exports\Sales\SalesInvoiceReportExport;
 use SbscPackage\Finance\Helpers\FileUploadHelper;
 use SbscPackage\Finance\Helpers\UniqueIDHelper;
 use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Models\Sales\FinReceipt;
+use Illuminate\Support\Facades\Validator;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
-use SbscPackage\Ordermanagement\Models\OrderManagement\Order;
+use SbscPackage\Ordermanagement\Models\OrderManagement\Order as SalesOrder;
 use SbscPackage\Crm\Models\Institution;
 use SbscPackage\Finance\Helpers\ProcessAuditLog;
 use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoiceAccountEntry;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoiceHistory;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoiceProduct;
+use Illuminate\Support\Facades\Mail;
+use SbscPackage\Finance\Mail\FinSalesInvoiceEmail;
 
 // use SbscPackage\Inventory\Exports\ReportExport;
 
@@ -111,8 +113,8 @@ class SalesInvoiceController extends BaseController
         }
     }
 
-    //all customers
-    public function allInvoices(Request $request)
+    //all Sales Invoice
+    public function allSalesInvoices(Request $request)
     {
         if(!auth()->user()->hasPermission('view.financeofficer.sales')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
@@ -144,38 +146,34 @@ class SalesInvoiceController extends BaseController
 
             $record =  FinSalesInvoice::with(['customer'])
             ->when($searchParam, function ($query) use ($searchParam) {
-                return $query->where('invoiceID', 'LIKE', '%' . $searchParam . '%');
+                return $query->where('sales_InvoiceId', 'LIKE', '%' . $searchParam . '%');
             })
             ->when($sortBy, function ($query) use ($sortBy){
                 if($sortBy === "alphabetically") {
-                    return $query->orderBy('invoiceID', 'ASC');
+                    return $query->orderBy('sales_InvoiceId', 'ASC');
                 }elseif ($sortBy === "old_to_new") {
                     return $query->orderBy('id', 'ASC');
                 }elseif ($sortBy === "new_to_old") {
                     return $query->orderBy('id', 'DESC');
                 }elseif ($sortBy === "amount_due_ascending") {
-                    return $query->orderBy('amount_due', 'ASC');
+                    return $query->orderBy('sub_total', 'ASC');
                 }elseif ($sortBy === "amount_due_descending") {
-                    return $query->orderBy('amount_due', 'DESC');
+                    return $query->orderBy('sub_total', 'DESC');
                 }elseif ($sortBy === "due_date_ascending") {
                     return $query->orderBy('due_date', 'ASC');
                 }elseif ($sortBy === "due_date_descending") {
                     return $query->orderBy('due_date', 'DESC');
-                }elseif ($sortBy === "invoice_amount_ascending") {
-                    return $query->orderBy('amount_billable', 'ASC');
-                }elseif ($sortBy === "invoice_amount_descending") {
-                    return $query->orderBy('amount_billable', 'DESC');
                 }else{
                     return $query->orderBy('id', 'DESC');
                 }
             })
             ->when($filterBy, function ($query) use ($filterBy){
                 if($filterBy === "draft") {
-                    return $query->where('share_status', 'Draft');
+                    return $query->where('status', 'Draft');
                 }elseif ($filterBy === "sent") {
-                    return $query->where('share_status', 'Sent');
+                    return $query->where('status', 'Sent');
                 }elseif ($filterBy === "pending") {
-                    return $query->where('share_status', 'Approval Pending');
+                    return $query->where('status', 'Approval Pending');
                 }elseif ($filterBy === "partially_paid") {
                     return $query->where('payment_status', 'Partial Payment');
                 }elseif ($filterBy === "unpaid") {
@@ -216,8 +214,8 @@ class SalesInvoiceController extends BaseController
         }
     }
 
-    //all invoices not paginated
-    public function allCustomerInvoicesNotPaginated(Request $request)
+    //all sales invoices not paginated
+    public function allSalesInvoicesNotPaginated(Request $request)
     {
         try {
             $record =  FinSalesInvoice::get();
@@ -225,8 +223,27 @@ class SalesInvoiceController extends BaseController
             if($record->isEmpty()){
                 return JsonResponser::send(true, "Record(s) not found.", null, 200);
             }
-    
+            
             return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
+    //all invoices not paginated
+    public function allCustomerNotPaginated(Request $request)
+    {
+        try {
+
+            if (class_exists(Institution::class)) {
+                $record =  Institution::get();
+
+                return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+            }
+
+            return JsonResponser::send(true, 'Please Install CRM module.', [], 400);
+            
         } catch (\Throwable $th) {
             logger($th);
          return JsonResponser::send(true, $th->getMessage(), [], 500);
@@ -357,182 +374,107 @@ class SalesInvoiceController extends BaseController
         }
     }
 
-    public function createInvoice(Request $request)
+    public function createSalesInvoice(Request $request)
     {       
         try {
             DB::beginTransaction();
+
+            $validate = $this->validateSalesInvoiceRequest($request);
+
+            if ($validate->fails()) {
+                return JsonResponser::send(true, $validate->errors()->first(), $validate->errors()->all(), 400);
+            }
+
             if (class_exists(Institution::class)) {
                 $customerID =  Institution::find($request->customer_id);
                 if(!$customerID){
-                    return JsonResponser::send(true, "Record(s) not found.", null, 200);
+                    return JsonResponser::send(true, "Institution User Record(s) not found.", null, 200);
+                }
+            }
+
+            if (class_exists(SalesOrder::class)) {
+                $salesOrderId =  SalesOrder::find($request->sales_order_id);
+                if(is_null($salesOrderId)){
+                    return JsonResponser::send(true, "Sales Order Record(s) not found.", null, 200);
                 }
             }
 
             $staff = UserMgtHelper::userInstance();
+            $companyId = UserMgtHelper::userCompanyInstance();
 
-            $salesAccountID = $request->sales_account_id;
-
-            if ($request->signature != null) {
+            if ($request->signature !== null) {
                 $signatureUrl = FileUploadHelper::singleStringFileUpload($request->signature, "Signature");
             }else{
                 $signatureUrl = null;
             }
 
-            if ($request->file != null) {
-                $fileUrl = FileUploadHelper::singleStringFileUpload($request->file, "Invoice");
+            if ($request->file !== null) {
+                $fileUrl = FileUploadHelper::singleStringFileUpload($request->file, "SalesInvoice");
             }else{
                 $fileUrl = null;
             }
 
-            
-            $invoiceID = UniqueIDHelper::generateConfiguredInvoiceID();               //$this->generateInvoiceID();
-            $invoice = FinSalesInvoice::create([
-                'customer_id' => $request->customer_id,
-                'invoiceID' => $invoiceID,
-                'issued_date' => $request->issued_date,
-                "due_date" => $request->due_date,
-                'description' => $request->description,
-                'account_id' => $request->sales_account_id,
-                'email' => $request->email,
-                'naira_equivalent' => $request->naira_equivalent,
-                'currency_amount' =>  $this->productsRetailPriceTotal($request->products),      //$request->currency_amount,
-                'transaction_value' => $this->productsRetailPriceTotal($request->products), //$request->transaction_value,
-                'shipping_charge' => $request->shipping_charge,
-                'share_status' => $request->share_status, //Draft, Sent, Approval Pending
-                'file' => $fileUrl,
-                'signature' => $signatureUrl,
-                'billing_address' => $request->billing_address,
-                'shipping_address' => $request->shipping_address,
-                'profit_center_id' => $request->profit_center_id,
-                'link' => 'inv_'.now().'.pdf',
-                'staff_id' => $staff->id,
-            ]);
-            
-            $subTotal = 0;
-            foreach ($request->products as $product) {
-                $inventoryInfo = InventoryProduct::where("id", $product['product_id'])->first();
-
-                if(!$inventoryInfo) {
-                    return JsonResponser::send(true, "Product(s) not found.", null, 200);
-                }
-
-                $inventoryPrice = $inventoryInfo->retail_price;
-                $inventoryCostPerProduct = $inventoryInfo->cost_unit;
-
-                if($product['quantity'] > $inventoryInfo->available_quantity){
-                    return JsonResponser::send(true, "Quantity of item greater than available quantity with name - " .$inventoryInfo->product_name ." and Inventory ID - " .$inventoryInfo->id, null, 200);
-                }
-
-                //Discounted Amount and Vat already inclusive in Product Price
-                $discountAmount = 0.00;
-                $vat =  0.00;
-
-        
-				$invoiceProduct = FinSalesInvoiceProduct::firstOrCreate([
-					'inventory_id' => $product['product_id'],
-					'invoice_id' => $invoice->id,
-                    'unit_price' => $inventoryPrice, //unit not as in cost of a product 
-                    'discount_amount' => $discountAmount,
-                    'quantity' => $product['quantity'],
-                    'vat' => $vat,
-                    'sum_total' => (($inventoryPrice * $product['quantity']) - $discountAmount) + (($inventoryPrice * $product['quantity']) * $vat / 100),
-                    'staff_id' => $staff->id,
-				]);
-
-                // $data = [
-                //     'product_id' => $product['product_id'],
-                //     'quantity' => $product['quantity'],
-                //     'in_stock' => $inventoryInfo->available_quantity > $product['quantity'],
-                //     'quantity_purchased' => intval($inventoryInfo->quantity_purchased + $product['quantity']),
-                //     "available_quantity" => $inventoryInfo->available_quantity - $product['quantity']
-                // ];
-
-                // UpdateInventoryInFinanceInvoiceJob::dispatch($data);
-                    
-                //update subTotal
-                
-                
-                $subTotal += (($inventoryPrice * $product['quantity']) - $discountAmount) + (($inventoryPrice * $product['quantity']) * $vat / 100);
-			}
-
-
-            $amount_billable = $subTotal + $request->shipping_charge;
-          
-            $invoice->update([
-                'amount_billable' => $amount_billable,
-                'amount_due' => $amount_billable,
-            ]);
-
-            $invoiceHistory = FinSalesInvoiceHistory::create([
-                'customer_id' => $request->customer_id,
-                'invoice_id' => $invoice->id,
-                'invoiceID' => $invoiceID,
-                'issued_date' => $request->issued_date,
-                "due_date" => $request->due_date,
-                'description' => $request->description,
-                'email' => $request->email,
-                'naira_equivalent' => $request->naira_equivalent,
-                'current_amount' => $this->productsRetailPriceTotal($request->products), //$request->current_amount,
-                'transaction_value' => $this->productsRetailPriceTotal($request->products), //$request->transaction_value,
-                'shipping_charge' => $request->shipping_charge,
-                'share_status' => $request->share_status, //Draft, Sent, Approval Pending
-                'file' => $fileUrl,
-                'signature' => $signatureUrl,
-                'billing_address' => $request->billing_address,
-                'shipping_address' => $request->shipping_address,
-                'profit_center_id' => $request->profit_center_id,
-                'staff_id' => $staff->id,
-            ]);
-
-            $customer = User::findOrFail($request->customer_id);
-            $customerName = $customer->firstname .' ' .$customer->lastname;
-
-
-            /***
-             * Account Entries
-             */
-             
-            if ($request->share_status === "Sent") {
-                // $createSalesEntries = SalesInvoiceCreateHelper::createSalesInvoiceAccountEntries($request->transaction_value, $this->productsCostOfGoodsTotal($request->products), $request->profit_center_id, $invoice->id);
-                $createSalesEntries = SalesInvoiceCreateTwoHelper::createSalesInvoiceAccountEntries($this->productsRetailPriceTotal($request->products), $this->productsCostOfGoodsTotal($request->products), $request->profit_center_id, $invoice->id, $salesAccountID, $request->shipping_charge);
-                if ($createSalesEntries !== null) {
-                    return JsonResponser::send(true, $createSalesEntries, null, 200);
-                }
-
-                $salesReport = $this->salesReportAllEntries($request->products, $invoiceID, $customerName, $request->profit_center_id);
+            if ($request->other_documents !== null) {
+                $documentUrl = FileUploadHelper::singleStringFileUpload($request->other_documents, "SalesInvoice");
+            }else{
+                $documentUrl = null;
             }
 
-            // $staffInfo = Employee::findOrFail($userId);
-            // $emails = collect($request->email)->pluck('address')->toArray();
+            if(isset($request->emails)){
+                foreach ($request->emails as $email) {
+                    $emailString = implode('|', $request->emails);
+                }
+            }else{
+                $emailString = "";
+            }
 
-            // $maildata = [
-            //     'signature' => $staffInfo->signature,
-            //     'customer_id' => $request->customer_id,
-            //     'invoiceID' => $invoiceID,
-            //     'issued_date' => $request->issued_date,
-            //     "due_date" => $request->due_date,
-            //     'description' => $request->description,
-            //     'sub_total' => $request->sub_total,
-            //     'shipping_charge' => (!isset($request->shipping_charge)) ? 0 : $request->shipping_charge,
-            //     'amount_billable' => $amount_billable,
-            // ];
+            
+            $sales_InvoiceId = UniqueIDHelper::generateConfiguredInvoiceID();
+            $invoice = FinSalesInvoice::create([
+                'customer_id' => $request->customer_id,
+                'company_id' => $companyId,
+                'sales_order_id' => $request->sales_order_id,
+                'fin_chart_of_account_id' => $request->account_id,
+                'fin_section_id' => $request->section_id,
+                'sales_InvoiceId' => $sales_InvoiceId,
+                'issued_date' => $request->issued_date,
+                'due_date' => $request->due_date,
+                'recurring_start_date' => $request->recurring_start_date,
+                'recurring_end_date' => $request->recurring_end_date,
+                'repeat_option' => $request->repeat_option,
+                'is_recurring' => $request->is_recurring,
+                'comment' => $request->comment,
+                'email' => $emailString,
+                'base_currency' => $request->base_currency,
+                'transaction_currency' => $request->transaction_currency,
+                'shipping_charge' => $request->shipping_charge,
+                'sub_total' => $request->sub_total,
+                'amount_due' => $request->total_amount,
+                'total_amount' => $request->total_amount,
+                'status' => $request->status, //Draft, Sent, Approval Pending, Paid
+                'file' => $fileUrl,
+                'signature' => $signatureUrl,
+                'other_documents' => $documentUrl,
+                'staff_id' => $staff->id,
+            ]);
 
-            // // Send email to multiple recipients
-            // Mail::to($emails)->send(new InvoiceEmail($maildata));
-            // // var_dump( Mail:: failures());
-
+            //send email
+            // foreach ($request->emails as $email) {
+            //     Mail::to($email)->send(new FinSalesInvoiceEmail($invoice));
+            // }
+            
             $currentUserInstance = auth()->user();
             $dataToLog = [
                 'causer_id' => $currentUserInstance->id,
                 'action_id' => $invoice->id,
-                'action_type' => "Models\FinInvoice",
-                'log_name' => "Invoice created successfully",
-                'description' => "Invoice created successfully by {$currentUserInstance->lastname} {$currentUserInstance->firstname}",
+                'action_type' => "Models\FinSalesInvoice",
+                'log_name' => "Financial Sales Invoice created successfully",
+                'description' => "Financial Sales Invoice created successfully by {$currentUserInstance->lastname} {$currentUserInstance->firstname}",
             ];
 
             ProcessAuditLog::storeAuditLog($dataToLog);
             DB::commit();
-            return JsonResponser::send(false, 'Invoice created successfully', $invoice, 201);
+            return JsonResponser::send(false, 'Financial Sales Invoice created successfully', $invoice, 201);
         } catch (\Throwable $th) {
             DB::rollBack();
             logger($th);
@@ -540,7 +482,7 @@ class SalesInvoiceController extends BaseController
         }
     }
 
-    public function update(Request $request, $id)
+    public function updateSalesInvoice(Request $request, $id)
     {
         $record = FinSalesInvoice::find($id);
 
@@ -556,220 +498,93 @@ class SalesInvoiceController extends BaseController
             $salesAccountID = $request->sales_account_id;
 
 
-            if ($request->signature != null) {
-                $signatureUrl = FileUploadHelper::singleStringFileUpload($request->signature, "Signatures");
+            if ($request->signature !== null) {
+                $signatureUrl = FileUploadHelper::singleStringFileUpload($request->signature, "Signature");
             }else{
                 $signatureUrl = $record->signature;
             }
 
-            if ($request->file != null) {
-                $fileUrl = FileUploadHelper::singleStringFileUpload($request->file, "Invoice");
+            if ($request->file !== null) {
+                $fileUrl = FileUploadHelper::singleStringFileUpload($request->file, "SalesInvoice");
             }else{
                 $fileUrl = $record->file;
             }
 
-            //check if Invoice already has a payment received. If true, return you cannot update this invoice
-            $checkRelationship = FinSalesInvoice::has('invoicePayment')->where("id", $id)->first();
-            if($checkRelationship || $record->share_status == "Sent"){
-                return JsonResponser::send(true, 'You cannot edit this Invoice. Payment has been recorded or it has been sent to the customer involved', null, 200);
+            if ($request->other_documents !== null) {
+                $documentUrl = FileUploadHelper::singleStringFileUpload($request->other_documents, "SalesInvoice");
+            }else{
+                $documentUrl = $record->other_documents;
             }
 
-            $checkForJERecord = FinSalesInvoiceAccountEntry::where("invoice_id", $id)->first();
-            if(!is_null($checkForJERecord)){
-                $journalEntry = FinJournalEntry::find($checkForJERecord->journal_entry_id);
-
-                //delete account entries
-                optional($journalEntry->accountEntries())->delete();
-                
-                //delete profit center transaction
-                optional($journalEntry->profitCenterTransaction())->delete();
-                
-                //Delete sales invoice account entry
-                optional($journalEntry->salesInvoiceEntries())->delete();
-
-                 //delete journal entry
-                 optional($journalEntry)->delete();
+            if(isset($request->emails)){
+                foreach ($request->emails as $email) {
+                    $emailString = implode('|', $request->emails);
+                }
+            }else{
+                $emailString = $record->emails;
             }
-                optional($record->invoiceProducts())->delete();
-            
 
-
+            $sales_InvoiceId = UniqueIDHelper::generateConfiguredInvoiceID();
             $record->update([
-                'customer_id' => $record->customer_id,
-                'invoiceID' => $record->invoiceID,
-                'issued_date' => $request->issued_date ?? $record->issued_date,
-                "due_date" => $request->due_date ?? $record->due_date,
-                'description' => $request->description ?? $record->description,
-                'email' => $request->email,
+                'customer_id' => $request->customer_id,
+                'sales_order_id' => $request->sales_order_id,
+                'fin_chart_of_account_id' => $request->account_id,
+                'fin_section_id' => $request->section_id,
+                'issued_date' => $request->issued_date,
+                'due_date' => $request->due_date,
+                'comment' => $request->comment,
+                'email' => $emailString,
+                'base_currency' => $request->base_currency,
+                'transaction_currency' => $request->transaction_currency,
                 'shipping_charge' => $request->shipping_charge,
-                'share_status' => $request->share_status, //Draft, Sent, Approval Pending
-                'is_recurring' => isset($request->is_recurring) ? 1 : 0,
-                'reoccurring_option' => isset($request->is_recurring) ? $request->reoccurring_option : $record->reoccurring_option,
-                'reoccurring_figure' => isset($request->is_recurring) ? $request->reoccurring_figure : $record->reoccurring_figure,
-                'reoccurring_start_date' => isset($request->is_recurring) ? $request->reoccurring_start_date : $record->reoccurring_start_date,
-                'reoccurring_due_date' => isset($request->is_recurring) ? $request->reoccurring_due_date : $record->reoccurring_due_date,
+                'sub_total' => $request->sub_total,
+                'total_amount' => $request->total_amount,
+                'status' => $request->status, //Draft, Sent, Approval Pending, Paid
                 'file' => $fileUrl,
                 'signature' => $signatureUrl,
-                'billing_address' => $request->billing_address,
-                'shipping_address' => $request->shipping_address,
-                'staff_id' => $staff->id,
+                'other_documents' => $documentUrl,
             ]);
-
-            //return all products initially taken from inventory back to inventory
-            // $lastInvoiceProducts = InvoiceProduct::where("invoice_id", $record->id)->get();
-            // foreach($lastInvoiceProducts as $product){
-            //     $inventoryInfo = InventoryProduct::where("id", $product['inventory_id'])->first();
-
-            //     if(!$inventoryInfo) {
-            //         return JsonResponser::send(true, "Product(s) not found.", null, 200);
-            //     }
-
-            //     $return_product_data = [
-            //         'product_id' => $product['inventory_id'],
-            //         'quantity' => $product['quantity'],
-            //         'in_stock' => 1,
-            //         'quantity_purchased' => intval($inventoryInfo->quantity_purchased - $product['quantity']),
-            //         "available_quantity" => $inventoryInfo->available_quantity + $product['quantity']
-            //     ];
-
-            //     ReturnInventoryInFinanceInvoiceJob::dispatch($return_product_data);
-            // }
-
-            // //delete all previous occurence of the products for that particular invoice
-            // foreach($lastInvoiceProducts as $product){
-            //     $record->delete();
-            // }
-
-            //upate the new products
-            $subTotal = 0;
-            foreach ($request->products as $product) {
-                $inventoryInfo = InventoryProduct::where("id", $product['product_id'])->first();
-
-                if(!$inventoryInfo) {
-                    return JsonResponser::send(true, "Product(s) not found.", null, 200);
-                }
-
-                $inventoryPrice = $inventoryInfo->retail_price;
-                $inventoryCostPerProduct = $inventoryInfo->cost_unit;
-
-                if($product['quantity'] > $inventoryInfo->available_quantity){
-                    return JsonResponser::send(true, "Quantity of item greater than available quantity with name - " .$inventoryInfo->product_name ." and Inventory ID - " .$inventoryInfo->id, null, 200);
-                }
-
-
-                //Discount Amount and VAT already inclusive
-                $discountAmount = 0.00;
-                $vat = 0.00;
-
-				$invoiceProduct = FinSalesInvoiceProduct::firstOrCreate([
-					'inventory_id' => $product['product_id'],
-					'invoice_id' => $record->id,
-                    'discount_amount' => $discountAmount,
-                    'unit_price' => $inventoryPrice,
-                    'sum_total' => (($inventoryPrice * $product['quantity']) - $discountAmount) + (($inventoryPrice * $product['quantity']) * $vat / 100),
-                    'quantity' => $product['quantity'],
-                    'vat' => $vat,
-                    'staff_id' => $staff->id,
-				]);
-
-                $data = [
-                    'product_id' => $product['product_id'],
-                    'quantity' => $product['quantity'],
-                    'in_stock' => $inventoryInfo->available_quantity > $product['quantity'],
-                    'quantity_purchased' => intval($inventoryInfo->quantity_purchased + $product['quantity']),
-                    "available_quantity" => $inventoryInfo->available_quantity - $product['quantity']
-                ];
-
-                // UpdateInventoryInFinanceInvoiceJob::dispatch($data);
-                    
-                //update subTotal
-                $subTotal += (($inventoryPrice * $product['quantity']) - $discountAmount) + (($inventoryPrice * $product['quantity']) * $vat / 100);
-
-            };
-
-            $amount_billable = $subTotal + $request->shipping_charge;
-          
-            $record->update([
-                'amount_billable' => $amount_billable,
-                'amount_due' => $amount_billable,
-            ]);
-
-
-            $invoiceHistory = FinSalesInvoiceHistory::create([
-                'customer_id' => $record->customer_id,
-                'invoiceID' => $record->invoiceID,
-                'invoice_id' => $record->id,
-                'issued_date' => $request->issued_date ?? $record->issued_date,
-                "due_date" => $request->due_date ?? $record->due_date,
-                'description' => $request->description ?? $record->description,
-                'email' => $request->email,
-                'naira_equivalent' => $request->naira_equivalent,
-                'currency_amount' => $request->currency_amount,
-                'transaction_value' => $this->productsCostOfGoodsTotal($request->products), //$request->transaction_value,
-                'shipping_charge' => $request->shipping_charge,
-                'share_status' => $request->share_status, //Draft, Sent, Approval Pending
-                'is_recurring' => isset($request->is_recurring) ? 1 : 0,
-                'reoccurring_option' => isset($request->is_recurring) ? $request->reoccurring_option : $record->reoccurring_option,
-                'reoccurring_figure' => isset($request->is_recurring) ? $request->reoccurring_figure : $record->reoccurring_figure,
-                'reoccurring_start_date' => isset($request->is_recurring) ? $request->reoccurring_start_date : $record->reoccurring_start_date,
-                'reoccurring_due_date' => isset($request->is_recurring) ? $request->reoccurring_due_date : $record->reoccurring_due_date,
-                'file' => $fileUrl,
-                'signature' => $signatureUrl,
-                'billing_address' => $request->billing_address,
-                'shipping_address' => $request->shipping_address,
-                'profit_center_id' => $request->profit_center_id,
-                'staff_id' => $staff->id,
-            ]);
-
-
-            /***
-             * Account Entries
-             */
-            if ($request->share_status === "Sent") {
-                // $createSalesEntries = SalesInvoiceCreateHelper::createSalesInvoiceAccountEntries($request->transaction_value, $this->productsCostOfGoodsTotal($request->products), $request->profit_center_id, $invoice->id);
-                $createSalesEntries = SalesInvoiceCreateTwoHelper::createSalesInvoiceAccountEntries($this->productsCostOfGoodsTotal($request->products), $this->productsCostOfGoodsTotal($request->products), $request->profit_center_id, $record->id, $salesAccountID, $request->shipping_charge);
-                if ($createSalesEntries !== null) {
-                    return JsonResponser::send(true, $createSalesEntries, null, 200);
-                }
-            }
-        
-            // $staffInfo = Employee::findOrFail($userId);
-            // $emails = collect($request->email)->pluck('address')->toArray();
-
-            // $maildata = [
-            //     'signature' => $staffInfo->signature,
-            //     'customer_id' => $request->customer_id,
-            //     'invoiceID' => $invoiceID,
-            //     'issued_date' => $request->issued_date,
-            //     "due_date" => $request->due_date,
-            //     'description' => $request->description,
-            //     'sub_total' => $request->sub_total,
-            //     'shipping_charge' => (!isset($request->shipping_charge)) ? 0 : $request->shipping_charge,
-            //     'amount_billable' => $amount_billable,
-            // ];
-
-            // // Send email to multiple recipients
-            // Mail::to($emails)->send(new InvoiceEmail($maildata));
-            // // var_dump( Mail:: failures());
 
     
             $dataToLog = [
                 'causer_id' => $staff->id,
                 'action_id' => $record->id,
-                'action_type' => "Models\FinInvoice",
+                'action_type' => "Models\FinSalesInvoice",
                 'action' => "Update",
-                'log_name' => "Invoice updated Successfully",
-                'description' => "Invoice updated successfully by {$staff->lastname} {$staff->firstname}",
+                'log_name' => "Financial Sales Invoice updated Successfully",
+                'description' => "Financial Sales Invoice updated successfully by {$staff->lastname} {$staff->firstname}",
             ];
 
             ProcessAuditLog::storeAuditLog($dataToLog);
             DB::commit();
-            return JsonResponser::send(false, 'Invoice updated successfully', $record, 201);
+            return JsonResponser::send(false, 'Financial Sales Invoice updated successfully', $record, 201);
         } catch (\Throwable $th) {
             logger($th);
             DB::rollBack();
             return JsonResponser::send(true, 'Internal server error.', $th->getMessage(), 500);
         }
+    }
+
+    private function validateSalesInvoiceRequest(Request $request)
+    {
+        $rules = [
+            'customer_id' => 'required|exists:institutions,id',
+            'sales_order_id' => 'required|exists:orders,id',
+            'fin_section_id' => 'required|exists:fin_sections,id',
+            'fin_sections' => 'required',
+            'comment' => 'nullable',
+            'base_currency' => 'required',
+            'transaction_currency' => 'required',
+            'sub_total' => 'required',
+            'issued_date' => 'required',
+            'due_date' => 'required',
+            'is_recurring' => 'required',
+            'recurring_start_date' => 'required_if:is_recurring,true',
+            'recurring_end_date' => 'required_if:is_recurring,true',
+        ];
+        
+        $validate = Validator::make($request->all(), $rules);
+        return $validate;
     }
 
 

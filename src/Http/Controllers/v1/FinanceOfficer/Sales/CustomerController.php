@@ -80,16 +80,11 @@ class CustomerController extends BaseController
                 return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
             });
 
-            $records = isset($export) ? $records->get() : $records->paginate(10);
-
-            if($records->isEmpty()){
-                return JsonResponser::send(true, "Record(s) not found.", null, 200);
-            }
-            
             if($export){
+                $records = $records->get();
                 return Excel::download(new CustomerReportExport($records), 'customersreportdata.xlsx');
             }else{
-                return $records;
+                return $records = $records->paginate(10);
             }
 
             return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);

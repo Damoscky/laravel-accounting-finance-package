@@ -37,11 +37,11 @@ class SalesInvoiceReportExport implements FromCollection, WithHeadings, WithStyl
         if (isset($this->data)) {
             foreach ($this->data as $item) {
                 $customer_name = $item['customer']->firstname . ' ' . $item['customer']->lastname;
-                $invoiceID = $item['invoiceID'];
+                $invoiceID = $item['sales_InvoiceId'];
                 $issued_date =  Carbon::parse($item['issued_date'])->toDateString();
                 $due_date =  Carbon::parse($item['due_date'])->toDateString(); 
-                $amount_billable = $item['amount_billable'];
-                $share_status = $item['share_status'];
+                $amount_billable = $item['sub_total'];
+                $share_status = $item['status'];
                 $amount_paid = $item['amount_paid'];
                 $amount_due = $item['amount_due'];
                 $created_at = Carbon::parse($item['created_at'])->toDateString();
