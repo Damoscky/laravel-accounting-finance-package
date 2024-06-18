@@ -11,11 +11,10 @@ use SbscPackage\Finance\Responser\JsonResponser;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Crm\Models\Institution;
 use SbscPackage\Finance\Exports\Sales\CustomerReportExport;
-use SbscPackage\Finance\Models\Sales\FinReceipt;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order;
 use App\Models\User;
-
+use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
 
 class CustomerController extends BaseController
 {
@@ -84,7 +83,7 @@ class CustomerController extends BaseController
                 $records = $records->get();
                 return Excel::download(new CustomerReportExport($records), 'customersreportdata.xlsx');
             }else{
-                return $records = $records->paginate(10);
+                $records = $records->paginate(10);
             }
 
             return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
@@ -115,7 +114,7 @@ class CustomerController extends BaseController
             }
 
             $invoiceTotalValue = FinSalesInvoice::where("customer_id", $id)
-            ->sum('amount_billable');
+            ->sum('total_amount');
             
             $invoiceAmountPaid = FinSalesInvoice::where("customer_id", $id)
             ->sum('amount_paid');
@@ -124,10 +123,10 @@ class CustomerController extends BaseController
             ->sum('amount_due');
             
 
-            $receiptTotalValue = FinReceipt::where("customer_id", $id)
+            $receiptTotalValue = FinSalesReceipt::where("customer_id", $id)
             ->sum('value');
 
-            $receiptIssued = FinReceipt::where("customer_id", $id)
+            $receiptIssued = FinSalesReceipt::where("customer_id", $id)
             ->count();
 
 

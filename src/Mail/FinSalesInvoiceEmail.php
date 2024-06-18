@@ -30,10 +30,13 @@ class FinSalesInvoiceEmail extends Mailable
      */
     public function build()
     {
-        return $this->view('email.sales_invoice_email')
+        $data = $this->data;
+        
+        return $this->view('financeofficer.salesinvoice.sales_invoice_email')
         ->subject(env('APP_NAME').' - '.'Financial Sales Invoice')
-        ->with([
-            'data' => $this->data,
+        ->attach($data, [
+            'as' => 'salesinvoice.pdf',
+            'mime' => 'application/pdf',
         ]);
     }
 }

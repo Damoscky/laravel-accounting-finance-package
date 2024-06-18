@@ -30,6 +30,7 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Budget\BudgetControll
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesInvoiceController as FinanceOfficerSalesInvoiceController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\FinanceReceiptController as FinanceOfficerFinanceReceiptController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\VendorController as FinanceOfficerVendorController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseOrderController as FinanceOfficerPurchaseOrderController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInvoiceController as FinanceOfficerPurchaseInvoiceController;
@@ -86,9 +87,20 @@ Route::group(["prefix" => "v1/finance"], function () {
             Route::group(['prefix' => 'salesinvoice'], function () {
                 Route::post('/index', [FinanceOfficerSalesInvoiceController::class, 'allSalesInvoices']);
                 Route::get('/customers', [FinanceOfficerSalesInvoiceController::class, 'allCustomerNotPaginated']);
+                Route::get('/customer/{id}', [FinanceOfficerSalesInvoiceController::class, 'singleCustomer']);
+                Route::get('/single/{id}', [FinanceOfficerSalesInvoiceController::class, 'show']);
+                Route::get('/email/customer/{id}', [FinanceOfficerSalesInvoiceController::class, 'sendInvoiceViaEmail']);
                 Route::get('/not-paginated', [FinanceOfficerSalesInvoiceController::class, 'allSalesInvoicesNotPaginated']);
                 Route::post('/create', [FinanceOfficerSalesInvoiceController::class, 'createSalesInvoice']);
                 Route::put('/update/{id}', [FinanceOfficerSalesInvoiceController::class, 'updateSalesInvoice']);
+            });
+
+            Route::group(['prefix' => 'receipt'], function () {
+                Route::post('/index', [FinanceOfficerFinanceReceiptController::class, 'index']);
+                Route::post('/create', [FinanceOfficerFinanceReceiptController::class, 'createReceipt']);
+                Route::post('/by-me', [FinanceOfficerFinanceReceiptController::class, 'allReceiptsByMeallReceiptsByMe']);
+                Route::post('/by-others', [FinanceOfficerFinanceReceiptController::class, 'allReceiptsByOthers']);
+                Route::get('/{id}', [FinanceOfficerFinanceReceiptController::class, 'show']);
             });
         });
 

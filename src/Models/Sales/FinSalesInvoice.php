@@ -24,12 +24,12 @@ class FinSalesInvoice extends Model
 
     public function invoiceProducts()
     {
-        return $this->hasMany(FinSalesInvoiceProduct::class);
+        return $this->hasMany(FinSalesInvoiceProduct::class, 'invoice_id');
     }
 
     public function invoicePayment()
     {
-        return $this->hasMany(FinSalesInvoicePayment::class);
+        return $this->hasMany(FinSalesInvoicePayment::class, 'invoice_id');
     }
 
     public function customer()

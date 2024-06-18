@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\v2\Finance\Sales;
+namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;;
 
 use SbscPackage\Finance\Exports\Finance\ReceiptReportExport;
 use SbscPackage\Finance\Helpers\FileUploadHelper;
@@ -297,7 +297,7 @@ class FinanceReceiptController extends Controller
                 'transaction_currency' => $request->transaction_currency,
                 'base_currency' => $request->base_currency,
                 'proof_of_payment' => $fileUrl,
-                'share_status' => $request->paid, //Draft, Sent, Approval Pending
+                'share_status' => $request->status, //Draft, Sent, Approval Pending
                 'file' => $fileUrl,
                 'signature' => $signatureUrl,
                 'receipt_invoice_type' => $request->receipt_invoice_type,
@@ -307,11 +307,11 @@ class FinanceReceiptController extends Controller
                 'total_invoice_selected' => $request->total_invoice_selected,
 
                 //bank id, payment method, transactionID and paymentID needed for advance payment
-                'bank_id' => $request->request_type === "Advance Payment" ? $request->bank_id : null,
-                'account_id' => $request->request_type === "Advance Payment" ? $request->account_id : null,
-                'payment_method' => $request->request_type === "Advance Payment" ? $request->payment_method : null,
-                'transactionId' => $request->request_type === "Advance Payment" ? $request->transactionID : null,
-                'paymentId' => $request->request_type === "Advance Payment" ? $request->paymentID : null,
+                'bank_id' => $request->receipt_invoice_type === "Advance Payment" ? $request->bank_id : null,
+                'account_id' => $request->receipt_invoice_type === "Advance Payment" ? $request->account_id : null,
+                'payment_method' => $request->receipt_invoice_type === "Advance Payment" ? $request->payment_method : null,
+                'transactionId' => $request->receipt_invoice_type === "Advance Payment" ? $request->transactionID : null,
+                'paymentId' => $request->receipt_invoice_type === "Advance Payment" ? $request->paymentID : null,
             ]);
         
             if($request->receipt_invoice_type !== FinPaymentAdviceInterface::ADVANCE_PAYMENT){
@@ -320,7 +320,7 @@ class FinanceReceiptController extends Controller
                     $InvoicePayment = FinSalesInvoice::where('customer_id', $request->customer_id)->where('id', $invoice['id'])->first();
                     if(!is_null($InvoicePayment)){
                         $InvoicePayment->update([
-                            'total_amount_paid' => $InvoicePayment->total_amount_paid + $invoice['amount_paid']
+                            'total_amount_paid' => $InvoicePayment->total_amount_paid + $invoice['amount_to_be_paid']
                         ]);
                     }
                     $salesReceiptInvoice = FinSalesReceiptInvoice::create([
@@ -340,6 +340,7 @@ class FinanceReceiptController extends Controller
                 'causer_id' => $currentUserInstance->id,
                 'action_id' => $receipt->id,
                 'action_type' => "Models\Finance\FinSalesReceipt",
+                "action" => "Create",
                 'log_name' => "FinSalesReceipt created Successfully",
                 'description' => "Financial Sales Receipt created successfully by {$currentUserInstance->lastname} {$currentUserInstance->firstname}",
             ];
