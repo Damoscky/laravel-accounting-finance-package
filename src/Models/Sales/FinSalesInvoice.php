@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
+use SbscPackage\Crm\Models\Institution;
+use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
+use SbscPackage\Finance\Models\Configuration\FinCompany;
+use SbscPackage\Finance\Models\Configuration\FinSection;
+use SbscPackage\Ordermanagement\Models\OrderManagement\Order as SalesOrder;
 
 class FinSalesInvoice extends Model
 {
@@ -19,42 +24,57 @@ class FinSalesInvoice extends Model
 
     public function invoiceProducts()
     {
-        return $this->hasMany(FinSalesInvoiceProduct::class);
+        return $this->hasMany(FinSalesInvoiceProduct::class, 'invoice_id');
     }
 
     public function invoicePayment()
     {
-        return $this->hasMany(FinSalesInvoicePayment::class);
-    }
-
-    public function invoicePaymentWriteOff()
-    {
-        return $this->hasMany(FinSalesInvoicePaymentWriteOff::class);
+        return $this->hasMany(FinSalesInvoicePayment::class, 'invoice_id');
     }
 
     public function customer()
     {
-        return $this->belongsTo(User::class, 'customer_id');
+        if (class_exists(Institution::class)) {
+            return $this->belongsTo(Institution::class, 'customer_id');
+        }
+        return null;
     }
 
     public function staff()
     {
         return $this->belongsTo(User::class, 'staff_id');
     }
-    
+
+    public function company()
+    {
+        return $this->belongsTo(FinCompany::class, 'company_id');
+    }
+
+    public function salesOrder()
+    {
+        if (class_exists(SalesOrder::class)) {
+            return $this->belongsTo(SalesOrder::class, 'sales_order_id');
+        }
+    }
+
+    public function profitCenter()
+    {
+        return $this->belongsTo(FinSection::class, 'fin_section_id');
+    }
+
+    public function account()
+    {
+        return $this->belongsTo(FinChartOfAccount::class, 'fin_chart_of_account_id');
+    }
+
     public function receipts()
     {
-        return $this->hasMany(FinReceiptInvoice::class, 'invoice_id');
+        return $this->hasMany(FinSalesReceiptInvoice::class, 'invoice_id');
     }
 
     public function invoiceHistories()
     {
         return $this->hasMany(FinSalesInvoiceHistory::class);
-    }
-
-    public function profitCenter()
-    {
-        return $this->belongsTo(FinProfitCenter::class, 'profit_center_id');
     }
 
     public function salesInvoiceAccountEntry()

@@ -30,7 +30,7 @@ class FinChartOfAccount extends Model
 
     public function accountEntries()
     {
-        return $this->hasMany(FinAccountEntry::class);
+        return $this->hasMany(FinAccountEntry::class, 'account_id');
     }
 
     public function fromAccount()
