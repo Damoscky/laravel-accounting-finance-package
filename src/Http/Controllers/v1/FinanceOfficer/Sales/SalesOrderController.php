@@ -169,7 +169,7 @@ class SalesOrderController extends BaseController
             $sendMail = $request->send_mail;
 
             if (class_exists(Order::class)) {
-                $record =  Order::with(['customer', 'contacts', 'prospectiveProducts', 'staff', 'leadStatus', 'leadSource', 'leadStage', 'orders', 'quotes'])->find($id);
+                $record =  Order::with(['customer', 'user', 'orderDetails'])->find($id);
 
                 if(is_null($record)){
                     return JsonResponser::send(true, "Record(s) not found.", null, 200);

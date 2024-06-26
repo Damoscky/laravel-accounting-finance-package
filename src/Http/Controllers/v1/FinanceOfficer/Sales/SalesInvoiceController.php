@@ -33,7 +33,7 @@ class SalesInvoiceController extends BaseController
     //stats
     public function stats(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoices')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -116,7 +116,7 @@ class SalesInvoiceController extends BaseController
     //all Sales Invoice
     public function allSalesInvoices(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoices')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -195,16 +195,12 @@ class SalesInvoiceController extends BaseController
                 return $query->where('created_at', '>=', $carbonDateFilter);
             })
             ->orderBy("id", "DESC");
-
-            if($record->isEmpty()){
-                return JsonResponser::send(true, "Record(s) not found.", null, 200);
-            }
             
             if($export){
-                $record->get();
+                $record = $record->get();
                 return Excel::download(new SalesInvoiceReportExport($record), 'salesinvoicereportdata.xlsx');
             }else{
-                $record->paginate(10);
+                $record = $record->paginate(10);
             }
     
             return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
@@ -231,7 +227,7 @@ class SalesInvoiceController extends BaseController
         }
     }
 
-    //all invoices not paginated
+    //all customer not paginated
     public function allCustomerNotPaginated(Request $request)
     {
         try {
@@ -250,11 +246,30 @@ class SalesInvoiceController extends BaseController
         }
     }
 
+    //single customer
+    public function singleCustomer($id)
+    {
+        try {
+
+            if (class_exists(Institution::class)) {
+                $record =  Institution::with('orders.orderDetails')->where('id', $id)->first();
+
+                return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
+            }
+
+            return JsonResponser::send(true, 'Please Install CRM module.', [], 400);
+            
+        } catch (\Throwable $th) {
+            logger($th);
+         return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
 
     //single customer invoices paginated
     public function allInvoicesByCustomerIDPaginated(Request $request, $id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales')){
+        if(!auth()->user()->hasPermission('view.financeofficer.sales.invoices')){
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -375,7 +390,11 @@ class SalesInvoiceController extends BaseController
     }
 
     public function createSalesInvoice(Request $request)
-    {       
+    {      
+        if(!auth()->user()->hasPermission('create.financeofficer.sales.invoices')){
+            return JsonResponser::send(true, "Permission Denied :(", [], 401);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -427,7 +446,6 @@ class SalesInvoiceController extends BaseController
             }else{
                 $emailString = "";
             }
-
             
             $sales_InvoiceId = UniqueIDHelper::generateConfiguredInvoiceID();
             $invoice = FinSalesInvoice::create([
@@ -468,6 +486,7 @@ class SalesInvoiceController extends BaseController
                 'causer_id' => $currentUserInstance->id,
                 'action_id' => $invoice->id,
                 'action_type' => "Models\FinSalesInvoice",
+                'action' => "Create",
                 'log_name' => "Financial Sales Invoice created successfully",
                 'description' => "Financial Sales Invoice created successfully by {$currentUserInstance->lastname} {$currentUserInstance->firstname}",
             ];
@@ -570,8 +589,7 @@ class SalesInvoiceController extends BaseController
         $rules = [
             'customer_id' => 'required|exists:institutions,id',
             'sales_order_id' => 'required|exists:orders,id',
-            'fin_section_id' => 'required|exists:fin_sections,id',
-            'fin_sections' => 'required',
+            'section_id' => 'required|exists:fin_sections,id',
             'comment' => 'nullable',
             'base_currency' => 'required',
             'transaction_currency' => 'required',
@@ -624,11 +642,42 @@ class SalesInvoiceController extends BaseController
     {
         try {
             
-            $record = FinSalesInvoice::with(['customer', 'staff', 'invoiceProducts', 'invoicePayment', 'profitCenter', 'salesInvoiceAccountEntry'])->where('id', $id)->first();
+            $record = FinSalesInvoice::with(['customer', 'staff', 'invoiceProducts', 'salesOrder.orderDetails', 'invoicePayment', 'profitCenter', 'salesInvoiceAccountEntry'])->where('id', $id)->first();
 
             if (!$record) {
                 return JsonResponser::send(true, "Record not found.", null, 200);
             }
+
+            return JsonResponser::send(false, 'Record found successfully', $record, 200);
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error.', $error->getMessage(), 500);
+        }
+    }
+
+    public function sendInvoiceViaEmail($salesInvoiceId)
+    {
+        try {
+            
+            $record = FinSalesInvoice::with(['customer', 'staff', 'invoiceProducts', 'salesOrder.orderDetails', 'invoicePayment', 'profitCenter', 'salesInvoiceAccountEntry'])->where('id', $salesInvoiceId)->first();
+
+            if (!$record) {
+                return JsonResponser::send(true, "Record not found.", null, 200);
+            }
+
+            $data = [
+                'record' => $record,
+            ];
+
+            $invoicePDF = PDF::setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true])->loadView('financeofficer.salesinvoice.pdf.salesinvoicepayment', $data);
+
+            if (isset($invoicePDF)) {
+                $fileUrl = FileUploadHelper::singleBinaryFileUpload($invoicePDF->output(), "SalesInvoice");
+            }else{
+                $fileUrl = null;
+            }
+
+            Mail::to($record->customer->email)->send(new FinSalesInvoiceEmail($fileUrl));
 
             return JsonResponser::send(false, 'Record found successfully', $record, 200);
         } catch (\Throwable $error) {
