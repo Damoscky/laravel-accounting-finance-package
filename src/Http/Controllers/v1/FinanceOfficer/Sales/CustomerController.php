@@ -104,7 +104,7 @@ class CustomerController extends BaseController
 
         try {
             
-            $record =  User::with(['institutionCustomer'])
+            $record =  User::with(['institutionCustomer', 'institutionCustomer.orders', 'institutionCustomer.salesInvoice.staff', 'institutionCustomer.salesReceipt.staff'])
             ->whereHas('institutionCustomer', function($query){
                 return $query->where('is_customer', true);
             })->find($id);
