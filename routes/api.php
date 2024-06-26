@@ -27,6 +27,9 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\SalesReturn
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\InventoryAdjustmentController as FinanceOfficerInventoryAdjustmentController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory\StockTransferController as FinanceOfficerStockTransferController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Budget\BudgetController as FinanceOfficerBudgetController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Dashboard\FinanceDashboardController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval\PackagingController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval\RenewableController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\CustomerController as FinanceOfficerCustomerController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales\SalesInvoiceController as FinanceOfficerSalesInvoiceController;
@@ -36,6 +39,12 @@ use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInv
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PaymentAdviceController as FinanceOfficerPaymentAdviceController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchasePaymentInvoiceController as FinanceOfficerPurchasePaymentInvoiceController;
 use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Payroll\PayrollController as FinanceOfficerPayrollController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report\CustomerReportController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report\InventoryReportController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report\PayrollReportController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report\PurchaseReportController;
+use SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report\ReportController;
+use SbscPackage\Finance\Http\Controllers\v1\GeneralController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,13 +64,15 @@ Route::group(["prefix" => "v1/finance"], function () {
         return "Finance Cache is cleared";
     });
 
+    Route::get('/profit_center/all', [GeneralController::class, 'profitCenter']);
+
     Route::group(['prefix' => 'guest', "namespace" => "v1\General", 'middleware' => ["auth:api"]], function () {
-        
+
         Route::group(['prefix' => 'general'], function () {
             // Route::post('/all_Finance_paginated', [GeneralController::class, 'allFinanceProductPaginated']);
         });
-//test
-        
+        //test
+
     });
 
     Route::group(['prefix' => 'financeofficer', "namespace" => "v1\FinanceOfficer", 'middleware' => ["auth:api", "financeofficer"]], function () {
@@ -190,7 +201,6 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/index', [FinanceOfficerInventoryAdjustmentController::class, 'index']);
                 Route::get('/view/{id}', [FinanceOfficerInventoryAdjustmentController::class, 'show']);
             });
-
         });
 
         Route::group(['prefix' => 'purchases'], function () {
@@ -337,6 +347,96 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/index', [FinanceOfficerReceiptSettingsController::class, 'index']);
                 Route::post('/create', [FinanceOfficerReceiptSettingsController::class, 'create']);
             });
+        });
+
+        // Inventory Adjustment Approval
+        Route::group(['prefix' => 'inventoryadjustmentapproval'], function () {
+
+            // Renewable
+            Route::group(['prefix' => 'renewable'], function () {
+                Route::post('/', [RenewableController::class, 'index']);
+                Route::get('/{id}', [RenewableController::class, 'show']);
+                Route::put('/approve/{id}', [RenewableController::class, 'approve']);
+                Route::put('/decline/{id}', [RenewableController::class, 'decline']);
+            });
+
+            // Packaging
+            Route::group(['prefix' => 'packaging'], function () {
+                Route::post('/', [PackagingController::class, 'index']);
+                Route::get('/{id}', [PackagingController::class, 'show']);
+                Route::put('/approve/{id}', [PackagingController::class, 'approve']);
+                Route::put('/decline/{id}', [PackagingController::class, 'decline']);
+            });
+        });
+
+        // Reports
+        Route::group(['prefix' => 'report'], function () {
+
+            // Financial Report List
+            Route::group(['prefix' => 'financial_position'], function () {
+                Route::post('/', [ReportController::class, 'statementOfFinancialPosition']);
+                Route::post('/profit_or_loss', [ReportController::class, 'profitOrLoss']);
+                Route::post('/profit_or_loss/by_profitCenter', [ReportController::class, 'profitOrLossByProfitCenter']);
+                Route::post('/profit_or_loss/by_year', [ReportController::class, 'profitOrLossByYearToYear']);
+                Route::post('/profit_or_loss/by_location', [ReportController::class, 'profitOrLossByLocation']);
+                Route::post('/profit_or_loss/by_quarter', [ReportController::class, 'profitOrLossByQuarter']);
+                Route::post('/trial_balance', [ReportController::class, 'trialBalance']);
+                Route::post('/general_ledger', [ReportController::class, 'generalLedger']);
+                Route::post('/cash_flow', [ReportController::class, 'statementOfCashFlow']);
+                Route::post('/age_receivables', [ReportController::class, 'ageReceivables']);
+                Route::post('/journal_entries', [ReportController::class, 'juornalEntries']);
+            });
+
+            // Customer Report
+            Route::group(['prefix' => 'customer'], function () {
+                Route::post('/balance_summary', [CustomerReportController::class, 'balanceSummary']);
+                Route::post('/list', [CustomerReportController::class, 'customerList']);
+                Route::post('/sales_order', [CustomerReportController::class, 'salesOrder']);
+                Route::post('/invoice', [CustomerReportController::class, 'invoice']);
+                Route::post('/ageing_analysis', [CustomerReportController::class, 'ageingAnalysis']);
+                Route::post('/unpaid_invoices', [CustomerReportController::class, 'customerUnpaidInvoice']);
+                Route::post('/sales_by_customer', [CustomerReportController::class, 'salesByCustomer']);
+                Route::post('/sales_by_location', [CustomerReportController::class, 'salesByLocation']);
+                Route::post('/sales_by_product', [CustomerReportController::class, 'salesByProduct']);
+                Route::post('/sales_by/profit_center', [CustomerReportController::class, 'salesByProfitCenter']);
+            });
+
+            // Purchase Report
+            Route::group(['prefix' => 'purchase'], function () {
+                Route::post('/balance_summary', [PurchaseReportController::class, 'balanceSummary']);
+                Route::post('/unpaid_bills', [PurchaseReportController::class, 'unpaidBills']);
+                Route::post('/ageing_analysis', [PurchaseReportController::class, 'ageingAnalysis']);
+                Route::post('/by_category', [PurchaseReportController::class, 'byCategory']);
+                Route::post('/by_product', [PurchaseReportController::class, 'byProduct']);
+                Route::post('/supplier_information', [PurchaseReportController::class, 'supplierInformation']);
+                Route::post('/supplier_ledger', [PurchaseReportController::class, 'supplierLedger']);
+            });
+
+            // Inventory Report
+            Route::group(['prefix' => 'inventory'], function () {
+                Route::post('/product_list', [InventoryReportController::class, 'productList']);
+                Route::post('/activity_report', [InventoryReportController::class, 'activityReport']);
+                Route::post('/product/list_code', [InventoryReportController::class, 'productListCode']);
+            });
+
+            // Payroll Report
+            Route::group(['prefix' => 'payroll'], function () {
+                Route::post('/pyament_smmary', [PayrollReportController::class, 'paymentSummary']);
+                Route::post('/staff_record', [PayrollReportController::class, 'staffRecord']);
+            });
+        });
+
+        // Dashboard
+        Route::group(['prefix' => 'dashboard'], function () {
+            Route::post('/sales/overview', [FinanceDashboardController::class, 'salesOverview']);
+            Route::post('/sales/receiveable', [FinanceDashboardController::class, 'salesReceivable']);
+            Route::post('/supplier/analytics', [FinanceDashboardController::class, 'supplierAnalytics']);
+            Route::post('/working_capital/analytics', [FinanceDashboardController::class, 'workingCapitalAnalytics']);
+            Route::post('/payroll/overview', [FinanceDashboardController::class, 'payrollOverview']);
+            Route::post('/customer/payment_overview', [FinanceDashboardController::class, 'paymentOverviewCustomer']);
+            Route::post('/vendor/payment_overview', [FinanceDashboardController::class, 'vendorPaymentOverview']);
+            Route::post('/profile', [FinanceDashboardController::class, 'dashboardProfile']);
+            Route::post('/settings/create', [FinanceDashboardController::class, 'createDashboardSetting']);
         });
     });
 });

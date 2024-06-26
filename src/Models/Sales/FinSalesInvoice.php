@@ -24,17 +24,17 @@ class FinSalesInvoice extends Model
 
     public function invoiceProducts()
     {
-        return $this->hasMany(FinSalesInvoiceProduct::class);
+        return $this->hasMany(FinSalesInvoiceProduct::class, 'invoice_id');
     }
 
     public function invoicePayment()
     {
-        return $this->hasMany(FinSalesInvoicePayment::class);
+        return $this->hasMany(FinSalesInvoicePayment::class, 'invoice_id');
     }
 
     public function customer()
     {
-        if(class_exists(Institution::class)){
+        if (class_exists(Institution::class)) {
             return $this->belongsTo(Institution::class, 'customer_id');
         }
         return null;
@@ -52,9 +52,10 @@ class FinSalesInvoice extends Model
 
     public function salesOrder()
     {
-        if(class_exists(SalesOrder::class)){
+        if (class_exists(SalesOrder::class)) {
             return $this->belongsTo(SalesOrder::class, 'sales_order_id');
         }
+        return null;
     }
 
     public function profitCenter()
@@ -66,7 +67,6 @@ class FinSalesInvoice extends Model
     {
         return $this->belongsTo(FinChartOfAccount::class, 'fin_chart_of_account_id');
     }
-    
     public function receipts()
     {
         return $this->hasMany(FinSalesReceiptInvoice::class, 'invoice_id');
