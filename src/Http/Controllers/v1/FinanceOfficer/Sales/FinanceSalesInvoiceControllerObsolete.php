@@ -42,7 +42,7 @@ use SbscPackage\Finance\Models\Finance\Settings\FinanceInvoiceSettings;
 use SbscPackage\Finance\Models\Inventory\InventoryProduct;
 use SbscPackage\Finance\Models\Product;
 
-class FinanceSalesInvoiceController extends Controller
+class FinanceSalesInvoiceController extends BaseController
 {
 
     public function dashboardStats(Request $request)

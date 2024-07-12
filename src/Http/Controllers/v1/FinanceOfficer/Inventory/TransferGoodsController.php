@@ -117,7 +117,7 @@ class TransferGoodsController extends BaseController
         try {
             if (class_exists(TransferFinishedGood::class)) {
                 $record =  TransferFinishedGood::whereRelation('company', 'name', 'Packaging')
-                ->with('order', 'product', 'approvalLine', 'user')->find($id);
+                ->with('order', 'product.category:id,name', 'product.subcategory:id,name', 'approvalLine', 'user')->find($id);
 
                if(is_null($record)){
                    return JsonResponser::send(true, "Record not found.", null, 200);

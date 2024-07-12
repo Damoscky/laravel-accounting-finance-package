@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('transactionID')->nullable();
             $table->string('referenceID')->nullable();
             $table->string('mainBank')->nullable()->comment("true, false");
+            $table->integer('tag')->nullable();
             $table->string('type')->nullable()->comment('expense', 'income');
             $table->string('category')->nullable()->comment('deposit', 'transfer', 'others',);
             $table->double('amount', 15, 2)->nullable();

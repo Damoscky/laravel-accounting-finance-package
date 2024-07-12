@@ -22,7 +22,7 @@ class SalesOrderController extends BaseController
     //stats
     public function stats(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
+        if (!auth()->user()->hasPermission('view.financeofficer.sales.orders')) {
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -49,45 +49,73 @@ class SalesOrderController extends BaseController
 
         try {
             if (class_exists(Order::class)) {
-                $salesOrderTotalValue = Order::
-                    when($dateSearchParams, function($query) use($startDate, $endDate) {
-                        return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                    })
+                $salesOrderTotalValue = Order::when($dateSearchParams, function ($query) use ($startDate, $endDate) {
+                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                })
                     ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
                         return $query->where('created_at', '>=', $carbonDateFilter);
-                    })->sum("totalPrice");         
+                    })->sum("totalPrice");
             } else {
                 $salesOrderTotalValue = "N/A";
             }
 
             if (class_exists(Order::class)) {
-                $salesOrderIssued = Order::
-                    when($dateSearchParams, function($query) use($startDate, $endDate) {
-                        return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                    })
+                $salesOrderIssued = Order::when($dateSearchParams, function ($query) use ($startDate, $endDate) {
+                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                })
                     ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
                         return $query->where('created_at', '>=', $carbonDateFilter);
-                    })->count();         
+                    })->count();
             } else {
                 $salesOrderIssued = "N/A";
             }
 
+            if (class_exists(Order::class)) {
+                $salesOrderNotInvoiceValue = Order::doesntHave('salesInvoice')
+                    ->when($dateSearchParams, function ($query) use ($startDate, $endDate) {
+                        return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                    })
+                    ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                        return $query->where('created_at', '>=', $carbonDateFilter);
+                    })
+                    ->sum('totalPrice');
+            } else {
+                $salesOrderNotInvoiceValue = 'N/A';
+            }
+
+            $outstandingInvoicesAmount = FinSalesInvoice::when($dateSearchParams, function ($query) use ($startDate, $endDate) {
+                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->sum("amount_due");
+
+            $paidInvoicesAmount = FinSalesInvoice::when($dateSearchParams, function ($query) use ($startDate, $endDate) {
+                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->sum("amount_paid");
+
             $data = [
                 'salesOrderTotalValue' => $salesOrderTotalValue,
                 'salesOrderIssued' => $salesOrderIssued,
+                'salesOrderNotInvoice' => $salesOrderNotInvoiceValue,
+                'outstandingInvoicesAmount' => $outstandingInvoicesAmount,
+                'paidInvoicesAmount' => $paidInvoicesAmount,
             ];
-            
+
             return JsonResponser::send(false, 'Record(s) found successfully.', $data, 200);
         } catch (\Throwable $th) {
             logger($th);
-         return JsonResponser::send(true, $th->getMessage(), [], 500);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 
     //all sales order
     public function allOrders(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
+        if (!auth()->user()->hasPermission('view.financeofficer.sales.orders')) {
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -95,6 +123,7 @@ class SalesOrderController extends BaseController
         $dateFilter = $request->date_filter;
         $export = $request->export;
         $sortBy = $request->sort_by;
+        $filterBy = $request->filter_by;
 
         if ($dateFilter === "1day") {
             $carbonDateFilter = Carbon::now()->subdays(1);
@@ -118,35 +147,38 @@ class SalesOrderController extends BaseController
         try {
             if (class_exists(Order::class)) {
                 $record =  Order::with(['customer'])
-                ->when($searchParam, function ($query) use ($searchParam) {
-                    return $query->where('orderNo', 'LIKE', '%' . $searchParam . '%')
-                        ->orWhereHas("customer", function ($query) use ($searchParam) {
-                            $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
-                        });
-                })
-                ->when($sortBy, function ($query) use ($sortBy){
-                    if($sortBy === "alphabetically") {
-                        return $query->orderBy('orderNo', 'ASC');
-                    }elseif ($sortBy === "old_to_new") {
-                        return $query->orderBy('id', 'ASC');
-                    }else{
-                        return $query->orderBy('id', 'DESC');
-                    }
-                })
-                ->when($dateSearchParams, function($query) use($startDate, $endDate){
-                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
-                })
-                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
-                    return $query->where('created_at', '>=', $carbonDateFilter);
-                });
-                
-                if($export){
-                    $record->get();
-                    return Excel::download(new SalesOrderReportExport($record), 'customersreportdata.xlsx');
-                }else{
-                    $record->paginate(10);
+                    ->when($searchParam, function ($query) use ($searchParam) {
+                        return $query->where('orderNo', 'LIKE', '%' . $searchParam . '%')
+                            ->orWhereHas("customer", function ($query) use ($searchParam) {
+                                $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
+                            });
+                    })
+                    ->when($sortBy, function ($query) use ($sortBy) {
+                        if ($sortBy === "alphabetically") {
+                            return $query->orderBy('orderNo', 'ASC');
+                        } elseif ($sortBy === "old_to_new") {
+                            return $query->orderBy('id', 'ASC');
+                        } else {
+                            return $query->orderBy('id', 'DESC');
+                        }
+                    })
+                    ->when($dateSearchParams, function ($query) use ($startDate, $endDate) {
+                        return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                    })
+                    ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                        return $query->where('created_at', '>=', $carbonDateFilter);
+                    });
+
+                $record = $export ? $record->get() : $record->paginate(10);
+
+                if ($record->isEmpty()) {
+                    return JsonResponser::send(true, "Record not found.", null, 200);
                 }
-        
+
+                if ($export) {
+                    return Excel::download(new SalesOrderReportExport($record), 'customersreportdata.xlsx');
+                }
+
                 return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
             } else {
                 return JsonResponser::send(true, "Please install order management module.", null, 200);
@@ -160,7 +192,7 @@ class SalesOrderController extends BaseController
     //single customer
     public function singleOrder(Request $request, $id)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
+        if (!auth()->user()->hasPermission('view.financeofficer.sales.orders')) {
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
@@ -171,14 +203,12 @@ class SalesOrderController extends BaseController
             if (class_exists(Order::class)) {
                 $record =  Order::with(['customer', 'user', 'orderDetails'])->find($id);
 
-                if(is_null($record)){
+                if (is_null($record)) {
                     return JsonResponser::send(true, "Record(s) not found.", null, 200);
                 }
 
-                if($download){
-
-                }elseif($sendMail){
-
+                if ($download) {
+                } elseif ($sendMail) {
                 }
 
                 return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
@@ -187,21 +217,21 @@ class SalesOrderController extends BaseController
             }
         } catch (\Throwable $th) {
             logger($th);
-         return JsonResponser::send(true, $th->getMessage(), [], 500);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
         }
     }
 
     //all sales order No Pagination
     public function allOrdersNotPaginate()
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales.orders')){
+        if (!auth()->user()->hasPermission('view.financeofficer.sales.orders')) {
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
 
         try {
             if (class_exists(Order::class)) {
                 $record =  Order::all();
-        
+
                 return JsonResponser::send(false, 'Record(s) found successfully.', $record, 200);
             } else {
                 return JsonResponser::send(true, "Please install order management module.", null, 200);

@@ -3,8 +3,10 @@
 namespace SbscPackage\Finance\Helpers;
 
 use SbscPackage\Finance\Models\Configuration\FinCompany;
+use SbscPackage\Finance\Models\Configuration\FinCreditNoteSetting;
 use SbscPackage\Finance\Models\Configuration\FinSalesInvoiceSettings;
 use SbscPackage\Finance\Models\Configuration\FinSection;
+use SbscPackage\Finance\Models\Sales\FinCreditNote;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
 
@@ -65,7 +67,7 @@ class UniqueIDHelper
 
     public static function generateConfiguredReceiptId()
 	{
-        $prefix = "INV-";
+        $prefix = "RPT-";
         $no_of_digits =  7;
 
         $latestRecord = FinSalesReceipt::latest()->first();
@@ -80,7 +82,22 @@ class UniqueIDHelper
         return $newId;
 	}
 
-   
 
-  
+    public static function generateConfiguredCreditNoteId()
+	{
+        $settings = FinCreditNoteSetting::first();
+        $prefix = $settings->number_prefix ?? "CN-";
+        $no_of_digits = $settings->number_of_digits ?? 7;
+
+        $latestRecord = FinCreditNote::latest()->first();
+        $latestId = $latestRecord ? intval(substr($latestRecord->creditNoteID, strlen($prefix))) : 0;
+
+        do {
+            $latestId = self::generatePaddedId($latestId, $no_of_digits);
+            $newId = $prefix . $latestId;
+            $existingRecord = FinCreditNote::where('creditNoteID', $newId)->first();
+        } while ($existingRecord);
+
+        return $newId;
+	} 
 }

@@ -56,6 +56,38 @@ class PackagingController extends BaseController
         }
     }
 
+    public function stats()
+    {
+        try {
+            if (class_exists("\SbscPackage\Inventory\Models\InventoryAdjustment")) {
+
+                $allAdjustmentApprovals = InventoryAdjustment::where('company', 'packaging')->count();
+                $pendingAdjustmentApprovals = InventoryAdjustment::where('company', 'packaging')->where("approval_status", "Pending")->count();
+                $approvedAdjustmentApprovals = InventoryAdjustment::where('company', 'packaging')->where("approval_status", "Approved")->count();
+                $declinedAdjustmentApprovals = InventoryAdjustment::where('company', 'packaging')->where("approval_status", "Delclined")->count();
+
+                $data = [
+                    'allAdjustmentApprovals' => $allAdjustmentApprovals,
+                    'pendingAdjustmentApprovals' => $pendingAdjustmentApprovals,
+                    'approvedAdjustmentApprovals' => $approvedAdjustmentApprovals,
+                    'declinedAdjustmentApprovals' => $declinedAdjustmentApprovals,
+                ];
+                return JsonResponser::send(false, "Record found successfully", $data, 200);
+            }else{
+                $data = [
+                    'allAdjustmentApprovals' => 'N/A',
+                    'pendingAdjustmentApprovals' => 'N/A',
+                    'approvedAdjustmentApprovals' => 'N/A',
+                    'declinedAdjustmentApprovals' => 'N/A',
+                ];
+                return JsonResponser::send(false, "Record found successfully", $data, 200);
+            }
+        } catch (\Throwable $error) {
+            logger($error);
+            return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
+        }
+    }
+
     public function show($id)
     {
         try {

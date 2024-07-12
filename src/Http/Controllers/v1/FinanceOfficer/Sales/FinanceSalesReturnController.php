@@ -1,40 +1,46 @@
 <?php
 
-namespace App\Http\Controllers\v2\Finance\Sales;
+namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
 
-use App\Exports\Finance\CreditNoteExport;
-use App\Exports\Finance\SalesReturnExport;
-use App\Helpers\FileUploadHelper;
-use App\Helpers\ProcessAuditLog;
-use App\Helpers\SalesInvoiceCreateHelper;
-use App\Helpers\SalesInvoiceCreditNoteHelper;
-use App\Helpers\SalesInvoiceCreditNoteTwoHelper;
-use App\Helpers\SalesInvoiceSalesReturnHelper;
-use App\Helpers\UniqueIDHelper;
-use App\Helpers\UserMgtHelper;
-use App\Http\Controllers\Controller;
-use App\Models\Finance\CreditNote;
-use App\Models\Finance\Invoice;
-use App\Models\Finance\InvoiceHistory;
-use App\Models\Finance\InvoicePayment;
-use App\Models\Finance\InvoiceProduct;
-use App\Models\Finance\SalesInvoiceAccountEntry;
-use App\Models\Finance\SalesReturn;
-use App\Models\Finance\SalesReturnGroup;
-use App\Models\Finance\SalesReturnProduct;
-use App\Models\Instore\InStoreProduct;
-use App\Models\Inventory\InventoryProduct;
+use SbscPackage\Finance\Helpers\UniqueIDHelper;
+use SbscPackage\Finance\Helpers\UserMgtHelper;
+use SbscPackage\Finance\Helpers\FileUploadHelper;
+use SbscPackage\Finance\Helpers\ProcessAuditLog;
+use SbscPackage\Finance\Responser\JsonResponser;
 use App\Models\User;
-use App\Responser\JsonResponser;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Routing\Controller as BaseController;
+use SbscPackage\Inventory\Models\SalesReturn;
+use SbscPackage\Finance\Exports\Inventory\SalesReturnReportExport;
+use SbscPackage\Finance\Models\Sales\CreditNote;
+use SbscPackage\Finance\Models\Sales\FinCreditNote;
 
-class FinanceSalesReturnController extends Controller
+
+// use App\Exports\Finance\CreditNoteExport;
+// use App\Exports\Finance\SalesReturnExport;
+// use App\Helpers\SalesInvoiceCreateHelper;
+// use App\Helpers\SalesInvoiceCreditNoteHelper;
+// use App\Helpers\SalesInvoiceCreditNoteTwoHelper;
+// use App\Helpers\SalesInvoiceSalesReturnHelper;
+// use App\Http\Controllers\Controller;
+// use App\Models\Finance\Invoice;
+// use App\Models\Finance\InvoiceHistory;
+// use App\Models\Finance\InvoicePayment;
+// use App\Models\Finance\InvoiceProduct;
+// use App\Models\Finance\SalesInvoiceAccountEntry;
+// use App\Models\Finance\SalesReturnGroup;
+// use App\Models\Finance\SalesReturnProduct;
+// use App\Models\Instore\InStoreProduct;
+// use App\Models\Inventory\InventoryProduct;
+
+
+
+class FinanceSalesReturnController extends BaseController
 {
-
     public function dashboardStats(Request $request)
     {
         try {
@@ -416,7 +422,7 @@ class FinanceSalesReturnController extends Controller
     public function show($id)
     {
         try {
-            $record = SalesReturn::with(['customer', 'staff', 'invoice','salesreturnproducts'])->where('id', $id)->first();
+            $record = SalesReturn::with(['customer', 'staff', 'invoice','salesreturnproducts.product'])->where('id', $id)->first();
 
             if (!$record) {
                 return JsonResponser::send(true, "Record not found.", null, 200);
@@ -433,6 +439,22 @@ class FinanceSalesReturnController extends Controller
     /**
      * Credit notes endpoints
      */
+    public function generateCreditNoteID() 
+    {
+        try {
+            $creditNoteID = UniqueIDHelper::generateConfiguredCreditNoteID();
+            if(is_null($creditNoteID)){
+                return JsonResponser::send(true, 'Record found successfully', null, 401);
+            }
+            return JsonResponser::send(false, 'Record found successfully', $creditNoteID, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+        
+    }
+
+
     public function dashboardStatsCreditNote(Request $request)
     {
         try {
@@ -462,7 +484,7 @@ class FinanceSalesReturnController extends Controller
             $userInstance = UserMgtHelper::userInstance();
             $userId = $userInstance->id;
 
-            $allCreditNote = CreditNote::when($dateSearchParams, function($query) use($request) {
+            $allCreditNote = FinCreditNote::when($dateSearchParams, function($query) use($request) {
                                 $startDate = Carbon::parse($request->start_date);
                                 $endDate = Carbon::parse($request->end_date);
                                 return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -471,7 +493,7 @@ class FinanceSalesReturnController extends Controller
                                 return $query->where('created_at', '>=', $carbonDateFilter);
                             })->count();
 
-            $creditNoteCreatedByMe = CreditNote::where('staff_id', $userId)->when($dateSearchParams, function($query) use($request) {
+            $creditNoteCreatedByMe = FinCreditNote::where('staff_id', $userId)->when($dateSearchParams, function($query) use($request) {
                                 $startDate = Carbon::parse($request->start_date);
                                 $endDate = Carbon::parse($request->end_date);
                                 return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -480,7 +502,7 @@ class FinanceSalesReturnController extends Controller
                                 return $query->where('created_at', '>=', $carbonDateFilter);
                             })->count();
 
-            $creditNoteCreatedByOthers = CreditNote::where('staff_id', '!=', $userId)->when($dateSearchParams, function($query) use($request) {
+            $creditNoteCreatedByOthers = FinCreditNote::where('staff_id', '!=', $userId)->when($dateSearchParams, function($query) use($request) {
                             $startDate = Carbon::parse($request->start_date);
                             $endDate = Carbon::parse($request->end_date);
                             return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -489,7 +511,7 @@ class FinanceSalesReturnController extends Controller
                                 return $query->where('created_at', '>=', $carbonDateFilter);
                             })->count();       
 
-            $creditNoteIssued = CreditNote::when($dateSearchParams, function($query) use($request) {
+            $creditNoteIssued = FinCreditNote::when($dateSearchParams, function($query) use($request) {
                                 $startDate = Carbon::parse($request->start_date);
                                 $endDate = Carbon::parse($request->end_date);
                                 return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -499,8 +521,8 @@ class FinanceSalesReturnController extends Controller
                             })->count();
 
 
-            $todayCreditNote = CreditNote::whereDate('created_at', Carbon::today())->count();
-            $yesterdayCreditNote = CreditNote::whereDate('created_at', [$yesterdayStartDate, $yesterdayEndDate])->count();
+            $todayCreditNote = FinCreditNote::whereDate('created_at', Carbon::today())->count();
+            $yesterdayCreditNote = FinCreditNote::whereDate('created_at', [$yesterdayStartDate, $yesterdayEndDate])->count();
             $differenceYesterdayAndTodayCreditNote = $todayCreditNote - $yesterdayCreditNote;
             if($yesterdayCreditNote != 0){
                 $todayCreditNotePercentageChange = ($differenceYesterdayAndTodayCreditNote / $yesterdayCreditNote) * 100;
@@ -509,7 +531,7 @@ class FinanceSalesReturnController extends Controller
                 $todayCreditNotePercentageChangeDecimalPlace = $differenceYesterdayAndTodayCreditNote * 100;
             }
 
-            $creditNoteTotalValue = CreditNote::when($dateSearchParams, function($query) use($request) {
+            $creditNoteTotalValue = FinCreditNote::when($dateSearchParams, function($query) use($request) {
                                 $startDate = Carbon::parse($request->start_date);
                                 $endDate = Carbon::parse($request->end_date);
                                 return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
@@ -566,7 +588,7 @@ class FinanceSalesReturnController extends Controller
         $userId = $userInstance->id;
 
         try {
-            $creditNote = CreditNote::with(['invoice', 'invoice.invoiceProducts', 'customer', 'salesreturn', 'salesreturn.salesreturnproducts', 'staff'])
+            $creditNote = FinCreditNote::with(['invoice', 'invoice.invoiceProducts', 'customer', 'salesreturn', 'salesreturn.salesreturnproducts', 'staff'])
                 ->whereHas('customer', function($query) use ($searchParam) {
                     return $query->where('firstname', 'LIKE', '%' . $searchParam . '%')
                         ->orWhere('lastname', 'LIKE', '%' . $searchParam . '%');
@@ -646,7 +668,7 @@ class FinanceSalesReturnController extends Controller
 
 
 
-                $creditNote = CreditNote::create([
+                $creditNote = FinCreditNote::create([
                     'customer_id' => $salesReturn->customer_id,
                     'invoice_id' => $salesReturn->invoice_id,
                     'sales_return_id' => $salesReturn->id,
@@ -767,7 +789,7 @@ class FinanceSalesReturnController extends Controller
     public function showCreditNote($id)
     {
         try {
-            $record = CreditNote::with(['customer', 'staff', 'invoice', 'invoice.invoiceProducts', 'salesreturn' ,'salesreturn.salesreturnproducts'])->where('id', $id)->first();
+            $record = FinCreditNote::with(['customer', 'staff', 'invoice', 'invoice.invoiceProducts', 'salesreturn' ,'salesreturn.salesreturnproducts'])->where('id', $id)->first();
 
             if (!$record) {
                 return JsonResponser::send(true, "Record not found.", null, 200);
@@ -782,7 +804,7 @@ class FinanceSalesReturnController extends Controller
 
     public function previewCreditNote($credit_note_id)
     {
-        $creditNote = CreditNote::with(['salesreturn', 'invoice', 'customer', 'staff'])->where("id", $credit_note_id)->first();
+        $creditNote = FinCreditNote::with(['salesreturn', 'invoice', 'customer', 'staff'])->where("id", $credit_note_id)->first();
 
         $pdf = Pdf::loadView('creditnote.creditnote', ['creditNote' => $creditNote])->stream();
 
@@ -793,7 +815,7 @@ class FinanceSalesReturnController extends Controller
 
     public function downloadCreditNote($credit_note_id)
     {
-        $creditNote = CreditNote::with(['salesreturn', 'invoice', 'customer', 'staff'])->where("id", $credit_note_id)->first();
+        $creditNote = FinCreditNote::with(['salesreturn', 'invoice', 'customer', 'staff'])->where("id", $credit_note_id)->first();
 
         $pdf = Pdf::loadView('creditnote.creditnote', ['creditNote' => $creditNote]);
 

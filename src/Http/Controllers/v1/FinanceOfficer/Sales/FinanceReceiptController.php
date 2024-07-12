@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;;
+namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
 
 use SbscPackage\Finance\Exports\Finance\ReceiptReportExport;
 use SbscPackage\Finance\Helpers\FileUploadHelper;
@@ -30,13 +30,143 @@ use SbscPackage\Finance\Interfaces\FinPaymentAdviceInterface;
 use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
 use SbscPackage\Finance\Models\Sales\FinSalesReceiptInvoice;
+use Illuminate\Routing\Controller as BaseController;
 
-class FinanceReceiptController extends Controller
+class FinanceReceiptController extends BaseController
 {
+    public function dashboardStats(Request $request)
+    {
+        try {
+            $today = Carbon::today();
+            $sevenDaysAgo = Carbon::now()->subDays(7);
+            $yesterdayStartDate = Carbon::yesterday()->startOfDay();
+            $yesterdayEndDate = Carbon::yesterday()->endOfDay();
+
+            $dateFilter = $request->date_filter;
+            (!is_null($request->start_date) && !is_null($request->end_date)) ? $dateSearchParams = true : $dateSearchParams = false;
+
+            if ($dateFilter === "1day") {
+                $carbonDateFilter = Carbon::now()->subdays(1);
+            } elseif ($dateFilter == "7days") {
+                $carbonDateFilter = Carbon::now()->subdays(7);
+            } elseif ($dateFilter == "30days") {
+                $carbonDateFilter = Carbon::now()->subdays(30);
+            } elseif ($dateFilter == "3months") {
+                $carbonDateFilter = Carbon::now()->subMonth(3);
+            } elseif ($dateFilter == "12months") {
+                $carbonDateFilter = Carbon::now()->subMonth(12);
+            } else {
+                $carbonDateFilter = false;
+            }
+
+            $userInstance = UserMgtHelper::userInstance();
+            $userId = $userInstance->id;
+
+            $allReceipt = FinSalesReceipt::when($dateSearchParams, function ($query) use ($request) {
+                $startDate = Carbon::parse($request->start_date);
+                $endDate = Carbon::parse($request->end_date);
+                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->count();
+
+            // $allReceiptList = FinSalesReceiptList::when($dateSearchParams, function ($query) use ($request) {
+            //     $startDate = Carbon::parse($request->start_date);
+            //     $endDate = Carbon::parse($request->end_date);
+            //     return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            // })
+            //     ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+            //         return $query->where('created_at', '>=', $carbonDateFilter);
+            //     })->count();
+
+            $receiptCreatedByMe = FinSalesReceipt::where('staff_id', $userId)
+                ->when($dateSearchParams, function ($query) use ($request) {
+                    $startDate = Carbon::parse($request->start_date);
+                    $endDate = Carbon::parse($request->end_date);
+                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->count();
+
+            $receiptCreatedByOthers = FinSalesReceipt::where('staff_id', '!=', $userId)
+                ->when($dateSearchParams, function ($query) use ($request) {
+                    $startDate = Carbon::parse($request->start_date);
+                    $endDate = Carbon::parse($request->end_date);
+                    return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->count();
+
+            // $receiptEditedByMe = ReceiptInvoice::where('staff_id', $userId)->where('created_at', '>=', $carbonDateFilter)->count();
+            // $receiptEditedByOthers = ReceiptInvoice::where('staff_id', '!=', $userId)->where('created_at', '>=', $carbonDateFilter)->count();     
+
+            $receiptIssued = FinSalesReceipt::when($dateSearchParams, function ($query) use ($request) {
+                $startDate = Carbon::parse($request->start_date);
+                $endDate = Carbon::parse($request->end_date);
+                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->count();
+
+            // $receiptListIssued = FinSalesReceiptList::when($dateSearchParams, function ($query) use ($request) {
+            //     $startDate = Carbon::parse($request->start_date);
+            //     $endDate = Carbon::parse($request->end_date);
+            //     return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            // })
+            //     ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+            //         return $query->where('created_at', '>=', $carbonDateFilter);
+            //     })->count();
+
+
+            $receiptInvoiceValue = FinSalesReceipt::when($dateSearchParams, function ($query) use ($request) {
+                $startDate = Carbon::parse($request->start_date);
+                $endDate = Carbon::parse($request->end_date);
+                return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })->sum('value');
+
+            $invoicewithoutReceipt = 0;
+            
+            // FinSalesInvoice::whereDoesntHave('receipts')
+            //     ->when($dateSearchParams, function ($query) use ($request) {
+            //         $startDate = Carbon::parse($request->start_date);
+            //         $endDate = Carbon::parse($request->end_date);
+            //         return $query->whereBetween(DB::raw('DATE(created_at)'), [$startDate, $endDate]);
+            //     })
+            //     ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+            //         return $query->where('created_at', '>=', $carbonDateFilter);
+            //     })->sum('total_amount');
+
+
+
+            $data = [
+                'allReceipt' => $allReceipt,
+                'receiptCreatedByMe' => $receiptCreatedByMe,
+                'receiptCreatedByOthers' => $receiptCreatedByOthers,
+                'receiptIssued' => $receiptIssued,
+                'receiptInvoiceValue' => $receiptInvoiceValue,
+                'invoicewithoutReceipt' => $invoicewithoutReceipt,
+                // 'allReceiptList' => $allReceiptList,
+                // 'receiptListIssued' => $receiptListIssued,
+            ];
+
+            return JsonResponser::send(false, 'Record found successfully', $data, 200);
+        } catch (\Throwable $th) {
+            logger($th);
+            return JsonResponser::send(true, $th->getMessage(), [], 500);
+        }
+    }
+
     //All Receipts Paginated
     public function index(Request $request)
     {
-        if(!auth()->user()->hasPermission('view.financeofficer.sales.receipts')){
+        if (!auth()->user()->hasPermission('view.financeofficer.sales.receipts')) {
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
         $searchParam = $request->search_param;
@@ -44,6 +174,16 @@ class FinanceReceiptController extends Controller
         $export = $request->export;
         $sortBy = $request->sort_by;
         $filterBy = $request->filter_by;
+
+        $amountDueAscending = $request->amount_due_ascending;
+        $amountDueDescending = $request->amount_due_descending;
+        $dateDueAscending = $request->date_due_ascending;
+        $dateDueDescending = $request->date_due_descending;
+        $dateFilter = $request->date_filter;
+        $created_by_me = $request->created_by_me;
+        $created_by_others = $request->created_by_others;
+        $is_recurring = (int)$request->is_recurring;
+        $unallocated = $request->unallocated;
 
         if ($dateFilter === "1day") {
             $carbonDateFilter = Carbon::now()->subdays(1);
@@ -59,32 +199,55 @@ class FinanceReceiptController extends Controller
             $carbonDateFilter = false;
         }
 
+        $userInstance = UserMgtHelper::userInstance();
+        $userId = $userInstance->id;
+
         $dateSearchParams = (!is_null($request->start_date) && !is_null($request->end_date)) ? true : false;
 
         try {
-            $record = FinSalesReceipt::with('salesReceiptInvoice')
-            ->when($searchParam, function ($query) use ($searchParam) {
-                return $query->where("receipt_Id", 'LIKE', '%' . $searchParam . '%')
-                ->orWhereHas("customer", function ($query) use ($searchParam) {
-                    return $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
-                });
-            })->when($sortBy, function ($query) use ($sortBy){
-                return $query->whereHas("customer", function ($query) use ($sortBy) {
-                    if($sortBy === "alphabetically") {
-                        return $query->orderBy('institution_name', 'ASC');
-                    }elseif ($sortBy === "old_to_new") {
-                        return $query->orderBy('id', 'ASC');
-                    }elseif ($sortBy === "new_to_old") {
-                        return $query->orderBy('id', 'DESC');
-                    }elseif ($sortBy === "active") {
-                        return $query->where('is_active', true);
-                    }elseif ($sortBy === "inactive") {
-                        return $query->where('is_active', false);
-                    }
-                });
-            })->paginate(10);
+            $record = FinSalesReceipt::with('customer', 'salesReceiptInvoice', 'staff:id,firstname,lastname')
+                ->when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where("receipt_Id", 'LIKE', '%' . $searchParam . '%')
+                        ->orWhereHas("customer", function ($query) use ($searchParam) {
+                            return $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
+                        });
+                })
+                ->when($sortBy, function ($query) use ($sortBy) {
+                    return $query->whereHas("customer", function ($query) use ($sortBy) {
+                        if ($sortBy === "alphabetically") {
+                            return $query->orderBy('institution_name', 'ASC');
+                        } elseif ($sortBy === "old_to_new") {
+                            return $query->orderBy('id', 'ASC');
+                        } elseif ($sortBy === "new_to_old") {
+                            return $query->orderBy('id', 'DESC');
+                        }
+                    });
+                })
+                ->when($filterBy, function ($query) use ($filterBy) {
+                    return $query->whereHas("customer", function ($query) use ($filterBy) {
+                        if ($filterBy === "active") {
+                            return $query->where('is_active', true);
+                        } elseif ($filterBy === "inactive") {
+                            return $query->where('is_active', false);
+                        }
+                    });
+                })
+                ->when($carbonDateFilter, function ($query) use ($carbonDateFilter) {
+                    return $query->where('created_at', '>=', $carbonDateFilter);
+                })
+                ->when($created_by_me, function ($query) use ($userId) {
+                    return $query->where('staff_id', $userId);
+                })
+                ->when($created_by_others, function ($query) use ($userId) {
+                    return $query->where('staff_id', '!=', $userId);
+                })
+                ->when($unallocated, function ($query) use ($userId) {
+                    return $query->where('staff_id', '!=', $userId);
+                })
+                ->orderBy("id", "DESC")
+                ->paginate(10);
 
-            if(is_null($record)){
+            if (is_null($record)) {
                 return JsonResponser::send(false, "Record not found", null, 200);
             }
 
@@ -94,14 +257,14 @@ class FinanceReceiptController extends Controller
             return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
     }
- 
-     //All Receipts Not Paginated
+
+    //All Receipts Not Paginated
     public function allReceiptsNotPaginated()
     {
         try {
             $record = FinSalesReceipt::with('salesReceiptInvoice')->get();
 
-            if(is_null($record)){
+            if (is_null($record)) {
                 return JsonResponser::send(false, "Record not found", null, 200);
             }
 
@@ -142,28 +305,28 @@ class FinanceReceiptController extends Controller
             $userId = $userInstance->id;
 
             $record = FinSalesReceipt::with('salesReceiptInvoice')
-            ->when($searchParam, function ($query) use ($searchParam) {
-                return $query->where("receipt_Id", 'LIKE', '%' . $searchParam . '%')
-                ->orWhereHas("customer", function ($query) use ($searchParam) {
-                    return $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
-                });
-            })->when($sortBy, function ($query) use ($sortBy){
-                return $query->whereHas("customer", function ($query) use ($sortBy) {
-                    if($sortBy === "alphabetically") {
-                        return $query->orderBy('institution_name', 'ASC');
-                    }elseif ($sortBy === "old_to_new") {
-                        return $query->orderBy('id', 'ASC');
-                    }elseif ($sortBy === "new_to_old") {
-                        return $query->orderBy('id', 'DESC');
-                    }elseif ($sortBy === "active") {
-                        return $query->where('is_active', true);
-                    }elseif ($sortBy === "inactive") {
-                        return $query->where('is_active', false);
-                    }
-                });
-            })->where('staff_id', $userId)->paginate(10);
+                ->when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where("receipt_Id", 'LIKE', '%' . $searchParam . '%')
+                        ->orWhereHas("customer", function ($query) use ($searchParam) {
+                            return $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
+                        });
+                })->when($sortBy, function ($query) use ($sortBy) {
+                    return $query->whereHas("customer", function ($query) use ($sortBy) {
+                        if ($sortBy === "alphabetically") {
+                            return $query->orderBy('institution_name', 'ASC');
+                        } elseif ($sortBy === "old_to_new") {
+                            return $query->orderBy('id', 'ASC');
+                        } elseif ($sortBy === "new_to_old") {
+                            return $query->orderBy('id', 'DESC');
+                        } elseif ($sortBy === "active") {
+                            return $query->where('is_active', true);
+                        } elseif ($sortBy === "inactive") {
+                            return $query->where('is_active', false);
+                        }
+                    });
+                })->where('staff_id', $userId)->paginate(10);
 
-            if(is_null($record)){
+            if (is_null($record)) {
                 return JsonResponser::send(false, "Record not found", null, 200);
             }
 
@@ -204,28 +367,28 @@ class FinanceReceiptController extends Controller
             $userId = $userInstance->id;
 
             $record = FinSalesReceipt::with('salesReceiptInvoice')
-            ->when($searchParam, function ($query) use ($searchParam) {
-                return $query->where("receipt_Id", 'LIKE', '%' . $searchParam . '%')
-                ->orWhereHas("customer", function ($query) use ($searchParam) {
-                    return $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
-                });
-            })->when($sortBy, function ($query) use ($sortBy){
-                return $query->whereHas("customer", function ($query) use ($sortBy) {
-                    if($sortBy === "alphabetically") {
-                        return $query->orderBy('institution_name', 'ASC');
-                    }elseif ($sortBy === "old_to_new") {
-                        return $query->orderBy('id', 'ASC');
-                    }elseif ($sortBy === "new_to_old") {
-                        return $query->orderBy('id', 'DESC');
-                    }elseif ($sortBy === "active") {
-                        return $query->where('is_active', true);
-                    }elseif ($sortBy === "inactive") {
-                        return $query->where('is_active', false);
-                    }
-                });
-            })->where('staff_id', '!=', $userId)->paginate(10);
+                ->when($searchParam, function ($query) use ($searchParam) {
+                    return $query->where("receipt_Id", 'LIKE', '%' . $searchParam . '%')
+                        ->orWhereHas("customer", function ($query) use ($searchParam) {
+                            return $query->where("institution_name", 'LIKE', '%' . $searchParam . '%');
+                        });
+                })->when($sortBy, function ($query) use ($sortBy) {
+                    return $query->whereHas("customer", function ($query) use ($sortBy) {
+                        if ($sortBy === "alphabetically") {
+                            return $query->orderBy('institution_name', 'ASC');
+                        } elseif ($sortBy === "old_to_new") {
+                            return $query->orderBy('id', 'ASC');
+                        } elseif ($sortBy === "new_to_old") {
+                            return $query->orderBy('id', 'DESC');
+                        } elseif ($sortBy === "active") {
+                            return $query->where('is_active', true);
+                        } elseif ($sortBy === "inactive") {
+                            return $query->where('is_active', false);
+                        }
+                    });
+                })->where('staff_id', '!=', $userId)->paginate(10);
 
-            if(is_null($record)){
+            if (is_null($record)) {
                 return JsonResponser::send(false, "Record not found", null, 200);
             }
 
@@ -241,7 +404,7 @@ class FinanceReceiptController extends Controller
      */
     public function createReceipt(Request $request)
     {
-        if(!auth()->user()->hasPermission('create.financeofficer.sales.receipts')){
+        if (!auth()->user()->hasPermission('create.financeofficer.sales.receipts')) {
             return JsonResponser::send(true, "Permission Denied :(", [], 401);
         }
         try {
@@ -254,8 +417,8 @@ class FinanceReceiptController extends Controller
 
             if (class_exists(Institution::class)) {
                 $customerID =  Institution::find($request->customer_id);
-                if(!$customerID){
-                    return JsonResponser::send(true, "Institution User Record(s) not found.", null, 200);
+                if (!$customerID) {
+                    return JsonResponser::send(true, "Institution Record(s) not found.", null, 200);
                 }
             }
             $receiptInvoices = $request->receipt_invoices;
@@ -264,21 +427,21 @@ class FinanceReceiptController extends Controller
 
             if ($request->proof_of_payment != null) {
                 $fileUrl = FileUploadHelper::multipleStringFileUpload($request->proof_of_payment, "Invoice");
-            }else{
+            } else {
                 $fileUrl = null;
             }
 
             if ($request->signature != null) {
                 $signatureUrl = FileUploadHelper::singleStringFileUpload($request->signature, "Signatures");
-            }else{
+            } else {
                 $signatureUrl = null;
             }
 
-            if(isset($request->emails)){
+            if (isset($request->emails)) {
                 foreach ($request->emails as $email) {
                     $emailString = implode('|', $request->emails);
                 }
-            }else{
+            } else {
                 $emailString = "";
             }
 
@@ -293,7 +456,7 @@ class FinanceReceiptController extends Controller
                 "due_date" => $request->due_date,
                 'comment' => $request->comment,
                 'email' => $emailString,
-                
+
                 'transaction_currency' => $request->transaction_currency,
                 'base_currency' => $request->base_currency,
                 'proof_of_payment' => $fileUrl,
@@ -303,7 +466,7 @@ class FinanceReceiptController extends Controller
                 'receipt_invoice_type' => $request->receipt_invoice_type,
                 'payment_method' => $request->payment_method,
                 'naira_equivalent' => $request->naira_equivalent,
-                'currency_amount' => $request->currency_amount,
+                'currency_amount' => $request->naira_equivalent * $request->total_amount,
                 'total_invoice_selected' => $request->total_invoice_selected,
 
                 //bank id, payment method, transactionID and paymentID needed for advance payment
@@ -313,12 +476,12 @@ class FinanceReceiptController extends Controller
                 'transactionId' => $request->receipt_invoice_type === "Advance Payment" ? $request->transactionID : null,
                 'paymentId' => $request->receipt_invoice_type === "Advance Payment" ? $request->paymentID : null,
             ]);
-        
-            if($request->receipt_invoice_type !== FinPaymentAdviceInterface::ADVANCE_PAYMENT){
+
+            if ($request->receipt_invoice_type !== FinPaymentAdviceInterface::ADVANCE_PAYMENT) {
                 foreach ($receiptInvoices as $key => $invoice) {
                     //update Invoice Payment
                     $InvoicePayment = FinSalesInvoice::where('customer_id', $request->customer_id)->where('id', $invoice['id'])->first();
-                    if(!is_null($InvoicePayment)){
+                    if (!is_null($InvoicePayment)) {
                         $InvoicePayment->update([
                             'total_amount_paid' => $InvoicePayment->total_amount_paid + $invoice['amount_to_be_paid']
                         ]);
@@ -327,13 +490,14 @@ class FinanceReceiptController extends Controller
                         'sales_receipt_id' => $receipt->id,
                         'company_id' => $companyId,
                         'sales_invoice_id' => $invoice['id'],
+
                         'invoice_amount' => $invoice['invoice_amount'],
                         'amount_due' => $invoice['amount_due'],
                         'amount_to_be_paid' => $invoice['amount_to_be_paid'],
                     ]);
                 }
             }
-        
+
             $currentUserInstance = UserMgtHelper::userInstance();
 
             $dataToLog = [
@@ -358,7 +522,7 @@ class FinanceReceiptController extends Controller
     public function show($id)
     {
         try {
-            
+
             $record = FinSalesReceipt::with(['customer', 'staff', 'salesReceiptInvoice'])->where('id', $id)->first();
 
             if (!$record) {
@@ -405,22 +569,20 @@ class FinanceReceiptController extends Controller
             }
 
             $settings = FinanceReceiptSettings::first();
-        
-            if($settings->template == 1 || is_null($settings)){
+
+            if ($settings->template == 1 || is_null($settings)) {
                 //Default
                 $pdf = PDF::loadView('receipt.receipt', ['invoice' => $record, 'settings' => $settings])->stream();
 
                 return $pdf->header('Content-Type', 'application/pdf')
-                ->header('Content-Disposition', 'inline; filename="receipt.pdf"');
-
-            }elseif ($settings->template == 2){
+                    ->header('Content-Disposition', 'inline; filename="receipt.pdf"');
+            } elseif ($settings->template == 2) {
                 //Classic
                 $pdf = PDF::loadView('receipt.receipt2', ['invoice' => $record, 'settings' => $settings])->stream();
 
                 return $pdf->header('Content-Type', 'application/pdf')
                     ->header('Content-Disposition', 'inline; filename="receipt.pdf"');
-
-            }else{
+            } else {
                 //Modern
                 $pdf = PDF::loadView('receipt.receipt3', ['invoice' => $record, 'settings' => $settings])->stream();
 
@@ -459,18 +621,18 @@ class FinanceReceiptController extends Controller
         }
 
         $settings = FinanceReceiptSettings::first();
-        
-        if($settings->template == 1 || is_null($settings)){
+
+        if ($settings->template == 1 || is_null($settings)) {
             //Default
             $pdf = PDF::loadView('receipt.receipt', ['receipt' => $record, 'settings' => $settings]);
             $filename = 'receipt.pdf';
             return $pdf->download($filename);
-        }elseif ($settings->template == 2){
+        } elseif ($settings->template == 2) {
             //Classic
             $pdf = PDF::loadView('receipt.receipt2', ['receipt' => $record, 'settings' => $settings]);
             $filename = 'receipt.pdf';
             return $pdf->download($filename);
-        }else{
+        } else {
             //Modern
             $pdf = PDF::loadView('receipt.receipt3', ['receipt' => $record, 'settings' => $settings]);
             $filename = 'receipt.pdf';
@@ -483,7 +645,7 @@ class FinanceReceiptController extends Controller
     {
         try {
             $unallocatedReceipts = Receipt::where("balance", '>', 0)->where("customer_id", $id)->get();
-            $unallocatedInvoices = Invoice::where("amount_due", '>', 0)->where("customer_id", $id)->get();  
+            $unallocatedInvoices = Invoice::where("amount_due", '>', 0)->where("customer_id", $id)->get();
             $unallocatedReceiptsCount = Receipt::where("balance", '>', 0)->where("customer_id", $id)->count();
             $unallocatedInvoicesCount = Invoice::where("amount_due", '>', 0)->where("customer_id", $id)->count();
             $unallocatedReceiptsSum = Receipt::where("balance", '>', 0)->where("customer_id", $id)->sum('balance');
@@ -510,7 +672,7 @@ class FinanceReceiptController extends Controller
     {
         $userInstance = UserMgtHelper::userInstance();
         $userId = $userInstance->id;
-        
+
         try {
             //id is customer id
 
@@ -521,7 +683,7 @@ class FinanceReceiptController extends Controller
                 $totalAmountToPayJson += $item['amount'];
             }
             $totalAmountToPay = $totalAmountToPayJson;
-            
+
             //receipts to reduce
             $amountToReduce = $request->json('amountsToReduce');
             $totalAmountToReduceJson = 0;
@@ -535,56 +697,56 @@ class FinanceReceiptController extends Controller
             if ($totalAmountToPay !== $totalAmountToReduce) {
                 return JsonResponser::send(true, 'Account addition and subtraction not balanced', null, 200);
             }
-            
+
             // Retrieve unallocated invoices and receipts
             $unallocatedInvoices = Invoice::where('amount_due', '>', 0)
                 ->where('customer_id', $id)
                 ->get();
-            
+
             $unallocatedReceipts = Receipt::where('balance', '>', 0)
                 ->where('customer_id', $id)
                 ->get();
-            
+
             foreach ($amountToPay as $inv) {
                 // Retrieve the invoice associated with this payment
                 $invoice = Invoice::find($inv['id']);
-                
+
                 if (!$invoice) {
                     continue; // Skip this payment if the associated invoice is not found
                 }
-    
+
                 $lastPayment = InvoicePayment::where('invoice_id', $invoice->id)
                     ->orderBy('created_at', 'desc')
                     ->first();
-            
+
                 $amountToBill = $lastPayment ? $lastPayment->amount_due : $invoice->amount_due;
-            
+
                 // Calculate the amount to be paid for this invoice
                 $invoiceEntry = current(array_filter($amountToPay, function ($invoice_entered) use ($invoice) {
                     return $invoice_entered['id'] == $invoice->id;
                 }));
-                
+
                 // If a payment entry is found, get the 'amount' field; otherwise, use 0
                 $amountToBePaidEntry = $invoiceEntry ? $invoiceEntry['amount'] : 0;
-                
+
                 $amountToBePaidEntry = min($amountToBePaidEntry, $amountToBill);
-                
+
                 $currentAmountDue = max(0.00, $amountToBill - $amountToBePaidEntry); // Ensure it's not negative
                 // $currentAmountDue = $amountToBill - $amountToBePaidEntry;
-            
+
                 // Update the invoice's fields
                 $invoice->amount_paid += $amountToBePaidEntry;
                 $invoice->amount_due = $currentAmountDue;
-                
-                
+
+
                 if ($invoice->amount_due <= 0.00) {
                     $invoice->payment_status = 'Paid' ?? 'Partial Payment';
                 }
-            
+
                 $invoice->save();
-                
+
                 $today = Carbon::now();
-            
+
                 // Create a record in the InvoicePayment table
                 InvoicePayment::create([
                     'customer_id' => $invoice->customer_id,
@@ -601,57 +763,57 @@ class FinanceReceiptController extends Controller
                     'proof_of_payment' => $fileUrl ?? null,
                     'staff_id' => $userId,
                 ]);
-            
+
                 // Update the total amount to pay
                 $totalAmountToPay -= $amountToBePaidEntry;
-            
+
                 // If there's nothing more to pay, break the loop
                 if ($totalAmountToPay === 0) {
                     break;
                 }
             }
-            
-            
+
+
             foreach ($amountToReduce as $rpt) {
                 $receipt = Receipt::find($rpt['id']);
-                
+
                 if (!$receipt) {
                     continue;
                 }
-                
+
                 $receiptEntry = current(array_filter($amountToReduce, function ($receipt_entered) use ($receipt) {
                     return $receipt_entered['id'] == $receipt->id;
                 }));
-                
+
                 // If a reduction entry is found, get the 'amount' field; otherwise, use 0
                 $amountToReduceEntry = $receiptEntry ? $receiptEntry['amount'] : 0;
-                
+
                 $amountToReduceEntry = min($amountToReduceEntry, $receipt->balance);
-                
+
                 $currentBalance = max(0.00, $receipt->balance - $amountToReduceEntry); // Ensure it's not negative
                 // $currentBalance = $receipt->balance - $amountToReduceEntry;
-        
+
                 // Update the receipt's balance
                 $receipt->balance = $currentBalance;
                 $receipt->save();
-        
+
                 // Update the total amount to reduce
                 $totalAmountToReduce -= $amountToReduceEntry;
-        
+
                 // If there's nothing more to reduce, break the loop
                 if ($totalAmountToReduce === 0) {
                     break;
                 }
             }
-            
-            
+
+
             $remainingInvoiceAmounts = [];
             foreach ($amountToPay as $invoice) {
                 $remainingInvoiceAmounts[$invoice['id']] = $invoice['amount'];
             }
-            
+
             $associations = [];
-            
+
             foreach ($amountToReduce as $receipt) {
                 $receiptAmount = $receipt['amount'];
                 foreach ($remainingInvoiceAmounts as $invoiceId => $remainingAmount) {
@@ -678,20 +840,19 @@ class FinanceReceiptController extends Controller
                     }
                 }
             }
-            
+
             // Insert associations into the ReceiptInvoice table
             foreach ($associations as $association) {
                 ReceiptInvoice::create($association);
             }
-            
-            
+
+
             return JsonResponser::send(false, 'Receipt Invoice Allocation successful', null, 201);
         } catch (\Throwable $error) {
             DB::rollBack();
             logger($error);
             return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
-        
     }
 
 
@@ -712,7 +873,7 @@ class FinanceReceiptController extends Controller
 
             if ($file = $request->proof_of_payment != null) {
                 $fileUrl = FileUploadHelper::singleStringFileUpload($file, "Invoice");
-            }else{
+            } else {
                 $fileUrl = null;
             }
 
@@ -743,7 +904,7 @@ class FinanceReceiptController extends Controller
                 'staff_id' => $userId,
             ]);
 
-           
+
             $getInitialInvoice->update([
                 'amount_paid' => $getInitialInvoice->amount_paid + $request->amount_to_record,
                 'amount_due' => $currentAmountDue,
@@ -754,14 +915,14 @@ class FinanceReceiptController extends Controller
 
 
 
-            $receiptID = UniqueIDHelper::generateConfiguredReceiptID(); 
+            $receiptID = UniqueIDHelper::generateConfiguredReceiptID();
 
             //Generate receipt for that payment
             //In record payment feature, invoice id is tied to the receipt
             $receipt = Receipt::create([
                 'customer_id' => $request->customer_id,
                 // 'store_id' => $request->store_id, //invoice not tied to store
-                'invoice_id' => $getInitialInvoice->id, 
+                'invoice_id' => $getInitialInvoice->id,
                 'receiptID' => $receiptID,
                 'issued_date' => $request->issued_date,
                 "due_date" => $request->due_date,
@@ -814,20 +975,20 @@ class FinanceReceiptController extends Controller
                 'staff_id' => $userId,
             ]);
 
-       
-            if($request->is_published == 1){
+
+            if ($request->is_published == 1) {
                 //Profit Center Helper Depending on Persianas Logic
                 $createPaymentEntries = SalesInvoicePaymentTwoHelper::createSalesInvoiceAccountEntries($request->amount_to_record, $request->profit_center_id, $getInitialInvoice->id, $request->bank_id);
                 if ($createPaymentEntries !== null) {
                     return JsonResponser::send(true, $createPaymentEntries, null, 200);
                 }
             }
-        
 
 
-            
 
-           
+
+
+
 
             // $staffInfo = Employee::where('id', $userId)->first();
             // $emails = $request->email;
@@ -893,20 +1054,20 @@ class FinanceReceiptController extends Controller
     {
         if ($request->isMethod('put')) {
             $rules = [
-            'customer_id' => 'required|exists:users,id',
-            'store_id' => 'required|exists:stores,id',
-            'receipt_type' => 'required|string',
-            'issued_date' => 'required|date',
-            'comment' => 'nullable|string',
-            'value' => 'required|string',
-            'billing_address' => 'nullable|string',
-            'proof_of_payment' => 'nullable|string',
-            'signature' => 'required|string',
-            'shipping_address' => 'nullable|string',
-            'invoice' => 'nullable|array',
-            'invoice.*.invoice_id' => 'nullable|exists:invoices,id',
+                'customer_id' => 'required|exists:users,id',
+                'store_id' => 'required|exists:stores,id',
+                'receipt_type' => 'required|string',
+                'issued_date' => 'required|date',
+                'comment' => 'nullable|string',
+                'value' => 'required|string',
+                'billing_address' => 'nullable|string',
+                'proof_of_payment' => 'nullable|string',
+                'signature' => 'required|string',
+                'shipping_address' => 'nullable|string',
+                'invoice' => 'nullable|array',
+                'invoice.*.invoice_id' => 'nullable|exists:invoices,id',
             ];
-        }else{
+        } else {
             $rules =  [
                 'customer_id' => 'required|exists:users,id',
                 'store_id' => 'required|exists:stores,id',
@@ -930,7 +1091,7 @@ class FinanceReceiptController extends Controller
 
     /**
      * Validate Email, Signature and File
-    */
+     */
     public function validateCreateReceiptOtherInfo(Request $request)
     {
         try {
@@ -953,7 +1114,7 @@ class FinanceReceiptController extends Controller
                 'file' => 'nullable|string',
                 'signature' => 'nullable|string',
             ];
-        }else{
+        } else {
             $rules =  [
                 'email' => 'required',
                 'file' => 'nullable|string',
@@ -964,7 +1125,7 @@ class FinanceReceiptController extends Controller
         $validate = Validator::make($request->all(), $rules);
         return $validate;
     }
-     
+
     private function validatePaymentReceived(Request $request)
     {
         $rules = [

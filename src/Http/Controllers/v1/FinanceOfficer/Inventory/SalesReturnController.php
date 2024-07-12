@@ -53,10 +53,10 @@ class SalesReturnController extends BaseController
                 $record = SalesReturn::with(
                     [
                         'staff:id,firstname,lastname',
-                        'order',
-                        'salesReturnProducts'
+                        'order.salesInvoice'
+                        // ,'salesReturnProducts'
                     ])
-                    ->where("section_id", $sectionID)
+                    // ->where("section_id", $sectionID)
                     ->when($searchParams, function ($query) use ($searchParams) {
                         return $query->where('salesReturnID', 'LIKE', '%' . $searchParams . '%')
                         ->orWhereHas('order', function($query) use ($searchParams) {
@@ -83,7 +83,7 @@ class SalesReturnController extends BaseController
                     ->when($status, function ($query) use ($status) {
                         return $query->where('status', $status);
                     })
-                    ->where("company", "packaging")
+                    // ->where("company", "packaging")
                     ->orderBy("created_at", "DESC");
 
                 $record = $export ? $record->get() : $record->paginate(10);
@@ -120,8 +120,8 @@ class SalesReturnController extends BaseController
         if (class_exists(SalesReturn::class) && class_exists(IncidenceGroup::class) ) {
 
             try {
-                $record = SalesReturn::with(['staff', 'order', 'salesReturnProducts'])
-                    ->where("company", "packaging")    
+                $record = SalesReturn::with(['staff:id,firstname,lastname', 'salesReturnFirstApproval:id,firstname,lastname', 'order.customer:id,institution_name', 'order.salesInvoice', 'salesReturnProducts.product:id,product_name,short_description'])
+                    // ->where("company", "packaging")    
                     ->find($id);
 
                 if(is_null($record)){
