@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Payroll;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Payroll;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -8,11 +8,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use SbscPackage\Procurement\Interfaces\RequestStatusInterface;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use SbscPackage\Hrms\Models\PayrollGroup;
 use SbscPackage\Hrms\Models\PayrollDetails;
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Sales;
+namespace Damoscky\AccountingFinance\Models\Sales;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
 
 class FinSalesReceiptInvoice extends Model
 {

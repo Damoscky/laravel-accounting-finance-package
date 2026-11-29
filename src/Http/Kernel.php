@@ -67,10 +67,10 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'check.permissions' => \SbscPackage\Finance\Http\Middleware\CheckPermissions::class,
+        'check.permissions' => \Damoscky\AccountingFinance\Http\Middleware\CheckPermissions::class,
 
         
-        'financemanager' => \SbscPackage\Finance\Http\Middleware\FinanceManagerMiddleware::class,
-        'financeofficer' => \SbscPackage\Finance\Http\Middleware\FinanceOfficerMiddleware::class,
+        'financemanager' => \Damoscky\AccountingFinance\Http\Middleware\FinanceManagerMiddleware::class,
+        'financeofficer' => \Damoscky\AccountingFinance\Http\Middleware\FinanceOfficerMiddleware::class,
     ];
 }

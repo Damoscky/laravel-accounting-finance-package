@@ -1,19 +1,19 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Configuration;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Responser\JsonResponser;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
-use SbscPackage\Finance\Http\Requests\Configuration\Localisation\LocalisationRequest;
-use SbscPackage\Finance\Models\Configuration\FinDefaultSetting;
-use SbscPackage\Finance\Models\Configuration\FinInvoiceSetting;
-use SbscPackage\Finance\Models\Configuration\FinLocalisationSettings;
-use SbscPackage\Finance\Models\Configuration\FinPurchaseReturnSetting;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Localisation\LocalisationRequest;
+use Damoscky\AccountingFinance\Models\Configuration\FinDefaultSetting;
+use Damoscky\AccountingFinance\Models\Configuration\FinInvoiceSetting;
+use Damoscky\AccountingFinance\Models\Configuration\FinLocalisationSettings;
+use Damoscky\AccountingFinance\Models\Configuration\FinPurchaseReturnSetting;
 
 class PurchaseReturnSettingsController extends BaseController
 {

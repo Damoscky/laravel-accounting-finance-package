@@ -1,16 +1,16 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Configuration;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Responser\JsonResponser;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
-use SbscPackage\Finance\Http\Requests\Configuration\Localisation\LocalisationRequest;
-use SbscPackage\Finance\Models\Configuration\FinCreditNoteSetting;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Localisation\LocalisationRequest;
+use Damoscky\AccountingFinance\Models\Configuration\FinCreditNoteSetting;
 
 class CreditNoteSettingsController extends BaseController
 {

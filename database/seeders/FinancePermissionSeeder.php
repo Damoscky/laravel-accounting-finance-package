@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Database\Seeders;
+namespace Damoscky\AccountingFinance\Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;

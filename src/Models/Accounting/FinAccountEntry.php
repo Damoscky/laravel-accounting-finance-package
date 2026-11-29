@@ -1,12 +1,12 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Accounting;
+namespace Damoscky\AccountingFinance\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
+use Damoscky\AccountingFinance\Models\ProfitCenter\FinProfitCenter;
 use App\Models\User;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 
 class FinAccountEntry extends Model
 {

@@ -1,20 +1,20 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Crm\Models\Institution;
-use SbscPackage\Finance\Exports\Sales\CustomerReportExport;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Exports\Sales\CustomerReportExport;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order;
 use App\Models\User;
-use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
 
 class CustomerController extends BaseController
 {

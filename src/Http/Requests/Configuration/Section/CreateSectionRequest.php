@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Requests\Configuration\Section;
+namespace Damoscky\AccountingFinance\Http\Requests\Configuration\Section;
 
 use Illuminate\Foundation\Http\FormRequest;
 

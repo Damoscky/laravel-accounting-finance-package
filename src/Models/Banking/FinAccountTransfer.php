@@ -1,11 +1,11 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Banking;
+namespace Damoscky\AccountingFinance\Models\Banking;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
 use App\Models\User;
 
 class FinAccountTransfer extends Model

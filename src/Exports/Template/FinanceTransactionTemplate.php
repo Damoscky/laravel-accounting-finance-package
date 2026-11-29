@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Exports\Template;
+namespace Damoscky\AccountingFinance\Exports\Template;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\Exportable;

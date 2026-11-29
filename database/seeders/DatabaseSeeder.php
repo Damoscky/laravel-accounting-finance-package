@@ -1,13 +1,13 @@
 <?php
 
-namespace SbscPackage\Finance\Database\Seeders;
+namespace Damoscky\AccountingFinance\Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use SbscPackage\Finance\Database\Seeders\FinancePermissionSeeder;
-use SbscPackage\Finance\Database\Seeders\FinanceRoleSeeder;
-use SbscPackage\Finance\Database\Seeders\FinanceUserSeeder;
-use SbscPackage\Finance\Database\Seeders\FinanceSeeder;
+use Damoscky\AccountingFinance\Database\Seeders\FinancePermissionSeeder;
+use Damoscky\AccountingFinance\Database\Seeders\FinanceRoleSeeder;
+use Damoscky\AccountingFinance\Database\Seeders\FinanceUserSeeder;
+use Damoscky\AccountingFinance\Database\Seeders\FinanceSeeder;
 
 class DatabaseSeeder extends Seeder
 {

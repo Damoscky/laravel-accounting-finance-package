@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Console;
+namespace Damoscky\AccountingFinance\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
@@ -25,6 +25,6 @@ class Kernel extends ConsoleKernel
         require base_path('routes/console.php');
 
         // \App\Console\Commands\FreshMigratePackageTables::class;
-        // \SbscPackage\Finance\Console\Commands\FreshMigratePackageTables::class;
+        // \Damoscky\AccountingFinance\Console\Commands\FreshMigratePackageTables::class;
     }
 }

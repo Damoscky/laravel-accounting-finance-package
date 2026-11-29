@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Interfaces;
+namespace Damoscky\AccountingFinance\Interfaces;
 
 interface FinPaymentAdviceInterface {
     const SINGLE = 'Single';
