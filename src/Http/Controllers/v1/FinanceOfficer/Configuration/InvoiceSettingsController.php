@@ -128,7 +128,7 @@ class InvoiceSettingsController extends BaseController
             'number_prefix' => 'required',
             'number_digit' => 'required',
             'next_number' => 'required',
-            'payment_terms' => 'required',
+            // 'payment_terms' => 'required',
             'title' => 'required',
             'subheading' => 'required',
             'address' => 'required',

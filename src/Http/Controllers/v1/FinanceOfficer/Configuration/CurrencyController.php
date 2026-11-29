@@ -371,8 +371,8 @@ class CurrencyController extends BaseController
                 'symbol_position' => 'required',
                 'decimal_mark' => 'required',
                 'thousands_separator' => 'required',
-                'currency' => 'required',
-                'currency_rate' => 'required',
+                // 'currency' => 'required',
+                // 'currency_rate' => 'required',
             ];
         } else {
             $rules = [
@@ -385,8 +385,8 @@ class CurrencyController extends BaseController
                 'symbol_position' => 'required',
                 'decimal_mark' => 'required',
                 'thousands_separator' => 'required',
-                'currency' => 'required',
-                'currency_rate' => 'required',
+                // 'currency' => 'required',
+                // 'currency_rate' => 'required',
             ];
         }
 

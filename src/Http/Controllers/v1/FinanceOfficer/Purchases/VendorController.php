@@ -118,6 +118,8 @@ class VendorController extends BaseController
                 ->with('company', 'contact', 'document', 'procurementVendorPayment.detailsVendor')
                 ->withSum('financePaymentAdvice as paymentAdvice', DB::raw('value'))
                 ->withCount('financePaymentAdvice as paymentAdviceIssued')
+                ->withSum('purchaseInvoices as purchaseInvoiceTotalValue', DB::raw('invoice_amount'))
+                ->withSum('purchaseInvoices as purchaseInvoiceOutstandingPayment', DB::raw('amount_due'))
                 ->where('id', $id)
                 ->first();
     
