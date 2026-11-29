@@ -1089,6 +1089,13 @@ class FinancePermissionSeeder extends Seeder
                 'model'       => 'Permission',
             ],
 
+            [
+                'name'        => 'Can View Finance Officer Profit Center',
+                'slug'        => 'view.financeofficer.profitcenter.profitcenter',
+                'description' => 'Finance Officer',
+                'model'       => 'Permission',
+            ],
+
         ];
 
         /*

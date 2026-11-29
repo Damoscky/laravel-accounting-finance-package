@@ -42,7 +42,7 @@ use Damoscky\AccountingFinance\Models\Finance\Settings\FinanceInvoiceSettings;
 use Damoscky\AccountingFinance\Models\Inventory\InventoryProduct;
 use Damoscky\AccountingFinance\Models\Product;
 
-class FinanceSalesInvoiceController extends Controller
+class FinanceSalesInvoiceController extends BaseController
 {
 
     public function dashboardStats(Request $request)

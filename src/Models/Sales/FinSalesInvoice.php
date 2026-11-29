@@ -74,7 +74,7 @@ class FinSalesInvoice extends Model
 
     public function invoiceHistories()
     {
-        return $this->hasMany(FinSalesInvoiceHistory::class);
+        return $this->hasMany(FinSalesInvoiceHistory::class, 'invoice_id');
     }
 
     public function salesInvoiceAccountEntry()

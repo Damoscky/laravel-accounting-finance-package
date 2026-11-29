@@ -62,19 +62,26 @@ class VendorController extends BaseController
                 })
                 ->withSum('procurementVendorPayment as openBills', DB::raw('amount - total_amount_paid'))
                 // ->withSum('procurementVendorPayment as overdueBills', function ($query) {
-                //     $query->select(DB::raw('sum(amount - total_amount_paid)'))
-                //           ->whereRaw('due_date < CURDATE()');
+                //     $query->where('due_date', '<', now());
+                //     return DB::raw('sum(amount - total_amount_paid)');
                 // })
                 ->withSum('procurementVendorPayment as billsPaid', 'total_amount_paid');
 
-                if($export){
-                    $records = $records->get();
-                    return Excel::download(new PurchaseVendorReportExport($records), 'purchasevendorreportdata.xlsx');
-                }else{
-                    $records = $records->paginate(10);
-                    return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
-                }
+                $records = $export ? $records->get() : $records->paginate(10);
 
+                $records->each(function ($record) {
+                    $record->over_due = 5000.00;
+                });
+
+                return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+
+                // if($export){
+                //     $records = $records->get();
+                //     return Excel::download(new PurchaseVendorReportExport($records), 'purchasevendorreportdata.xlsx');
+                // }else{
+                //     $records = $records->paginate(10);
+                //     return JsonResponser::send(false, 'Record(s) found successfully.', $records, 200);
+                // }
             }else{
                 return JsonResponser::send(true, "Please install Procurement management module.", null, 200);
             }

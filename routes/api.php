@@ -21,6 +21,7 @@ use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Accounting\Jou
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\BankController as FinanceOfficerBankController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\TransactionController as FinanceOfficerTransactionController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\TransferController as FinanceOfficerTransferController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\AccountReconciliationController as FinanceOfficerAccountReconciliationController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory\TransferGoodsController as FinanceOfficerTransferGoodsController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory\PurchaseReturnController as FinanceOfficerPurchaseReturnController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory\SalesReturnController as FinanceOfficerSalesReturnController;
@@ -31,12 +32,23 @@ use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\Customer
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\SalesInvoiceController as FinanceOfficerSalesInvoiceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\FinanceReceiptController as FinanceOfficerFinanceReceiptController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\FinanceSalesReturnController as FinanceOfficerFinanceSalesReturnController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\VendorController as FinanceOfficerVendorController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseOrderController as FinanceOfficerPurchaseOrderController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInvoiceController as FinanceOfficerPurchaseInvoiceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PaymentAdviceController as FinanceOfficerPaymentAdviceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchasePaymentInvoiceController as FinanceOfficerPurchasePaymentInvoiceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Payroll\PayrollController as FinanceOfficerPayrollController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval\PackagingController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval\RenewableController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\CustomerReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\InventoryReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\PayrollReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\PurchaseReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\ReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Dashboard\FinanceDashboardController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\GeneralController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -60,6 +72,8 @@ Route::group(["prefix" => "v1/finance"], function () {
         
         Route::group(['prefix' => 'general'], function () {
             // Route::post('/all_Finance_paginated', [GeneralController::class, 'allFinanceProductPaginated']);
+            Route::get('/all_products', [GeneralController::class, 'inventoryProducts']);
+            Route::get('/all_product_categories', [GeneralController::class, 'inventoryProductCategories']);
         });
 //test
         
@@ -88,19 +102,39 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::post('/index', [FinanceOfficerSalesInvoiceController::class, 'allSalesInvoices']);
                 Route::get('/customers', [FinanceOfficerSalesInvoiceController::class, 'allCustomerNotPaginated']);
                 Route::get('/customer/{id}', [FinanceOfficerSalesInvoiceController::class, 'singleCustomer']);
-                Route::get('/single/{id}', [FinanceOfficerSalesInvoiceController::class, 'show']);
                 Route::get('/email/customer/{id}', [FinanceOfficerSalesInvoiceController::class, 'sendInvoiceViaEmail']);
+                Route::get('/single/{id}', [FinanceOfficerSalesInvoiceController::class, 'show']);
                 Route::get('/not-paginated', [FinanceOfficerSalesInvoiceController::class, 'allSalesInvoicesNotPaginated']);
                 Route::post('/create', [FinanceOfficerSalesInvoiceController::class, 'createSalesInvoice']);
                 Route::put('/update/{id}', [FinanceOfficerSalesInvoiceController::class, 'updateSalesInvoice']);
+                Route::put('/update_status/{id}', [FinanceOfficerSalesInvoiceController::class, 'updateSalesInvoiceStatus']);
             });
 
             Route::group(['prefix' => 'receipt'], function () {
                 Route::post('/index', [FinanceOfficerFinanceReceiptController::class, 'index']);
                 Route::post('/create', [FinanceOfficerFinanceReceiptController::class, 'createReceipt']);
-                Route::post('/by-me', [FinanceOfficerFinanceReceiptController::class, 'allReceiptsByMeallReceiptsByMe']);
+                Route::post('/by-me', [FinanceOfficerFinanceReceiptController::class, 'allReceiptsByMe']);
                 Route::post('/by-others', [FinanceOfficerFinanceReceiptController::class, 'allReceiptsByOthers']);
                 Route::get('/{id}', [FinanceOfficerFinanceReceiptController::class, 'show']);
+            });
+
+            Route::group(['prefix' => 'salesreturn'], function () {
+                Route::get('/stats', [FinanceOfficerFinanceSalesReturnController::class, 'dashboardStats']);
+                Route::post('/all', [FinanceOfficerFinanceSalesReturnController::class, 'allSalesReturnFinance']);
+                Route::post('/all_new', [FinanceOfficerFinanceSalesReturnController::class, 'allSalesReturn']);
+                Route::post('/create_sales_return', [FinanceOfficerFinanceSalesReturnController::class, 'createSalesReturn']);
+                Route::get('/{id}', [FinanceOfficerFinanceSalesReturnController::class, 'show']);
+                Route::get('/instore/{id}', [FinanceOfficerFinanceSalesReturnController::class, 'showInstore']);
+            });
+
+            Route::group(['prefix' => 'creditnote'], function () {
+                Route::get('/generate_id', [FinanceOfficerFinanceSalesReturnController::class, 'generateCreditNoteID']);
+                Route::get('/stats', [FinanceOfficerFinanceSalesReturnController::class, 'dashboardStatsCreditNote']);
+                Route::post('/all', [FinanceOfficerFinanceSalesReturnController::class, 'allCreditNotes']);
+                Route::post('/create_credit_note', [FinanceOfficerFinanceSalesReturnController::class, 'createCreditNote']);
+                Route::get('/{id}', [FinanceOfficerFinanceSalesReturnController::class, 'showCreditNote']);
+                Route::get('/preview/{id}', [FinanceOfficerFinanceSalesReturnController::class, 'previewCreditNote']);
+                Route::get('/download/{id}', [FinanceOfficerFinanceSalesReturnController::class, 'downloadCreditNote']);
             });
         });
 
@@ -152,13 +186,17 @@ Route::group(["prefix" => "v1/finance"], function () {
             });
 
             Route::group(['prefix' => 'transactions'], function () {
-                Route::get('/stats', [FinanceOfficerTransactionController::class, 'dashboardStats']);
+                // Route::get('/stats', [FinanceOfficerTransactionController::class, 'dashboardStats']);
+                Route::post('/index', [FinanceOfficerTransactionController::class, 'allFinanceTransactions']);
+                Route::get('/show_transaction/{id}', [FinanceOfficerTransactionController::class, 'singleTransaction']);
                 Route::get('/groups_not_paginated', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroupsNotPaginated']);
+                Route::get('/stats', [FinanceOfficerTransactionController::class, 'finacialTransactionStats']);
                 Route::post('/all_groups', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroups']);
                 Route::post('/all_groups/not_grouped', [FinanceOfficerTransactionController::class, 'allFinanceTransactionGroupsV2']);
                 Route::post('/create', [FinanceOfficerTransactionController::class, 'createFinanceTransaction']);
                 Route::get('/show/{id}', [FinanceOfficerTransactionController::class, 'viewFinanceTransactionGroup']);
                 Route::put('/update/{id}', [FinanceOfficerTransactionController::class, 'updateFinanceTransactionGroup']);
+                Route::put('/update_transaction/{id}', [FinanceOfficerTransactionController::class, 'updateFinanceTransaction']);
                 Route::delete('/delete/{id}', [FinanceOfficerTransactionController::class, 'deleteFinanceTransactionGroup']);
                 Route::delete('/single/delete/{id}', [FinanceOfficerTransactionController::class, 'deleteSingleFinanceTransaction']);
                 Route::get('/export-transaction-template', [FinanceOfficerTransactionController::class, 'downloadTemplate']);
@@ -173,6 +211,17 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/show/{id}', [FinanceOfficerTransferController::class, 'show']);
                 Route::put('/update/{id}', [FinanceOfficerTransferController::class, 'updateTransfer']);
                 Route::delete('/delete/{id}', [FinanceOfficerTransferController::class, 'deleteTransfer']);
+            });
+
+            Route::group(['prefix' => 'reconciliation'], function () {
+                Route::get('/stats', [FinanceOfficerAccountReconciliationController::class, 'dashboardStats']);
+                Route::post('/all_reconciliation', [FinanceOfficerAccountReconciliationController::class, 'allAccountReconciliation']);
+                Route::post('/all_statements', [FinanceOfficerAccountReconciliationController::class, 'allBankStatements']);
+                Route::get('/export-banktemplate', [FinanceOfficerAccountReconciliationController::class, 'getDownload']);
+                Route::post('/upload-bankstatement', [FinanceOfficerAccountReconciliationController::class, 'uploadBankStatement']);
+                Route::post('/reconcile', [FinanceOfficerAccountReconciliationController::class, 'reconcileBankStatement']);
+                Route::get('/show/{id}', [FinanceOfficerAccountReconciliationController::class, 'singleReconcilaition']);
+                Route::get('/download-reconciliation-report/{id}', [FinanceOfficerAccountReconciliationController::class, 'downloadReconciliationReport']);
             });
         });
 
@@ -349,6 +398,98 @@ Route::group(["prefix" => "v1/finance"], function () {
                 Route::get('/index', [FinanceOfficerReceiptSettingsController::class, 'index']);
                 Route::post('/create', [FinanceOfficerReceiptSettingsController::class, 'create']);
             });
+        });
+        
+         // Inventory Adjustment Approval
+        Route::group(['prefix' => 'inventoryadjustmentapproval'], function () {
+
+            // Renewable
+            Route::group(['prefix' => 'renewable'], function () {
+                Route::post('/', [RenewableController::class, 'index']);
+                Route::get('/{id}', [RenewableController::class, 'show']);
+                Route::get('/stats/index', [RenewableController::class, 'stats']);
+                Route::put('/approve/{id}', [RenewableController::class, 'approve']);
+                Route::put('/decline/{id}', [RenewableController::class, 'decline']);
+            });
+
+            // Packaging
+            Route::group(['prefix' => 'packaging'], function () {
+                Route::post('/', [PackagingController::class, 'index']);
+                Route::get('/{id}', [PackagingController::class, 'show']);
+                Route::get('/stats/index', [PackagingController::class, 'stats']);
+                Route::put('/approve/{id}', [PackagingController::class, 'approve']);
+                Route::put('/decline/{id}', [PackagingController::class, 'decline']);
+            });
+        });
+
+        // Reports
+        Route::group(['prefix' => 'report'], function () {
+
+            // Financial Report List
+            Route::group(['prefix' => 'financial_position'], function () {
+                Route::post('/', [ReportController::class, 'statementOfFinancialPosition']);
+                Route::post('/profit_or_loss', [ReportController::class, 'profitOrLoss']);
+                Route::post('/profit_or_loss/by_profitCenter', [ReportController::class, 'profitOrLossByProfitCenter']);
+                Route::post('/profit_or_loss/by_year', [ReportController::class, 'profitOrLossByYearToYear']);
+                Route::post('/profit_or_loss/by_location', [ReportController::class, 'profitOrLossByLocation']);
+                Route::post('/profit_or_loss/by_quarter', [ReportController::class, 'profitOrLossByQuarter']);
+                Route::post('/trial_balance', [ReportController::class, 'trialBalance']);
+                Route::post('/general_ledger', [ReportController::class, 'generalLedger']);
+                Route::post('/cash_flow', [ReportController::class, 'statementOfCashFlow']);
+                Route::post('/age_receivables', [ReportController::class, 'ageReceivables']);
+                Route::post('/journal_entries', [ReportController::class, 'juornalEntries']);
+            });
+
+             // Customer Report
+            Route::group(['prefix' => 'customer'], function () {
+                Route::post('/balance_summary', [CustomerReportController::class, 'balanceSummary']);
+                Route::post('/list', [CustomerReportController::class, 'customerList']);
+                Route::post('/sales_order', [CustomerReportController::class, 'salesOrder']);
+                Route::post('/invoice', [CustomerReportController::class, 'invoice']);
+                Route::post('/ageing_analysis', [CustomerReportController::class, 'ageingAnalysis']);
+                Route::post('/unpaid_invoices', [CustomerReportController::class, 'customerUnpaidInvoice']);
+                Route::post('/sales_by_customer', [CustomerReportController::class, 'salesByCustomer']);
+                Route::post('/sales_by_location', [CustomerReportController::class, 'salesByLocation']);
+                Route::post('/sales_by_product', [CustomerReportController::class, 'salesByProduct']);
+                Route::post('/sales_by/profit_center', [CustomerReportController::class, 'salesByProfitCenter']);
+            });
+
+            // Purchase Report
+            Route::group(['prefix' => 'purchase'], function () {
+                Route::post('/balance_summary', [PurchaseReportController::class, 'balanceSummary']);
+                Route::post('/unpaid_bills', [PurchaseReportController::class, 'unpaidBills']);
+                Route::post('/ageing_analysis', [PurchaseReportController::class, 'ageingAnalysis']);
+                Route::post('/by_category', [PurchaseReportController::class, 'byCategory']);
+                Route::post('/by_product', [PurchaseReportController::class, 'byProduct']);
+                Route::post('/supplier_information', [PurchaseReportController::class, 'supplierInformation']);
+                Route::post('/supplier_ledger', [PurchaseReportController::class, 'supplierLedger']);
+            });
+
+            // Inventory Report
+            Route::group(['prefix' => 'inventory'], function () {
+                Route::post('/product_list', [InventoryReportController::class, 'productList']);
+                Route::post('/activity_report', [InventoryReportController::class, 'activityReport']);
+                Route::post('/product/list_code', [InventoryReportController::class, 'productListCode']);
+            });
+
+            // Payroll Report
+            Route::group(['prefix' => 'payroll'], function () {
+                Route::post('/pyament_smmary', [PayrollReportController::class, 'paymentSummary']);
+                Route::post('/staff_record', [PayrollReportController::class, 'staffRecord']);
+            });
+        });
+
+         // Dashboard
+        Route::group(['prefix' => 'dashboard'], function () {
+            Route::post('/sales/overview', [FinanceDashboardController::class, 'salesOverview']);
+            Route::post('/sales/receiveable', [FinanceDashboardController::class, 'salesReceivable']);
+            Route::post('/supplier/analytics', [FinanceDashboardController::class, 'supplierAnalytics']);
+            Route::post('/working_capital/analytics', [FinanceDashboardController::class, 'workingCapitalAnalytics']);
+            Route::post('/payroll/overview', [FinanceDashboardController::class, 'payrollOverview']);
+            Route::post('/customer/payment_overview', [FinanceDashboardController::class, 'paymentOverviewCustomer']);
+            Route::post('/vendor/payment_overview', [FinanceDashboardController::class, 'vendorPaymentOverview']);
+            Route::post('/profile', [FinanceDashboardController::class, 'dashboardProfile']);
+            Route::post('/settings/create', [FinanceDashboardController::class, 'createDashboardSetting']);
         });
     });
 });

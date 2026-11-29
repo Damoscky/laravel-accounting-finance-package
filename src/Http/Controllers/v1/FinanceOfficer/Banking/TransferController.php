@@ -134,7 +134,7 @@ class TransferController extends BaseController
                 'transaction_date' => $request->transaction_date,
                 'amount' => $request->amount,
                 'description' => $request->description,
-                'referenceID' => $request->referenceId,
+                'referenceID' => $request->referenceID,
                 'profit_center_id' => $request->profit_center_id,
                 'staff_id' => $userId
             ]);
@@ -149,10 +149,11 @@ class TransferController extends BaseController
                 'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
                 'amount' => $request->amount,
                 'financeTransactionDescription' => $request->description,
-                'financeTransactionreferenceID' => $request->referenceId, 
+                'financeTransactionreferenceID' => $request->referenceID, 
                 'profitCenterId' => $request->profit_center_id
             ];
 
+            
             $accountEntries = AccountEntriesTransactionHelper::doubleEntry($accountEntryHelperData);
 
             if(!$accountEntries){
@@ -256,7 +257,7 @@ class TransferController extends BaseController
             'company_id' => isset($userCompanyId) ? $userCompanyId : 1,
             'amount' => $request->amount,
             'financeTransactionDescription' => $request->description,
-            'financeTransactionreferenceID' => $request->referenceId, 
+            'financeTransactionreferenceID' => $request->referenceID, 
             'profitCenterId' => $request->profit_center_id
         ];
 

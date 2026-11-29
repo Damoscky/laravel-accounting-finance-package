@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\v2\Finance\Sales;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
 use App\Exports\Finance\InvoiceReportExport;
 use App\Helpers\FileUploadHelper;
@@ -37,7 +37,7 @@ use App\Models\Finance\ReceiptHistory;
 use App\Models\Finance\SalesInvoiceAccountEntry;
 use App\Models\Inventory\InventoryProduct;
 
-class FinanceReoccurringSalesInvoiceController extends Controller
+class FinanceReoccurringSalesInvoiceController extends BaseController
 {
     //Sales Index Stats
     public function dashboardStats(Request $request)

@@ -4,6 +4,7 @@ namespace Damoscky\AccountingFinance\Models\Purchase;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use SbscPackage\Procurement\Models\ProcurementVendor\VendorPayment;
 
 class FinPaymentAdviceInvoice extends Model
 {

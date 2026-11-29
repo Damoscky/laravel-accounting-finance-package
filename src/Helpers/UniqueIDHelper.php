@@ -3,8 +3,10 @@
 namespace Damoscky\AccountingFinance\Helpers;
 
 use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinCreditNoteSetting;
 use Damoscky\AccountingFinance\Models\Configuration\FinSalesInvoiceSettings;
 use Damoscky\AccountingFinance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Sales\FinCreditNote;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
 
@@ -65,7 +67,7 @@ class UniqueIDHelper
 
     public static function generateConfiguredReceiptId()
 	{
-        $prefix = "INV-";
+        $prefix = "RPT-";
         $no_of_digits =  7;
 
         $latestRecord = FinSalesReceipt::latest()->first();
@@ -80,7 +82,22 @@ class UniqueIDHelper
         return $newId;
 	}
 
-   
 
-  
+    public static function generateConfiguredCreditNoteId()
+	{
+        $settings = FinCreditNoteSetting::first();
+        $prefix = $settings->number_prefix ?? "CN-";
+        $no_of_digits = $settings->number_of_digits ?? 7;
+
+        $latestRecord = FinCreditNote::latest()->first();
+        $latestId = $latestRecord ? intval(substr($latestRecord->creditNoteID, strlen($prefix))) : 0;
+
+        do {
+            $latestId = self::generatePaddedId($latestId, $no_of_digits);
+            $newId = $prefix . $latestId;
+            $existingRecord = FinCreditNote::where('creditNoteID', $newId)->first();
+        } while ($existingRecord);
+
+        return $newId;
+	} 
 }

@@ -138,7 +138,11 @@ class ChartOfAccountController extends BaseController
 
         DB::beginTransaction();
         try {
-            
+            $checkIfNameExists = FinChartOfAccount::where("name", $request->name)->first();
+            if($checkIfNameExists){
+                return JsonResponser::send(true, "Name already exists.", null, 400);
+            }
+
             $getSubCategoryInfo = FinAccountSubCategory::where("id", $request->account_sub_category_id)->first();
             if (is_null($getSubCategoryInfo)){
                 return JsonResponser::send(true, "Invalid account type selected", null, 200);
@@ -191,6 +195,7 @@ class ChartOfAccountController extends BaseController
             DB::commit();
             return JsonResponser::send(false, 'Account created successfully!', $coa, 200);
         } catch (\Throwable $th) {
+            DB::rollback();
             logger($th);
          return JsonResponser::send(true, 'Internal server error', $th->getMessage(), 500);
         }
@@ -208,6 +213,7 @@ class ChartOfAccountController extends BaseController
         $userId = $userInstance->id;
 
         try {
+            DB::beginTransaction();
             $record = FinChartOfAccount::find($id);
 
             if(is_null($record)){
@@ -222,15 +228,15 @@ class ChartOfAccountController extends BaseController
             //check db if account_number or reference_code
             $dbCheck = FinChartOfAccount::
                 where("account_number", $request->account_number)
-                ->where("reference_code", $request->reference_code)
-                ->where('id', '!=' ,$id)
+                ->orWhere("reference_code", $request->reference_code)
+                ->orWhere("name", $request->name)
+                ->where('id', '!=', $id)
                 ->first();
 
             if($dbCheck){
-                return JsonResponser::send(true, "Account number or Reference code already exists for an account", null, 200);
+                return JsonResponser::send(true, "Account name, number or Reference code already exists for another account", null, 200);
             }
 
-            DB::beginTransaction();
 
             $record->update([
                 'account_type_id' =>  $getSubCategoryInfo->account_type_id,
@@ -463,8 +469,7 @@ class ChartOfAccountController extends BaseController
     public function allChatOfAccountNotPaginated()
     {
         try {
-            $record = FinChartOfAccount::all();
-
+            $record = FinChartOfAccount::select('id', 'name', 'account_number', 'account_type_id', 'account_category_id', 'account_sub_category_id')->with('accountType:id,name', 'accountCategory:id,name', 'subCategory:id,name')->get();
             if ($record->isEmpty()) {
                 return JsonResponser::send(true, 'Record not found', null, 200);
             }
@@ -621,7 +626,4 @@ class ChartOfAccountController extends BaseController
             return JsonResponser::send(true, 'Internal server error', $error->getMessage(), 500);
         }
     }
-
-    
-
 }
