@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -9,11 +9,11 @@ use Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Banking\BankExport;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Models\Banking\FinBank;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Exports\Banking\BankExport;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Models\Banking\FinBank;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class BankController extends BaseController
 {

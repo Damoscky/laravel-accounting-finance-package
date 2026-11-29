@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Configuration;
+namespace Damoscky\AccountingFinance\Models\Configuration;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

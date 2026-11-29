@@ -1,13 +1,13 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Purchase;
+namespace Damoscky\AccountingFinance\Models\Purchase;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\Banking\FinBank;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Banking\FinBank;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 use App\Models\User;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
 

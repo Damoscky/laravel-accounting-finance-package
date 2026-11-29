@@ -1,15 +1,15 @@
 <?php
 
-namespace SbscPackage\Finance\Database\Seeders;
+namespace Damoscky\AccountingFinance\Database\Seeders;
 
-use SbscPackage\Finance\Models\FinanceCategory;
-use SbscPackage\Finance\Models\FinanceMeasurement;
-use SbscPackage\Finance\Models\FinanceSubCategory;
-use SbscPackage\Finance\Models\FinanceProduct;
+use Damoscky\AccountingFinance\Models\FinanceCategory;
+use Damoscky\AccountingFinance\Models\FinanceMeasurement;
+use Damoscky\AccountingFinance\Models\FinanceSubCategory;
+use Damoscky\AccountingFinance\Models\FinanceProduct;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 
 class FinanceSeeder extends Seeder
 {

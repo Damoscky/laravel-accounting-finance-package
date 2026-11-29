@@ -1,29 +1,29 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Sales\SalesInvoiceReportExport;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Helpers\UniqueIDHelper;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Exports\Sales\SalesInvoiceReportExport;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Helpers\UniqueIDHelper;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use Illuminate\Support\Facades\Validator;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order as SalesOrder;
 use SbscPackage\Crm\Models\Institution;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoiceAccountEntry;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoiceHistory;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoiceProduct;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceAccountEntry;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceHistory;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceProduct;
 use Illuminate\Support\Facades\Mail;
-use SbscPackage\Finance\Mail\FinSalesInvoiceEmail;
+use Damoscky\AccountingFinance\Mail\FinSalesInvoiceEmail;
 
 // use SbscPackage\Inventory\Exports\ReportExport;
 

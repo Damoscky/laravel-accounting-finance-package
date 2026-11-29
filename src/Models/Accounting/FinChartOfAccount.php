@@ -1,11 +1,11 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Accounting;
+namespace Damoscky\AccountingFinance\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Banking\FinAccountTransfer;
-use SbscPackage\Finance\Models\Budget\FinBudget;
+use Damoscky\AccountingFinance\Models\Banking\FinAccountTransfer;
+use Damoscky\AccountingFinance\Models\Budget\FinBudget;
 
 class FinChartOfAccount extends Model
 {

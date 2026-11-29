@@ -1,11 +1,11 @@
 <?php
 
-namespace SbscPackage\Finance\Helpers;
+namespace Damoscky\AccountingFinance\Helpers;
 
-use SbscPackage\Finance\Models\ProfitCenterTransaction;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\ProfitCenterTransaction;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenterTransaction;
+use Damoscky\AccountingFinance\Models\ProfitCenter\FinProfitCenterTransaction;
 
 class ProfitCenterHelper
 {

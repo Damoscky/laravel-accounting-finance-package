@@ -1,11 +1,11 @@
 {
-	"name": "sbscphp/finance",
+	"name": "damoscky/accounting-finance",
 	"description": "Adds the finance package to package.app",
 	"type": "library",
 	"authors": [
 		{
-			"name": "Software Business Solution Consulting",
-			"email": "sbscphp@sbsc.net"
+			"name": "Damoscky",
+			"email": "akinwunmi.damilola@yahoo.com"
 		}
 	],
 	"require": {
@@ -16,21 +16,21 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"SbscPackage\\Finance\\": "src",
-			"SbscPackage\\Finance\\Database\\": "database/"
+			"Damoscky\\AccountingFinance\\": "src",
+			"Damoscky\\AccountingFinance\\Database\\": "database/"
 		}
 	},
 	"repositories": [
 		{
 			"type": "vcs", 
-			"url":  "git@github.com:sbscphp/finance-api.git"
+			"url":  "git@github.com:Damoscky/laravel-accounting-finance-package.git"
 		}
 	 ],
 
 	"extra": {
 		"laravel": {
 			"providers": [
-				"SbscPackage\\Finance\\FinanceServiceProvider"
+				"Damoscky\\AccountingFinance\\FinanceServiceProvider"
 			]
 		}
 	}

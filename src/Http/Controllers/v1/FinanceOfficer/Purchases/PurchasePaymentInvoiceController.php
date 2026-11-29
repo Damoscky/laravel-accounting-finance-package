@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -8,17 +8,17 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
 use Illuminate\Support\Facades\Validator;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
 use SbscPackage\Procurement\Models\Officer\ProcurementDetailsVendor;
-use SbscPackage\Finance\Exports\Purchases\PurchaseVendorReportExport;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\Purchase\FinPurchaseInvoicePayment;
-use SbscPackage\Finance\Models\Purchase\FinPurchaseInvoicePaymentGroup;
+use Damoscky\AccountingFinance\Exports\Purchases\PurchaseVendorReportExport;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Purchase\FinPurchaseInvoicePayment;
+use Damoscky\AccountingFinance\Models\Purchase\FinPurchaseInvoicePaymentGroup;
 use SbscPackage\Procurement\Interfaces\RequestStatusInterface;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use SbscPackage\Procurement\Models\ProcurementVendor\VendorPayment;
 
 class PurchasePaymentInvoiceController extends BaseController

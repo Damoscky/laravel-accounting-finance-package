@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Interfaces;
+namespace Damoscky\AccountingFinance\Interfaces;
 
 interface FinAccountSubCategoryInterface {
     const CASH_AND_BANK = 'cash-and-bank';

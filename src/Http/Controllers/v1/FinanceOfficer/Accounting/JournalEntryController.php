@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Accounting;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Accounting;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -9,15 +9,15 @@ use Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Accounting\JournalEntryExport;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Exports\Accounting\JournalEntryExport;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use Illuminate\Validation\Rule;
-use SbscPackage\Finance\Models\Accounting\FinAccountEntry;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntrySetting;
-use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenterTransaction;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\Accounting\FinAccountEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntrySetting;
+use Damoscky\AccountingFinance\Models\ProfitCenter\FinProfitCenterTransaction;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class JournalEntryController extends BaseController
 {

@@ -1,14 +1,14 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Configuration;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Responser\JsonResponser;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Http\Requests\Configuration\Localisation\LocalisationRequest;
-use SbscPackage\Finance\Models\Configuration\FinLocalisationSettings;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Localisation\LocalisationRequest;
+use Damoscky\AccountingFinance\Models\Configuration\FinLocalisationSettings;
 
 class LocalisationController extends BaseController
 {
