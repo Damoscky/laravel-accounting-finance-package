@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -8,13 +8,13 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
 use SbscPackage\Procurement\Models\Officer\ProcurementDetailsVendor;
-use SbscPackage\Finance\Exports\Purchases\PurchaseVendorReportExport;
+use Damoscky\AccountingFinance\Exports\Purchases\PurchaseVendorReportExport;
 use SbscPackage\Procurement\Interfaces\RequestStatusInterface;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class PurchaseInvoiceController extends BaseController
 {

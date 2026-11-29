@@ -1,22 +1,22 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Configuration;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Configuration\CompanyReportExport;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UniqueIDHelper;
+use Damoscky\AccountingFinance\Exports\Configuration\CompanyReportExport;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UniqueIDHelper;
 use Illuminate\Support\Str;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Http\Requests\Configuration\Company\CreateCompanyRequest;
-use SbscPackage\Finance\Http\Requests\Configuration\Company\UpdateCompanyRequest;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Company\CreateCompanyRequest;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Company\UpdateCompanyRequest;
 
 class CompanyController extends BaseController
 {

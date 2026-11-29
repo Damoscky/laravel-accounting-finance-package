@@ -1,10 +1,10 @@
 <?php
 
-namespace SbscPackage\Finance\Database\Seeders;
+namespace Damoscky\AccountingFinance\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
-use SbscPackage\Finance\Interfaces\UserStatusInterface;
+use Damoscky\AccountingFinance\Interfaces\UserStatusInterface;
 use App\Models\User;
 
 

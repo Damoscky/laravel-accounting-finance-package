@@ -1,15 +1,15 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Sales;
+namespace Damoscky\AccountingFinance\Models\Sales;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
-use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
+use Damoscky\AccountingFinance\Models\ProfitCenter\FinProfitCenter;
 use SbscPackage\Crm\Models\Institution;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order AS SalesOrder;
 
 class FinSalesInvoice extends Model

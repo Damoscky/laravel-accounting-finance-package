@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Budget\Exports;
+namespace Damoscky\AccountingFinance\Budget\Exports;
 
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;

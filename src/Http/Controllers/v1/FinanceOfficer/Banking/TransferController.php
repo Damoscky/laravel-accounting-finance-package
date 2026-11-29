@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -9,16 +9,16 @@ use Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Banking\FinAccountTransfersReportExport;
-use SbscPackage\Finance\Helpers\AccountEntriesTransactionHelper;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Interfaces\FinAccountSubCategoryInterface;
-use SbscPackage\Finance\Models\Accounting\FinAccountEntry;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntrySetting;
-use SbscPackage\Finance\Models\Banking\FinAccountTransfer;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Exports\Banking\FinAccountTransfersReportExport;
+use Damoscky\AccountingFinance\Helpers\AccountEntriesTransactionHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Interfaces\FinAccountSubCategoryInterface;
+use Damoscky\AccountingFinance\Models\Accounting\FinAccountEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntrySetting;
+use Damoscky\AccountingFinance\Models\Banking\FinAccountTransfer;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class TransferController extends BaseController
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Helpers;
+namespace Damoscky\AccountingFinance\Helpers;
 
 use Auth;
 

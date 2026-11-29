@@ -1,11 +1,11 @@
 <?php
 
-namespace SbscPackage\Finance\Models\ProfitCenter;
+namespace Damoscky\AccountingFinance\Models\ProfitCenter;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 
 class FinProfitCenter extends Model
 {

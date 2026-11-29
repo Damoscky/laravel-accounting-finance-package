@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Budget;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Budget;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Budget\Exports\BudgetReportExport;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\Budget\FinBudget;
-use SbscPackage\Finance\Models\Budget\FinBudgetCategory;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Budget\Exports\BudgetReportExport;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Budget\FinBudget;
+use Damoscky\AccountingFinance\Models\Budget\FinBudgetCategory;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class BudgetController extends BaseController
 {

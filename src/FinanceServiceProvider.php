@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance;
+namespace Damoscky\AccountingFinance;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;

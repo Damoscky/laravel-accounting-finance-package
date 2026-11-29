@@ -1,11 +1,11 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Configuration;
+namespace Damoscky\AccountingFinance\Models\Configuration;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
-use SbscPackage\Finance\Models\Purchase\FinPurchaseInvoicePayment;
+use Damoscky\AccountingFinance\Models\Purchase\FinPurchaseInvoicePayment;
 
 class FinSection extends Model
 {

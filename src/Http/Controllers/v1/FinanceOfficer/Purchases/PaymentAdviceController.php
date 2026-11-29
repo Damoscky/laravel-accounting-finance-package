@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -8,19 +8,19 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
 use SbscPackage\Procurement\Models\Officer\ProcurementDetailsVendor;
-use SbscPackage\Finance\Exports\Purchases\FinRemittanceAdviceReportExport;
-use SbscPackage\Finance\Models\Purchase\FinPaymentAdvice;
-use SbscPackage\Finance\Models\Purchase\FinRemittanceAdvice;
+use Damoscky\AccountingFinance\Exports\Purchases\FinRemittanceAdviceReportExport;
+use Damoscky\AccountingFinance\Models\Purchase\FinPaymentAdvice;
+use Damoscky\AccountingFinance\Models\Purchase\FinRemittanceAdvice;
 use SbscPackage\Procurement\Interfaces\RequestStatusInterface;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Interfaces\FinPaymentAdviceInterface;
-use SbscPackage\Finance\Jobs\SendPaymentAdviceInvoiceEmailJob;
-use SbscPackage\Finance\Models\Purchase\FinPaymentAdviceInvoice;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Interfaces\FinPaymentAdviceInterface;
+use Damoscky\AccountingFinance\Jobs\SendPaymentAdviceInvoiceEmailJob;
+use Damoscky\AccountingFinance\Models\Purchase\FinPaymentAdviceInvoice;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use SbscPackage\Procurement\Models\ProcurementVendor\VendorPayment;
 
 class PaymentAdviceController extends BaseController

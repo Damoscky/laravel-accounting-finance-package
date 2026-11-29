@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Mail;
+namespace Damoscky\AccountingFinance\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;

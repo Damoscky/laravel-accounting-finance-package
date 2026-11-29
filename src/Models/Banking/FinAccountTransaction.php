@@ -1,14 +1,14 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Banking;
+namespace Damoscky\AccountingFinance\Models\Banking;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
 use App\Models\User;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
-use SbscPackage\Finance\Models\Configuration\FinSection;
-use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenter;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\ProfitCenter\FinProfitCenter;
 
 class FinAccountTransaction extends Model
 {

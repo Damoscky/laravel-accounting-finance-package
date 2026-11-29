@@ -1,9 +1,9 @@
 <?php
 
-namespace SbscPackage\Finance\Helpers;
+namespace Damoscky\AccountingFinance\Helpers;
 
-use SbscPackage\Finance\Models\Accounting\FinAccountEntry;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\Accounting\FinAccountEntry;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Illuminate\Support\Facades\DB;
 
 class AccountEntriesTransactionHelper

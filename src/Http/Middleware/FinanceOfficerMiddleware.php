@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Middleware;
+namespace Damoscky\AccountingFinance\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;

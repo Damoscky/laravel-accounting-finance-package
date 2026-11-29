@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Jobs;
+namespace Damoscky\AccountingFinance\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -8,7 +8,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
-use SbscPackage\Finance\Mail\PaymentAdviceInvoiceMail;
+use Damoscky\AccountingFinance\Mail\PaymentAdviceInvoiceMail;
 
 class SendPaymentAdviceInvoiceEmailJob implements ShouldQueue
 {
