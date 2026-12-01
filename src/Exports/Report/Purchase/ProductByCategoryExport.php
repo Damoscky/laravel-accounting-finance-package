@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Exports\Report\Purchase;
+namespace Damoscky\AccountingFinance\Exports\Report\Purchase;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;

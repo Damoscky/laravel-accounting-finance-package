@@ -11,10 +11,11 @@ use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Crm\Models\Institution;
 use Damoscky\AccountingFinance\Exports\Sales\CustomerReportExport;
+use Damoscky\AccountingFinance\Models\Sales\FinReceipt;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order;
-use App\Models\User;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
+use App\Models\User;
 
 class CustomerController extends BaseController
 {

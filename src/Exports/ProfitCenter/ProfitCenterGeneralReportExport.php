@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Exports\ProfitCenter;
+namespace Damoscky\AccountingFinance\Exports\ProfitCenter;
 
 
 use Illuminate\Support\Collection;

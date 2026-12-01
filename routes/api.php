@@ -21,6 +21,7 @@ use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Accounting\Jou
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\BankController as FinanceOfficerBankController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\TransactionController as FinanceOfficerTransactionController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\TransferController as FinanceOfficerTransferController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking\AccountReconciliationController as FinanceOfficerAccountReconciliationController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory\TransferGoodsController as FinanceOfficerTransferGoodsController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory\PurchaseReturnController as FinanceOfficerPurchaseReturnController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory\SalesReturnController as FinanceOfficerSalesReturnController;
@@ -31,12 +32,23 @@ use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\Customer
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\SalesOrderController as FinanceOfficerSalesOrderController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\SalesInvoiceController as FinanceOfficerSalesInvoiceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\FinanceReceiptController as FinanceOfficerFinanceReceiptController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales\FinanceSalesReturnController as FinanceOfficerFinanceSalesReturnController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\VendorController as FinanceOfficerVendorController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseOrderController as FinanceOfficerPurchaseOrderController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchaseInvoiceController as FinanceOfficerPurchaseInvoiceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PaymentAdviceController as FinanceOfficerPaymentAdviceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases\PurchasePaymentInvoiceController as FinanceOfficerPurchasePaymentInvoiceController;
 use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Payroll\PayrollController as FinanceOfficerPayrollController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval\PackagingController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval\RenewableController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\CustomerReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\InventoryReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\PayrollReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\PurchaseReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report\ReportController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Dashboard\FinanceDashboardController;
+use Damoscky\AccountingFinance\Http\Controllers\v1\GeneralController;
+
 
 /*
 |--------------------------------------------------------------------------

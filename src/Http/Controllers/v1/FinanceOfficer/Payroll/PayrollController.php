@@ -15,7 +15,7 @@ use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
 use Damoscky\AccountingFinance\Responser\JsonResponser;
 use SbscPackage\Hrms\Models\PayrollGroup;
 use SbscPackage\Hrms\Models\PayrollDetails;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
 
 class PayrollController extends BaseController
 {

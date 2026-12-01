@@ -3,8 +3,10 @@
 namespace Damoscky\AccountingFinance\Helpers;
 
 use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinCreditNoteSetting;
 use Damoscky\AccountingFinance\Models\Configuration\FinSalesInvoiceSettings;
 use Damoscky\AccountingFinance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Sales\FinCreditNote;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
 

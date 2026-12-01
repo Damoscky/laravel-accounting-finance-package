@@ -1,27 +1,27 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\GeneralLedgerExport;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\JournalEntryExport;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\ProfitAndLossByLocationExport;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\ProfitAndLossExport;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\ProfitAndLossExportByQuarter;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\ProfitAndLossExportByYear;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\StatementOfFinancialPositionExport;
-use SbscPackage\Finance\Exports\Report\FinancialPosition\TrialBalanceExport;
-use SbscPackage\Finance\Models\Accounting\FinAccountEntry;
-use SbscPackage\Finance\Models\Accounting\FinAccountType;
-use SbscPackage\Finance\Models\Configuration\FinSection;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\GeneralLedgerExport;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\JournalEntryExport;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\ProfitAndLossByLocationExport;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\ProfitAndLossExport;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\ProfitAndLossExportByQuarter;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\ProfitAndLossExportByYear;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\StatementOfFinancialPositionExport;
+use Damoscky\AccountingFinance\Exports\Report\FinancialPosition\TrialBalanceExport;
+use Damoscky\AccountingFinance\Models\Accounting\FinAccountEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinAccountType;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 
 class ReportController extends BaseController
 {

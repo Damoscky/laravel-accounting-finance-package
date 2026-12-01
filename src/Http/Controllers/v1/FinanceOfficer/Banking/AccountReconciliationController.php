@@ -19,6 +19,14 @@ use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
 use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntrySetting;
 use Damoscky\AccountingFinance\Models\Banking\FinAccountTransfer;
 use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\Banking\FinAccountTransaction;
+
+use Damoscky\AccountingFinance\Models\Banking\FinBankStatement;
+use Damoscky\AccountingFinance\Models\Banking\FinReconciliationTransactionModuleDiscrepancy;
+use Damoscky\AccountingFinance\Models\Banking\FinReconciliationBankStatementDiscrepancy;
+use Damoscky\AccountingFinance\Models\Banking\FinReconciliationMain;
+use Damoscky\AccountingFinance\Models\Banking\FinReconciliationReconciled;
+
 
 class AccountReconciliationController extends BaseController
 {

@@ -21,12 +21,17 @@ use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
 use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceAccountEntry;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceHistory;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoicePayment;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesReceiptHistory;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
+use Damoscky\AccountingFinance\Models\Configuration\FinSalesInvoiceSettings;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceProduct;
 use Illuminate\Support\Facades\Mail;
 use Damoscky\AccountingFinance\Mail\FinSalesInvoiceEmail;
-
-// use SbscPackage\Inventory\Exports\ReportExport;
-
+use Damoscky\AccountingFinance\Mail\FinSalesInvoicePaymentReminderEmail;
+use Storage;
+use Str;
+use Illuminate\Support\Facades\URL;
 
 class SalesInvoiceController extends BaseController
 {

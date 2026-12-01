@@ -1,6 +1,6 @@
 <?php
 
-namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
 use Damoscky\AccountingFinance\Exports\Finance\ReceiptReportExport;
 use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
@@ -30,6 +30,7 @@ use Damoscky\AccountingFinance\Interfaces\FinPaymentAdviceInterface;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
 use Damoscky\AccountingFinance\Models\Sales\FinSalesReceiptInvoice;
+use Illuminate\Routing\Controller as BaseController;
 
 class FinanceReceiptController extends BaseController
 {
