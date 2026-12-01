@@ -1,7 +1,9 @@
 {
 	"name": "damoscky/accounting-finance",
-	"description": "Adds the finance package to package.app",
+	"description": "A Laravel accounting and finance API module: sales, purchases, banking, journals, budgets, payroll and financial reporting.",
 	"type": "library",
+	"keywords": ["laravel", "accounting", "finance", "erp", "invoicing", "banking", "api"],
+	"license": "MIT",
 	"authors": [
 		{
 			"name": "Damoscky",
@@ -9,6 +11,7 @@
 		}
 	],
 	"require": {
+		"php": "^8.1",
 		"tymon/jwt-auth": "^2.0",
 		"cloudinary-labs/cloudinary-laravel": "^2.0",
 		"barryvdh/laravel-dompdf": "^2.0"
