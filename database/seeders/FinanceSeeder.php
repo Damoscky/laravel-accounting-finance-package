@@ -116,6 +116,11 @@ class FinanceSeeder extends Seeder
                 'file_path' => '',
                 'created_by' => 1,
             ],
+            [
+                'name' => 'Buildings & Land',
+                'file_path' => '',
+                'created_by' => 1,
+            ],
         ];
 
         $subcategories = [
