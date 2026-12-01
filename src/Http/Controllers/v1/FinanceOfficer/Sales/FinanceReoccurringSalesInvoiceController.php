@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
 use App\Exports\Finance\InvoiceReportExport;
 use App\Helpers\FileUploadHelper;

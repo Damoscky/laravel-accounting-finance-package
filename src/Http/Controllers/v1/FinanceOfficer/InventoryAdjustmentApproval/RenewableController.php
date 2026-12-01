@@ -1,15 +1,15 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\InventoryAdjustmentApproval;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\InventoryAdjustmentApproval\RenewableExport;
-use SbscPackage\Finance\Responser\JsonResponser;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Interfaces\InventoryAdjustmentStatusInterface;
+use Damoscky\AccountingFinance\Exports\InventoryAdjustmentApproval\RenewableExport;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Interfaces\InventoryAdjustmentStatusInterface;
 use SbscPackage\Inventory\Models\InventoryAdjustment;
 
 class RenewableController extends BaseController

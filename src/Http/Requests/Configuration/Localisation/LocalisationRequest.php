@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Requests\Configuration\Localisation;
+namespace Damoscky\AccountingFinance\Http\Requests\Configuration\Localisation;
 
 use Illuminate\Foundation\Http\FormRequest;
 

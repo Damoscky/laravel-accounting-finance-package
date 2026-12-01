@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Helpers;
+namespace Damoscky\AccountingFinance\Helpers;
 
 use App\Models\AuditLog;
 
@@ -16,7 +16,7 @@ class ProcessAuditLog {
                 'action_type' => $dataToLog['action_type'],
                 'action' => $dataToLog['action'],
                 'log_name' => $dataToLog['log_name'],
-                'package_type' => "SbscPackage\Finance",
+                'package_type' => "Damoscky\AccountingFinance",
                 'description' => $dataToLog['description'],
             ]);
         }

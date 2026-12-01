@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Banking;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Banking;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -9,20 +9,20 @@ use Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Accounting\ChartOfAccountExport;
-use SbscPackage\Finance\Exports\Banking\FinTransactionGroupReportExport;
-use SbscPackage\Finance\Exports\Template\FinanceTransactionTemplate;
-use SbscPackage\Finance\Helpers\AccountEntriesTransactionHelper;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\ProfitCenterHelper;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Interfaces\FinAccountSubCategoryInterface;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntry;
-use SbscPackage\Finance\Models\Accounting\FinJournalEntrySetting;
-use SbscPackage\Finance\Models\Banking\FinAccountTransaction;
-use SbscPackage\Finance\Models\Banking\FinTransactionGroup;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Exports\Accounting\ChartOfAccountExport;
+use Damoscky\AccountingFinance\Exports\Banking\FinTransactionGroupReportExport;
+use Damoscky\AccountingFinance\Exports\Template\FinanceTransactionTemplate;
+use Damoscky\AccountingFinance\Helpers\AccountEntriesTransactionHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\ProfitCenterHelper;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Interfaces\FinAccountSubCategoryInterface;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntry;
+use Damoscky\AccountingFinance\Models\Accounting\FinJournalEntrySetting;
+use Damoscky\AccountingFinance\Models\Banking\FinAccountTransaction;
+use Damoscky\AccountingFinance\Models\Banking\FinTransactionGroup;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class TransactionController extends BaseController
 {

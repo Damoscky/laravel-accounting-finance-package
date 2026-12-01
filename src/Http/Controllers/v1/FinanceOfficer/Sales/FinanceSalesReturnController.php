@@ -1,12 +1,12 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
-use SbscPackage\Finance\Helpers\UniqueIDHelper;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Helpers\UniqueIDHelper;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Routing\Controller as BaseController;
 use SbscPackage\Inventory\Models\SalesReturn;
-use SbscPackage\Finance\Exports\Inventory\SalesReturnReportExport;
-use SbscPackage\Finance\Models\Sales\CreditNote;
-use SbscPackage\Finance\Models\Sales\FinCreditNote;
+use Damoscky\AccountingFinance\Exports\Inventory\SalesReturnReportExport;
+use Damoscky\AccountingFinance\Models\Sales\CreditNote;
+use Damoscky\AccountingFinance\Models\Sales\FinCreditNote;
 
 
 // use App\Exports\Finance\CreditNoteExport;

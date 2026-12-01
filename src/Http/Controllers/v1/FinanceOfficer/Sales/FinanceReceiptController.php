@@ -1,24 +1,24 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Sales;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Sales;
 
-use SbscPackage\Finance\Exports\Finance\ReceiptReportExport;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\SalesInvoicePaymentTwoHelper;
-use SbscPackage\Finance\Helpers\UniqueIDHelper;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Http\Controllers\Controller;
-use SbscPackage\Finance\Models\Finance\Invoice;
-use SbscPackage\Finance\Models\Finance\InvoicePayment;
-use SbscPackage\Finance\Models\Finance\Receipt;
-use SbscPackage\Finance\Models\Finance\ReceiptHistory;
-use SbscPackage\Finance\Models\Finance\ReceiptInvoice;
-use SbscPackage\Finance\Models\Finance\ReceiptList;
-use SbscPackage\Finance\Models\Finance\ReceiptListInvoice;
-use SbscPackage\Finance\Models\Finance\Settings\FinanceReceiptSettings;
+use Damoscky\AccountingFinance\Exports\Finance\ReceiptReportExport;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\SalesInvoicePaymentTwoHelper;
+use Damoscky\AccountingFinance\Helpers\UniqueIDHelper;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Http\Controllers\Controller;
+use Damoscky\AccountingFinance\Models\Finance\Invoice;
+use Damoscky\AccountingFinance\Models\Finance\InvoicePayment;
+use Damoscky\AccountingFinance\Models\Finance\Receipt;
+use Damoscky\AccountingFinance\Models\Finance\ReceiptHistory;
+use Damoscky\AccountingFinance\Models\Finance\ReceiptInvoice;
+use Damoscky\AccountingFinance\Models\Finance\ReceiptList;
+use Damoscky\AccountingFinance\Models\Finance\ReceiptListInvoice;
+use Damoscky\AccountingFinance\Models\Finance\Settings\FinanceReceiptSettings;
 use App\Models\User;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -26,10 +26,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use SbscPackage\Crm\Models\Institution;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Interfaces\FinPaymentAdviceInterface;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
-use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
-use SbscPackage\Finance\Models\Sales\FinSalesReceiptInvoice;
+use Damoscky\AccountingFinance\Interfaces\FinPaymentAdviceInterface;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesReceiptInvoice;
 use Illuminate\Routing\Controller as BaseController;
 
 class FinanceReceiptController extends BaseController

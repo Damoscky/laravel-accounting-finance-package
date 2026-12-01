@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Responser;
+namespace Damoscky\AccountingFinance\Responser;
 
 use Illuminate\Http\JsonResponse;
 

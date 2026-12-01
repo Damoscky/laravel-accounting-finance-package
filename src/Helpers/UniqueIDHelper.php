@@ -1,14 +1,14 @@
 <?php
 
-namespace SbscPackage\Finance\Helpers;
+namespace Damoscky\AccountingFinance\Helpers;
 
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Models\Configuration\FinCreditNoteSetting;
-use SbscPackage\Finance\Models\Configuration\FinSalesInvoiceSettings;
-use SbscPackage\Finance\Models\Configuration\FinSection;
-use SbscPackage\Finance\Models\Sales\FinCreditNote;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
-use SbscPackage\Finance\Models\Sales\FinSalesReceipt;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\Configuration\FinCreditNoteSetting;
+use Damoscky\AccountingFinance\Models\Configuration\FinSalesInvoiceSettings;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Sales\FinCreditNote;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesReceipt;
 
 class UniqueIDHelper
 {

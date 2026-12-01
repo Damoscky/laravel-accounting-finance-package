@@ -1,13 +1,13 @@
 <?php
 
-namespace SbscPackage\Finance\Models\Accounting;
+namespace Damoscky\AccountingFinance\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SbscPackage\Finance\Models\Banking\FinAccountTransaction;
-use SbscPackage\Finance\Models\Configuration\FinCompany;
-use SbscPackage\Finance\Models\ProfitCenter\FinProfitCenterTransaction;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoiceAccountEntry;
+use Damoscky\AccountingFinance\Models\Banking\FinAccountTransaction;
+use Damoscky\AccountingFinance\Models\Configuration\FinCompany;
+use Damoscky\AccountingFinance\Models\ProfitCenter\FinProfitCenterTransaction;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoiceAccountEntry;
 
 class FinJournalEntry extends Model
 {

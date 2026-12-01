@@ -1,15 +1,15 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Report\Payroll\PaymentSummaryExport;
-use SbscPackage\Finance\Exports\Report\Payroll\StaffRecordExport;
+use Damoscky\AccountingFinance\Exports\Report\Payroll\PaymentSummaryExport;
+use Damoscky\AccountingFinance\Exports\Report\Payroll\StaffRecordExport;
 use SbscPackage\Hrms\Models\PayrollDetails;
 class PayrollReportController extends BaseController
 {

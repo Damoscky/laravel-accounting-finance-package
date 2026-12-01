@@ -1,9 +1,9 @@
 <?php
 
-namespace SbscPackage\Finance\Jobs;
+namespace Damoscky\AccountingFinance\Jobs;
 
 use App\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Mail\Finance\FinPaymentAdviceInvoiceEmail;
+use Damoscky\AccountingFinance\Mail\Finance\FinPaymentAdviceInvoiceEmail;
 use App\Models\Finance\Invoice;
 use App\Models\Finance\InvoiceHistory;
 use App\Models\Finance\InvoiceProduct;

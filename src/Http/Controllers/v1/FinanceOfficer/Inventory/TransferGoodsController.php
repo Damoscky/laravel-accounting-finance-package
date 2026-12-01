@@ -1,16 +1,16 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Inventory;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Inventory;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Responser\JsonResponser;
-use SbscPackage\Finance\Exports\Inventory\FinishedGoodsReportExport;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Exports\Inventory\FinishedGoodsReportExport;
 use SbscPackage\Manufacturing\Models\TransferFinishedGood;
 
 class TransferGoodsController extends BaseController

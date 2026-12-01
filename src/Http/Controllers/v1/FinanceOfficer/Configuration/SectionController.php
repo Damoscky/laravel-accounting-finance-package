@@ -1,21 +1,21 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Configuration;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Configuration;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Configuration\SectionReportExport;
-use SbscPackage\Finance\Helpers\FileUploadHelper;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UniqueIDHelper;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
-use SbscPackage\Finance\Http\Requests\Configuration\Section\CreateSectionRequest;
-use SbscPackage\Finance\Http\Requests\Configuration\Section\UpdateSectionRequest;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Exports\Configuration\SectionReportExport;
+use Damoscky\AccountingFinance\Helpers\FileUploadHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UniqueIDHelper;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Section\CreateSectionRequest;
+use Damoscky\AccountingFinance\Http\Requests\Configuration\Section\UpdateSectionRequest;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 
 class SectionController extends BaseController
 {

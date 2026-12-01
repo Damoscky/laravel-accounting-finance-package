@@ -1,19 +1,19 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Dashboard;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Dashboard;
 
 use Carbon\Carbon;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Models\Accounting\FinChartOfAccount;
-use SbscPackage\Finance\Models\FinanceAdminDashboardSetting;
-use SbscPackage\Finance\Models\Purchase\FinPaymentAdvice;
-use SbscPackage\Finance\Models\Purchase\FinPaymentAdviceInvoice;
-use SbscPackage\Finance\Responser\JsonResponser;
-use SbscPackage\Finance\Models\Purchase\FinPurchaseInvoicePayment;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Models\Accounting\FinChartOfAccount;
+use Damoscky\AccountingFinance\Models\FinanceAdminDashboardSetting;
+use Damoscky\AccountingFinance\Models\Purchase\FinPaymentAdvice;
+use Damoscky\AccountingFinance\Models\Purchase\FinPaymentAdviceInvoice;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Models\Purchase\FinPurchaseInvoicePayment;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 use SbscPackage\Hrms\Models\PayrollDetails;
 use SbscPackage\Manufacturing\Models\Bom;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order;

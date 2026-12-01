@@ -1,9 +1,9 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1;
 
 use Illuminate\Routing\Controller as BaseController;
-use SbscPackage\Finance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
 use SbscPackage\Manufacturing\Responser\JsonResponser;
 use SbscPackage\Inventory\Models\InventoryProduct;
 use SbscPackage\Inventory\Models\InventoryCategory;

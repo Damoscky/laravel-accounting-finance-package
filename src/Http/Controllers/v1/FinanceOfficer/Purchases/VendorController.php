@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Purchases;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Purchases;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -8,11 +8,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller as BaseController;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Helpers\ProcessAuditLog;
-use SbscPackage\Finance\Helpers\UserMgtHelper;
+use Damoscky\AccountingFinance\Helpers\ProcessAuditLog;
+use Damoscky\AccountingFinance\Helpers\UserMgtHelper;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
-use SbscPackage\Finance\Exports\Purchases\PurchaseVendorReportExport;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Exports\Purchases\PurchaseVendorReportExport;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 
 class VendorController extends BaseController
 {
@@ -118,6 +118,8 @@ class VendorController extends BaseController
                 ->with('company', 'contact', 'document', 'procurementVendorPayment.detailsVendor')
                 ->withSum('financePaymentAdvice as paymentAdvice', DB::raw('value'))
                 ->withCount('financePaymentAdvice as paymentAdviceIssued')
+                ->withSum('purchaseInvoices as purchaseInvoiceTotalValue', DB::raw('invoice_amount'))
+                ->withSum('purchaseInvoices as purchaseInvoiceOutstandingPayment', DB::raw('amount_due'))
                 ->where('id', $id)
                 ->first();
     

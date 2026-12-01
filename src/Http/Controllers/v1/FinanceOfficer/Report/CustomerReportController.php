@@ -1,27 +1,27 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use SbscPackage\Ordermanagement\Models\OrderManagement\Order;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Crm\Models\Institution;
-use SbscPackage\Finance\Exports\Report\Customer\CustomerAgeingAnalysisExport;
-use SbscPackage\Finance\Exports\Report\Customer\CustomerBalanceSummaryExport;
-use SbscPackage\Finance\Exports\Report\Customer\CustomerInvoiceExport;
-use SbscPackage\Finance\Exports\Report\Customer\CustomerListExport;
-use SbscPackage\Finance\Exports\Report\Customer\CustomerSalesOrderExport;
-use SbscPackage\Finance\Exports\Report\Customer\CustomerUnpaidInvoiceExport;
-use SbscPackage\Finance\Exports\Report\Customer\SalesByCustomerExport;
-use SbscPackage\Finance\Exports\Report\Customer\SalesByLocationExport;
-use SbscPackage\Finance\Exports\Report\Customer\SalesByProductExport;
-use SbscPackage\Finance\Exports\Report\Customer\SalesByProfitCenterExport;
-use SbscPackage\Finance\Models\Configuration\FinSection;
-use SbscPackage\Finance\Models\Sales\FinSalesInvoice;
+use Damoscky\AccountingFinance\Exports\Report\Customer\CustomerAgeingAnalysisExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\CustomerBalanceSummaryExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\CustomerInvoiceExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\CustomerListExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\CustomerSalesOrderExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\CustomerUnpaidInvoiceExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\SalesByCustomerExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\SalesByLocationExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\SalesByProductExport;
+use Damoscky\AccountingFinance\Exports\Report\Customer\SalesByProfitCenterExport;
+use Damoscky\AccountingFinance\Models\Configuration\FinSection;
+use Damoscky\AccountingFinance\Models\Sales\FinSalesInvoice;
 
 class CustomerReportController extends BaseController
 {

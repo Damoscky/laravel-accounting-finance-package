@@ -1,23 +1,23 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report;
 
 use App\Models\User;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use SbscPackage\Ecommerce\Models\EcommerceOrderDetails;
-use SbscPackage\Finance\Exports\Report\Purchase\AgeingAnalysisExport;
-use SbscPackage\Finance\Exports\Report\Purchase\ByProductExport;
-use SbscPackage\Finance\Exports\Report\Purchase\ProductByCategoryExport;
-use SbscPackage\Finance\Exports\Report\Purchase\SupplierBalanceSummaryExport;
-use SbscPackage\Finance\Exports\Report\Purchase\SupplierInformationExport;
-use SbscPackage\Finance\Exports\Report\Purchase\UnpaidBillsExport;
-use SbscPackage\Finance\Exports\Report\Purchase\VendorLedgerExport;
-use SbscPackage\Finance\Models\Purchase\FinPaymentAdviceInvoice;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\AgeingAnalysisExport;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\ByProductExport;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\ProductByCategoryExport;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\SupplierBalanceSummaryExport;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\SupplierInformationExport;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\UnpaidBillsExport;
+use Damoscky\AccountingFinance\Exports\Report\Purchase\VendorLedgerExport;
+use Damoscky\AccountingFinance\Models\Purchase\FinPaymentAdviceInvoice;
 use SbscPackage\Procurement\Models\ProcurementVendor\Vendor;
 
 class PurchaseReportController extends BaseController

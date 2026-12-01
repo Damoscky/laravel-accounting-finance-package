@@ -1,6 +1,6 @@
 <?php
 
-namespace SbscPackage\Finance\Exports\InventoryAdjustmentApproval;
+namespace Damoscky\AccountingFinance\Exports\InventoryAdjustmentApproval;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;

@@ -1,16 +1,16 @@
 <?php
 
-namespace SbscPackage\Finance\Http\Controllers\v1\FinanceOfficer\Report;
+namespace Damoscky\AccountingFinance\Http\Controllers\v1\FinanceOfficer\Report;
 
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Http\Request;
-use SbscPackage\Finance\Responser\JsonResponser;
+use Damoscky\AccountingFinance\Responser\JsonResponser;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
-use SbscPackage\Finance\Exports\Report\Inventory\InventoryActivityExport;
-use SbscPackage\Finance\Exports\Report\Inventory\ProductListCodeExport;
-use SbscPackage\Finance\Exports\Report\Inventory\ProductListExport;
+use Damoscky\AccountingFinance\Exports\Report\Inventory\InventoryActivityExport;
+use Damoscky\AccountingFinance\Exports\Report\Inventory\ProductListCodeExport;
+use Damoscky\AccountingFinance\Exports\Report\Inventory\ProductListExport;
 use SbscPackage\Inventory\Models\InventoryProduct;
 use SbscPackage\Inventory\Models\InventoryProductDailyReport;
 
